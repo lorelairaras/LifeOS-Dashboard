@@ -86,7 +86,6 @@ export default function PromptsPage() {
     <div>
       <PageHeader
         title="Prompts"
-        flavor="The Grimoire"
         description="Save and reuse your best AI prompts."
         action={{
           label: 'Add Prompt',

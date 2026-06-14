@@ -21,7 +21,7 @@ export default function PortfolioPage() {
 
       <footer className="border-t border-ro-pink/10 py-8 text-center">
         <p className="font-mono text-xs text-ro-muted">
-          LifeOS &mdash; built with React, Vite, TypeScript &amp; Tailwind CSS &mdash;{' '}
+          LifeOS. Built with React, Vite, TypeScript, and Tailwind CSS.{' '}
           <a
             href="https://github.com/lorelairaras/LifeOS-Dashboard"
             target="_blank"

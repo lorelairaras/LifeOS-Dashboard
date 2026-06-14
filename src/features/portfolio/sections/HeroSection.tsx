@@ -1,4 +1,4 @@
-import { Github, Mail, ArrowDown } from 'lucide-react'
+import { Github, Linkedin, Mail, ArrowDown } from 'lucide-react'
 import { buttonBaseClasses, buttonVariantClasses, buttonSizeClasses } from '@/components/button.utils'
 import { valueProposition, modules } from '@/features/portfolio/data/lifeosProduct'
 
@@ -26,7 +26,7 @@ export default function HeroSection() {
                 <span className="h-2.5 w-2.5 rounded-full bg-ro-gold/60" aria-hidden="true" />
                 <span className="h-2.5 w-2.5 rounded-full bg-ro-success/60" aria-hidden="true" />
               </div>
-              <span className="ml-2 font-mono text-[10px] text-ro-muted">lifeos &mdash; command</span>
+              <span className="ml-2 font-mono text-[10px] text-ro-muted">lifeos / command</span>
             </div>
             <span className="flex items-center gap-1.5 rounded-full border border-ro-success/30 bg-ro-success/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-ro-success">
               <span className="h-1.5 w-1.5 rounded-full bg-ro-success animate-glow-pulse" aria-hidden="true" />
@@ -96,7 +96,16 @@ export default function HeroSection() {
                 <Github size={15} aria-hidden="true" />
               </a>
               <a
-                href="mailto:lorelai.raras@edufied.edu.vn"
+                href="https://linkedin.com/in/lorelai-raras"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ro-muted transition-colors hover:bg-ro-card hover:text-ro-pri"
+              >
+                <Linkedin size={15} aria-hidden="true" />
+              </a>
+              <a
+                href="mailto:lorelairaras@gmail.com"
                 aria-label="Send email"
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-ro-muted transition-colors hover:bg-ro-card hover:text-ro-pri"
               >

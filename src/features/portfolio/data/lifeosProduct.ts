@@ -13,66 +13,66 @@ import {
 import type { ProductModule, ProductBenefit } from '@/types'
 
 // ============================================================
-// LifeOS — product narrative for the public landing page.
-// Subject of the page is the PRODUCT (what it does, how it helps),
-// not a personal résumé. Edit copy here, never in the JSX layout.
+// LifeOS product copy for the public landing page.
+// The subject is the product (what it does, how it helps),
+// not a resume. Edit copy here, not in the JSX layout.
 // ============================================================
 
 /** One-line value proposition shown in the hero. */
 export const valueProposition =
-  'One calm command centre for the scattered parts of a working life — tasks, prompts, job hunt, budget, projects, habits, and notes, in a single app you actually want to open.'
+  'One app to run your day instead of seven: tasks, prompts, job applications, budget, projects, habits, and notes, all in one place.'
 
 /** Short "what it is" line for the hero eyebrow / meta. */
-export const productTagline = 'A personal operating system for getting things done.'
+export const productTagline = 'A personal dashboard for getting things done.'
 
-/** The seven modules, described in product language for the "What it does" tour. */
+/** The seven modules, in plain product language, for the "What it does" tour. */
 export const modules: ProductModule[] = [
   {
     id: 'tasks',
-    name: 'Ritual Tasks',
-    summary: 'Capture, prioritise, and clear daily work without drowning in a backlog.',
+    name: 'Tasks',
+    summary: 'Capture what needs doing, set priorities, and clear your list without a growing backlog.',
     route: 'tasks',
     icon: ListChecks,
   },
   {
     id: 'prompts',
-    name: 'Prompt Grimoire',
-    summary: 'Save and reuse your best AI prompts so good work is repeatable, not re-typed.',
+    name: 'Prompts',
+    summary: 'Save your best AI prompts so good work is repeatable instead of retyped each time.',
     route: 'prompts',
     icon: Sparkles,
   },
   {
     id: 'jobs',
-    name: 'Career Pipeline',
-    summary: 'Track every application from saved to offer, with follow-up dates that nudge you.',
+    name: 'Job Tracker',
+    summary: 'Track every application from saved to offer, with follow-up dates so nothing slips.',
     route: 'jobs',
     icon: Briefcase,
   },
   {
     id: 'budget',
-    name: 'Budget Pulse',
-    summary: 'See income and spending at a glance, so money decisions stop being guesses.',
+    name: 'Budget',
+    summary: 'See income and spending at a glance so money decisions use real numbers.',
     route: 'budget',
     icon: Wallet,
   },
   {
     id: 'projects',
-    name: 'Project Reliquary',
-    summary: 'Keep side projects alive with problem, stack, lessons, and next steps in one place.',
+    name: 'Projects',
+    summary: 'Keep side projects moving with the problem, stack, lessons, and next steps in one place.',
     route: 'projects',
     icon: FolderKanban,
   },
   {
     id: 'habits',
-    name: 'Habit Rituals',
-    summary: 'Build streaks with a check-a-day grid that makes consistency visible.',
+    name: 'Habits',
+    summary: 'Build streaks with a simple check-a-day grid that makes consistency easy to see.',
     route: 'habits',
     icon: Flame,
   },
   {
-    id: 'vault',
-    name: 'Knowledge Vault',
-    summary: 'A searchable, tagged home for the notes and snippets you keep losing.',
+    id: 'notes',
+    name: 'Notes',
+    summary: 'A searchable, tagged place for the notes and snippets you keep losing.',
     route: 'vault',
     icon: BookOpen,
   },
@@ -84,21 +84,21 @@ export const benefits: ProductBenefit[] = [
     id: 'one-place',
     outcome: 'Everything in one place',
     detail:
-      'Stop tab-hopping between a to-do app, a notes app, a spreadsheet, and a job tracker. LifeOS unifies seven tools behind one interface and one mental model.',
+      'Stop jumping between a to-do app, a notes app, a spreadsheet, and a job tracker. LifeOS brings seven tools together under one layout and one login.',
     icon: Gauge,
   },
   {
     id: 'low-friction',
-    outcome: 'Built to be opened daily',
+    outcome: 'Built to use every day',
     detail:
-      'A fast, keyboard-friendly command palette and a calm dark theme mean the system earns daily use instead of going stale like most dashboards.',
+      'A fast command palette and a clean dark layout make it quick to open and easy to scan, so it stays useful instead of going unused.',
     icon: Repeat,
   },
   {
     id: 'private-by-default',
-    outcome: 'Yours, and private',
+    outcome: 'Private by default',
     detail:
-      'The public page is a showcase; your real data lives behind login. The demo you can try uses a fictional persona — no real personal information is exposed.',
+      'The public page is just a showcase. Your real data sits behind login, and the demo uses a made-up persona, so no real personal information is shown.',
     icon: ShieldCheck,
   },
 ]

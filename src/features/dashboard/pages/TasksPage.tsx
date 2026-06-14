@@ -59,7 +59,6 @@ export default function TasksPage() {
     <div>
       <PageHeader
         title="Tasks"
-        flavor="Ritual Tasks"
         description="Track your daily, project, and career tasks."
         action={{
           label: 'Add Task',

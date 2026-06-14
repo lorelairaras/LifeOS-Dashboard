@@ -5,7 +5,6 @@ import { usePrompts } from '@/features/prompts/hooks/usePrompts'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
 import { useBudget } from '@/features/budget/hooks/useBudget'
 import { useProjects } from '@/features/projects/hooks/useProjects'
-import { useFlavorNames } from '@/hooks/useFlavorNames'
 import { calculateTotals, formatCurrency, filterCurrentMonth } from '@/utils/budgetUtils'
 
 const NEXT_FOCUS_KEY = 'lifeos:next-week-focus'
@@ -18,13 +17,12 @@ function daysAgo(n: number) {
   return d
 }
 
-export default function WeeklySeancePage() {
+export default function WeeklyReviewPage() {
   const { tasks } = useTasks()
   const { prompts } = usePrompts()
   const { jobs } = useJobs()
   const { entries: budgetEntries } = useBudget()
   const { projects } = useProjects()
-  const { enabled: flavorOn } = useFlavorNames()
 
   const [nextFocus, setNextFocus] = useState(() => localStorage.getItem(NEXT_FOCUS_KEY) ?? '')
   const [whatWorked, setWhatWorked] = useState(() => localStorage.getItem(WORKED_KEY) ?? '')
@@ -75,9 +73,6 @@ export default function WeeklySeancePage() {
           <CalendarCheck size={16} className="text-ro-bloom" aria-hidden="true" />
           <h1 className="font-display text-2xl font-semibold text-ro-pri">Weekly Review</h1>
         </div>
-        {flavorOn && (
-          <p className="mt-0.5 font-display text-xs italic text-ro-pink/60">The Séance</p>
-        )}
         <p className="mt-1 text-sm text-ro-muted">Look back at the last 7 days, plan the next</p>
       </div>
 
@@ -161,13 +156,13 @@ export default function WeeklySeancePage() {
             </div>
           </div>
 
-          {/* Close the séance */}
+          {/* Save weekly review */}
           <button
             type="button"
             onClick={handleClose}
             className="w-full rounded-xl border border-ro-bloom/25 bg-ro-bloom/10 py-3 font-display text-sm font-semibold text-ro-bloom transition-all hover:bg-ro-bloom/20"
           >
-            {flavorOn ? '✦ Close the Séance' : 'Save weekly review'}
+            {'Save weekly review'}
           </button>
         </>
       )}

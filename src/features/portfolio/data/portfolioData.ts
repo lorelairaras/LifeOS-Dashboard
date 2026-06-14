@@ -27,7 +27,7 @@ export const projects: PortfolioProject[] = [
     description: 'A personal operating system - public portfolio and private productivity dashboard in one React application. Built with Vite, TypeScript, and Tailwind CSS. Includes task tracking, prompt library, job tracker, budget tracker, and projects.',
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Playwright'],
     githubUrl: 'https://github.com/lorelairaras/LifeOS-Dashboard',
-    liveDemoUrl: '#',
+    liveDemoUrl: 'https://lorelairaras.github.io/LifeOS-Dashboard/',
     featured: true,
   },
 ]
@@ -47,7 +47,7 @@ export const caseStudies: CaseStudy[] = [
       'Playwright E2E tests covering portfolio smoke, mobile responsiveness, and dashboard navigation.',
     ],
     githubUrl: 'https://github.com/lorelairaras/LifeOS-Dashboard',
-    liveDemoUrl: '#',
+    liveDemoUrl: 'https://lorelairaras.github.io/LifeOS-Dashboard/',
     featured: true,
   },
 ]

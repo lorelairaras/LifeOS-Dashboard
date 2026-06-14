@@ -16,20 +16,20 @@ import {
   BookMarked,
 } from 'lucide-react'
 
-// sublabel doubles as the searchable flavor name — typing "grimoire" still finds Prompts
+// sublabel is a short description shown under each command in the palette
 const COMMANDS = [
-  { id: 'home',     label: 'Home',          sublabel: 'The Command Chamber',        icon: LayoutDashboard, path: '/dashboard' },
-  { id: 'today',    label: 'Today',         sublabel: 'Plan your day · ritual',     icon: Sun,             path: '/dashboard/today' },
-  { id: 'tasks',    label: 'Tasks',         sublabel: 'Ritual Tasks',               icon: CheckSquare,     path: '/dashboard/tasks' },
-  { id: 'prompts',  label: 'Prompts',       sublabel: 'The Grimoire · AI prompts',  icon: Sparkles,        path: '/dashboard/prompts' },
-  { id: 'projects', label: 'Projects',      sublabel: 'The Reliquary',              icon: FolderKanban,    path: '/dashboard/projects' },
-  { id: 'budget',   label: 'Budget',        sublabel: 'Budget Pulse · money',       icon: Wallet,          path: '/dashboard/budget' },
-  { id: 'jobs',     label: 'Job Tracker',   sublabel: 'Career Pipeline',            icon: Briefcase,       path: '/dashboard/jobs' },
-  { id: 'review',   label: 'Weekly Review', sublabel: 'The Séance',                 icon: CalendarCheck,   path: '/dashboard/review' },
-  { id: 'habits',   label: 'Habits',        sublabel: 'Habit Rituals · streaks',    icon: Flame,           path: '/dashboard/habits' },
-  { id: 'oracle',   label: 'AI Assistant',  sublabel: 'The Oracle · coming soon',   icon: Brain,           path: '/dashboard/oracle' },
-  { id: 'vault',    label: 'Notes',         sublabel: 'The Vault · knowledge base', icon: BookMarked,      path: '/dashboard/vault' },
-  { id: 'settings', label: 'Settings',      sublabel: '',                           icon: Settings,        path: '/dashboard/settings' },
+  { id: 'home',     label: 'Home',          sublabel: 'Your daily overview',       icon: LayoutDashboard, path: '/dashboard' },
+  { id: 'today',    label: 'Today',         sublabel: 'Plan your day',             icon: Sun,             path: '/dashboard/today' },
+  { id: 'tasks',    label: 'Tasks',         sublabel: 'Track what needs doing',    icon: CheckSquare,     path: '/dashboard/tasks' },
+  { id: 'prompts',  label: 'Prompts',       sublabel: 'Your AI prompt library',    icon: Sparkles,        path: '/dashboard/prompts' },
+  { id: 'projects', label: 'Projects',      sublabel: 'Document your work',        icon: FolderKanban,    path: '/dashboard/projects' },
+  { id: 'budget',   label: 'Budget',        sublabel: 'Income and expenses',       icon: Wallet,          path: '/dashboard/budget' },
+  { id: 'jobs',     label: 'Job Tracker',   sublabel: 'Applications & follow-ups', icon: Briefcase,       path: '/dashboard/jobs' },
+  { id: 'review',   label: 'Weekly Review', sublabel: 'Look back, plan ahead',     icon: CalendarCheck,   path: '/dashboard/review' },
+  { id: 'habits',   label: 'Habits',        sublabel: 'Daily streaks',             icon: Flame,           path: '/dashboard/habits' },
+  { id: 'oracle',   label: 'AI Assistant',  sublabel: 'Coming soon',               icon: Brain,           path: '/dashboard/oracle' },
+  { id: 'vault',    label: 'Notes',         sublabel: 'Your knowledge base',       icon: BookMarked,      path: '/dashboard/vault' },
+  { id: 'settings', label: 'Settings',      sublabel: '',                          icon: Settings,        path: '/dashboard/settings' },
 ]
 
 interface CommandPaletteProps {

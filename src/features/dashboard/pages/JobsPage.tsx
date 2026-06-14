@@ -57,7 +57,6 @@ export default function JobsPage() {
     <div>
       <PageHeader
         title="Job Tracker"
-        flavor="Career Pipeline"
         description="Track every application, status, and follow-up."
         action={{
           label: 'Add Application',

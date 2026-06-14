@@ -2,7 +2,6 @@ export default function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-heading" className="py-16 sm:py-24 ro-grid-bg">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Module panel header */}
         <div className="mb-8 flex items-center gap-3">
           <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink/50">
             Why it exists
@@ -18,20 +17,20 @@ export default function AboutSection() {
           <div className="grid gap-8 lg:grid-cols-3">
             <div className="space-y-4 text-sm leading-relaxed text-ro-sec lg:col-span-2">
               <p>
-                Most developer portfolios go stale because they only ever serve a passive showcase
-                purpose. A site with no daily utility gets no daily maintenance. LifeOS flips that:
-                the public page you are reading is the front door to a private dashboard its author
-                actually uses every day, so it stays current by design.
+                Most developer portfolios go stale because they only ever show work. A site with no
+                daily use gets no daily upkeep. LifeOS is different: the public page you are reading
+                is the front door to a private dashboard its maker uses every day, so it stays
+                current.
               </p>
               <p>
-                It is built by Rory &mdash; a frontend developer and business analyst who cares as
-                much about the requirements doc and the QA plan as the component tree. LifeOS ships
-                with versioned documentation, requirements that have IDs, and nothing marked done
-                until tests confirm it. The same rigor is available as a service.
+                It is built by Rory, a frontend developer and business analyst who cares about the
+                requirements doc and the QA plan as much as the code. LifeOS ships with versioned
+                documentation, requirements that have IDs, and nothing marked done until tests
+                confirm it. The same approach is available as a service.
               </p>
               <p>
-                The whole thing runs on a free-tier-friendly stack &mdash; React, Vite, TypeScript,
-                Tailwind, and Supabase &mdash; deployed on Vercel. No paid lock-in to use it.
+                It runs on a free-tier stack: React, Vite, TypeScript, Tailwind, and Supabase,
+                deployed on Vercel. No paid lock-in to use it.
               </p>
             </div>
 
@@ -41,7 +40,7 @@ export default function AboutSection() {
                 { label: 'Type', value: 'Public showcase + private dashboard' },
                 { label: 'Stack', value: 'React, TS, Tailwind, Supabase' },
                 { label: 'Hosting', value: 'Vercel (free tier)' },
-                { label: 'Built by', value: 'Rory, Vietnam' },
+                { label: 'Built by', value: 'Rory, Philippines' },
               ].map((item) => (
                 <div
                   key={item.label}

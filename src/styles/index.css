@@ -7,13 +7,13 @@
 
 @layer base {
   :root {
-    /* Rose Obsidian glass surfaces */
+    /* glass surfaces */
     --glass-bg:              rgba(255, 79, 163, 0.055);
     --glass-border:          rgba(255, 79, 163, 0.13);
     --glass-elevated-bg:     rgba(29, 20, 34, 0.88);
     --glass-elevated-border: rgba(255, 79, 163, 0.22);
 
-    /* Gothic grid background — subtle dark gridlines for portfolio OS feel */
+    /* Grid background — subtle dark gridlines for portfolio OS feel */
     --ro-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='rgba(255,79,163,0.05)' stroke-width='0.5'/%3E%3C/svg%3E");
   }
 
@@ -52,7 +52,7 @@
     border: 1px solid var(--glass-elevated-border);
   }
 
-  /* Shared Rose Obsidian card — aliased so os-card still works */
+  /* Shared card — aliased so os-card still works */
   .ro-card,
   .os-card {
     border-radius: theme('borderRadius.xl');
@@ -60,7 +60,7 @@
     border: 1px solid rgba(255, 79, 163, 0.14);
   }
 
-  /* Shared Rose Obsidian input — aliased so os-input still works */
+  /* Shared input — aliased so os-input still works */
   .ro-input,
   .os-input {
     width: 100%;
@@ -92,7 +92,7 @@
     background-color: theme('colors.accent.DEFAULT');
   }
 
-  /* Gothic grid overlay — applied to portfolio page container */
+  /* Grid overlay — applied to portfolio page container */
   .ro-grid-bg {
     background-image: var(--ro-grid);
     background-size: 48px 48px;

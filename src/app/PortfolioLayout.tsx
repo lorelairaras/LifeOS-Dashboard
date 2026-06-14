@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu, X, Layers, Sparkles, Briefcase, Mail, BookOpen, Home, Info } from 'lucide-react'
 import { buttonBaseClasses, buttonVariantClasses, buttonSizeClasses } from '@/components/button.utils'
+import ChatWidget from '@/features/chatbot/ChatWidget'
 
 const sidebarAnchors = [
   { id: 'hero',         label: 'Home',          Icon: Home },
@@ -178,6 +179,8 @@ export default function PortfolioLayout() {
           <Outlet />
         </main>
       </div>
+
+      <ChatWidget />
     </>
   )
 }

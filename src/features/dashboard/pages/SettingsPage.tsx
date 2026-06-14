@@ -1,6 +1,5 @@
-import { Settings, Wand2, Bird } from 'lucide-react'
+import { Settings, Bird } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
-import { useFlavorNames } from '@/hooks/useFlavorNames'
 import { useMotionEffects } from '@/hooks/useMotionEffects'
 
 interface ToggleRowProps {
@@ -45,7 +44,6 @@ function ToggleRow({ icon: Icon, label, description, note, checked, onToggle }: 
 }
 
 export default function SettingsPage() {
-  const { enabled: flavorOn, toggle: toggleFlavor } = useFlavorNames()
   const { userPref: motionPref, reduced, toggle: toggleMotion } = useMotionEffects()
 
   return (
@@ -63,19 +61,12 @@ export default function SettingsPage() {
           </h2>
           <div className="space-y-3">
             <ToggleRow
-              icon={Wand2}
-              label="Flavor names"
-              description="Show the gothic Rose Obsidian names (The Grimoire, The Séance, …) as page subtitles. Plain names stay everywhere else."
-              checked={flavorOn}
-              onToggle={toggleFlavor}
-            />
-            <ToggleRow
               icon={Bird}
               label="Motion effects"
-              description="Show the ambient bat flock drifting behind the dashboard. Purely decorative."
+              description="Show the ambient background animation on the dashboard. Purely decorative."
               note={
                 reduced
-                  ? 'Your system requests reduced motion, so the flock stays still regardless of this setting.'
+                  ? 'Your system requests reduced motion, so the animation stays still regardless of this setting.'
                   : undefined
               }
               checked={motionPref}

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Sun, Target, Battery, Moon, BookOpen } from 'lucide-react'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
-import { useFlavorNames } from '@/hooks/useFlavorNames'
 
 const FOCUS_KEY = 'lifeos:today-focus'
 const ENERGY_KEY = 'lifeos:today-energy'
@@ -17,7 +16,6 @@ const ENERGY_LEVELS = [
 
 export default function TodayRitualPage() {
   const { tasks, toggleDone } = useTasks()
-  const { enabled: flavorOn } = useFlavorNames()
 
   const [focus, setFocus] = useState(() => localStorage.getItem(FOCUS_KEY) ?? '')
   const [energy, setEnergy] = useState<number>(() => Number(localStorage.getItem(ENERGY_KEY)) || 3)
@@ -45,9 +43,6 @@ export default function TodayRitualPage() {
           <Sun size={16} className="text-ro-gold" aria-hidden="true" />
           <h1 className="font-display text-2xl font-semibold text-ro-pri">Today</h1>
         </div>
-        {flavorOn && (
-          <p className="mt-0.5 font-display text-xs italic text-ro-pink/60">Today&rsquo;s Ritual</p>
-        )}
         <p className="mt-1 text-sm text-ro-muted">Plan your day</p>
       </div>
 
@@ -177,7 +172,7 @@ export default function TodayRitualPage() {
             onClick={handleSeal}
             className="w-full rounded-xl border border-ro-pink/25 bg-ro-pink/10 py-3 font-display text-sm font-semibold text-ro-pink transition-all hover:bg-ro-pink/20"
           >
-            {flavorOn ? '✦ Seal the Day' : "Save today's plan"}
+            {"Save today's plan"}
           </button>
         </>
       )}
