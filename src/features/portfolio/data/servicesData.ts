@@ -12,8 +12,8 @@ import type { Service } from '@/types'
 
 // ============================================================
 // Services offered. Rendered from data by ServicesSection.
-// To add/edit/remove a service, change this array only — the
-// layout adapts automatically. Keep benefit lines outcome-led.
+// To add, edit, or remove a service, change this array only.
+// Keep benefit lines plain and outcome-led.
 // ============================================================
 
 export const services: Service[] = [
@@ -21,12 +21,12 @@ export const services: Service[] = [
     id: 'web-development',
     tag: 'Build',
     title: 'Web Development',
-    benefit: 'Fast, responsive, search-friendly websites that load quickly and convert.',
+    benefit: 'Fast, responsive, search-friendly websites that load quickly and are easy to use.',
     capabilities: [
       'React, Next.js, and modern TypeScript front ends',
       'Responsive layouts that work from phone to desktop',
-      'SEO-aware structure, performance budgets, and clean Lighthouse scores',
-      'Deployed and live on Vercel with preview URLs per change',
+      'SEO-aware structure and good performance scores',
+      'Deployed and live on Vercel with a preview link per change',
     ],
     icon: Code2,
     featured: true,
@@ -35,12 +35,12 @@ export const services: Service[] = [
     id: 'system-development',
     tag: 'Build',
     title: 'System Development',
-    benefit: 'Database-driven panels and internal tools that make your operations efficient.',
+    benefit: 'Database-driven panels and internal tools that make day-to-day work faster.',
     capabilities: [
-      'Custom admin panels, dashboards, and information-management systems',
+      'Custom admin panels, dashboards, and record-management tools',
       'Role-based access and data-layer security, not just hidden buttons',
       'Reporting and exports your team can actually use',
-      'Built on free-tier-friendly stacks (Supabase, Postgres) where possible',
+      'Built on free-tier-friendly stacks such as Supabase and Postgres where possible',
     ],
     icon: Database,
   },
@@ -48,11 +48,11 @@ export const services: Service[] = [
     id: 'graphic-design',
     tag: 'Design',
     title: 'Graphic Design',
-    benefit: 'A cohesive visual identity that makes your brand look intentional.',
+    benefit: 'A consistent visual identity that makes your brand look intentional.',
     capabilities: [
       'Logos, layout packages, and vector assets',
       'Social media kits and content templates',
-      'Consistent type, colour, and spacing systems',
+      'Consistent type, colour, and spacing',
       'Source files handed over, not locked away',
     ],
     icon: PenTool,
@@ -61,12 +61,12 @@ export const services: Service[] = [
     id: 'ui-ux-design',
     tag: 'Design',
     title: 'UI / UX Design',
-    benefit: 'Interfaces that are easy to use because the journey was mapped before the pixels.',
+    benefit: 'Interfaces that are easy to use because the journey is mapped before the pixels.',
     capabilities: [
-      'User flows and journey maps that expose friction early',
+      'User flows and journey maps that surface friction early',
       'High-fidelity wireframes and prototypes in Figma',
-      'Accessible-by-default colour, contrast, and focus states (WCAG 2.1 AA)',
-      'Developer-ready handoff specs (tokens, states, breakpoints)',
+      'Accessible colour, contrast, and focus states (WCAG 2.1 AA)',
+      'Developer-ready handoff specs: tokens, states, breakpoints',
     ],
     icon: LayoutDashboard,
   },
@@ -74,7 +74,7 @@ export const services: Service[] = [
     id: 'virtual-assistance',
     tag: 'Support',
     title: 'Virtual Assistance',
-    benefit: 'Reliable hands for the digital upkeep that quietly eats your week.',
+    benefit: 'Reliable help for the digital upkeep that quietly eats your week.',
     capabilities: [
       'Data entry, content publishing, and workspace upkeep',
       'Light server and account management',
@@ -87,26 +87,26 @@ export const services: Service[] = [
     id: 'chatbots-ai',
     tag: 'AI',
     title: 'Chatbots & AI Assistants',
-    benefit: 'Answer common questions, capture leads, and deflect support — around the clock.',
+    benefit: 'Answer common questions, capture leads, and reduce support load around the clock.',
     capabilities: [
-      'FAQ and support bots that deflect repetitive tickets',
+      'FAQ and support bots that handle repetitive questions',
       'Lead-capture and booking assistants for your site',
-      'Retrieval (RAG) bots that answer from your own docs',
-      'Embed on web, or connect to messaging channels',
+      'Bots that answer from your own documents',
+      'Embed on the web, or connect to messaging channels',
     ],
     icon: Bot,
-    note: 'Scoped to free / low-cost tiers first (e.g. open models or generous free API quotas). Anything needing paid API volume is agreed with you up front — no surprise bills.',
+    note: 'Built on free or low-cost tiers first, such as open models or free API quotas. Anything that needs paid API volume is agreed with you first, so there are no surprise bills.',
     featured: true,
   },
   {
     id: 'business-analysis',
     tag: 'Analysis',
     title: 'Business Systems Analysis',
-    benefit: 'Turn a vague idea into a spec engineers can build and QA can test — without rework.',
+    benefit: 'Turn a vague idea into a spec engineers can build and QA can test, without rework later.',
     capabilities: [
-      'Functional specifications (Confluence-ready, BSA standard)',
+      'Functional specifications written to a clear standard',
       'User stories, acceptance criteria, and Given/When/Then test cases',
-      'Process maps, RACI, and SOPs that capture how work really happens',
+      'Process maps, RACI, and step-by-step procedures',
       'Standards-readiness checks (ISO 9001, ISO 27001, DPTM, SOC 2)',
     ],
     icon: ClipboardCheck,
@@ -116,14 +116,14 @@ export const services: Service[] = [
     id: 'automation-integrations',
     tag: 'Automation',
     title: 'Automation & Integrations',
-    benefit: 'Connect your tools and let the boring, repeatable steps run themselves.',
+    benefit: 'Connect your tools and let the repetitive steps run themselves.',
     capabilities: [
       'API integrations between the apps you already use',
-      'Workflow automation for repetitive manual steps',
-      'Vercel deployment pipelines with preview + production environments',
+      'Automation for repetitive manual steps',
+      'Vercel deployment pipelines with preview and production environments',
       'Lightweight data dashboards from your existing sources',
     ],
     icon: Workflow,
-    note: 'Built on free-tier services and your existing accounts wherever possible; any paid connector is flagged and approved before use.',
+    note: 'Built on free tiers and your existing accounts where possible. Any paid connector is flagged and approved before use.',
   },
 ]

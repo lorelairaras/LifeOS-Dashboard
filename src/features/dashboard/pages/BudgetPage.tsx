@@ -57,7 +57,6 @@ export default function BudgetPage() {
     <div>
       <PageHeader
         title="Budget"
-        flavor="Budget Pulse"
         description="Track income and expenses. See where your money goes."
         action={{
           label: 'Add Entry',

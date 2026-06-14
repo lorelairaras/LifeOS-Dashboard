@@ -13,11 +13,11 @@ export default function HowItHelpsSection() {
 
         <div className="ro-card p-8 sm:p-10">
           <h2 id="how-heading" className="font-display mb-3 text-2xl font-bold text-ro-pri">
-            Why it sticks when other dashboards go stale
+            Why it gets used instead of abandoned
           </h2>
           <p className="mb-8 max-w-2xl text-sm text-ro-sec">
             Most personal dashboards are abandoned within a week. LifeOS is built around three
-            ideas that keep it in daily use.
+            things that keep it in daily use.
           </p>
 
           <dl className="grid grid-cols-1 gap-5 md:grid-cols-3">

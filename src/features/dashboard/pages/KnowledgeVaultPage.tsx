@@ -55,8 +55,7 @@ export default function KnowledgeVaultPage() {
     <div>
       <PageHeader
         title="Notes"
-        flavor="The Vault"
-        description="Your personal knowledge base — notes, ideas, and resources."
+        description="Your personal knowledge base: notes, ideas, and resources."
         action={{
           label: 'Add Note',
           onClick: handleOpenCreate,
@@ -138,7 +137,7 @@ export default function KnowledgeVaultPage() {
           <BookMarked size={36} className="text-ro-muted/40" aria-hidden="true" />
           <p className="text-sm font-medium text-ro-sec">The vault is empty</p>
           <p className="text-xs text-ro-muted">
-            Capture your first note — ideas, snippets, things worth keeping.
+            Capture your first note: ideas, snippets, things worth keeping.
           </p>
           <button
             type="button"

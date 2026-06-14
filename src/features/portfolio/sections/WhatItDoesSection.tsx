@@ -14,11 +14,11 @@ export default function WhatItDoesSection() {
 
         <div className="ro-card p-8 sm:p-10">
           <h2 id="what-heading" className="font-display mb-3 text-2xl font-bold text-ro-pri">
-            Seven modules, one calm interface
+            Seven modules, one place
           </h2>
           <p className="mb-8 max-w-2xl text-sm text-ro-sec">
-            LifeOS replaces a pile of half-used apps with a single dashboard. Each module does one
-            job well, and they all share the same look, navigation, and command palette.
+            LifeOS replaces a stack of half-used apps with one dashboard. Each module does one job,
+            and they all share the same layout, navigation, and command palette.
           </p>
 
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list" aria-label="LifeOS modules">

@@ -297,7 +297,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
         <div className="min-w-0">
           <p className="font-display truncate text-sm font-semibold text-ro-pri">Rory</p>
           <p className="truncate text-[11px] text-ro-sec">
-            <span className="text-ro-pink/70">✦</span> Rose Obsidian LifeOS
+            <span className="text-ro-pink/70">✦</span> LifeOS
           </p>
         </div>
       </div>

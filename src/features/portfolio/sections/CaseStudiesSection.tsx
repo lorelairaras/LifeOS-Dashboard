@@ -21,7 +21,7 @@ export default function CaseStudiesSection() {
             Case Studies
           </h2>
           <p className="mb-8 text-sm text-ro-sec">
-            Deep-dives into selected projects — the problem, the decisions, and what I learned.
+            Deep-dives into selected projects: the problem, the decisions, and what I learned.
           </p>
 
           <div className="flex flex-col gap-6">

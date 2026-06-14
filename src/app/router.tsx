@@ -18,8 +18,8 @@ const BudgetPage           = lazy(() => import('@/features/dashboard/pages/Budge
 const ProjectsDashboardPage = lazy(() => import('@/features/dashboard/pages/ProjectsDashboardPage'))
 const SettingsPage         = lazy(() => import('@/features/dashboard/pages/SettingsPage'))
 const TodayRitualPage      = lazy(() => import('@/features/dashboard/pages/TodayRitualPage'))
-const WeeklySeancePage     = lazy(() => import('@/features/dashboard/pages/WeeklySeancePage'))
-const AIOraclePage         = lazy(() => import('@/features/dashboard/pages/AIOraclePage'))
+const WeeklyReviewPage     = lazy(() => import('@/features/dashboard/pages/WeeklyReviewPage'))
+const AIAssistantPage         = lazy(() => import('@/features/dashboard/pages/AIAssistantPage'))
 const HabitRitualsPage     = lazy(() => import('@/features/dashboard/pages/HabitRitualsPage'))
 const KnowledgeVaultPage   = lazy(() => import('@/features/dashboard/pages/KnowledgeVaultPage'))
 
@@ -53,8 +53,8 @@ export const router = createBrowserRouter(
             { path: 'projects',    element: <ProjectsDashboardPage /> },
             { path: 'settings',    element: <SettingsPage /> },
             { path: 'today',       element: <TodayRitualPage /> },
-            { path: 'review',      element: <WeeklySeancePage /> },
-            { path: 'oracle',      element: <AIOraclePage /> },
+            { path: 'review',      element: <WeeklyReviewPage /> },
+            { path: 'oracle',      element: <AIAssistantPage /> },
             { path: 'habits',      element: <HabitRitualsPage /> },
             { path: 'vault',       element: <KnowledgeVaultPage /> },
           ],

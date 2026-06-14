@@ -4,8 +4,8 @@ const contactLinks = [
   {
     icon: Mail,
     label: 'Email',
-    value: 'lorelai.raras@edufied.edu.vn',
-    href: 'mailto:lorelai.raras@edufied.edu.vn',
+    value: 'lorelairaras@gmail.com',
+    href: 'mailto:lorelairaras@gmail.com',
     external: false,
   },
   {
@@ -18,8 +18,8 @@ const contactLinks = [
   {
     icon: Linkedin,
     label: 'LinkedIn',
-    value: 'linkedin.com/in/[YOUR_USERNAME]',
-    href: 'https://linkedin.com/in/[YOUR_USERNAME]',
+    value: 'linkedin.com/in/lorelai-raras',
+    href: 'https://linkedin.com/in/lorelai-raras',
     external: true,
   },
 ]
@@ -34,7 +34,7 @@ export default function ContactSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-center gap-3">
           <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink/50">
-            Summon Me
+            Get in touch
           </span>
           <span className="h-px flex-1 bg-ro-pink/10" aria-hidden="true" />
         </div>
@@ -48,11 +48,11 @@ export default function ContactSection() {
             </div>
 
             <h2 id="contact-heading" className="font-display mb-3 text-2xl font-bold text-ro-pri">
-              Get in Touch
+              Want this built for you?
             </h2>
             <p className="mb-10 text-sm text-ro-sec">
-              Open to frontend and product-adjacent roles, freelance projects, and interesting
-              conversations.
+              Open to freelance, collaboration, and interesting problems. Whether you want a build
+              like LifeOS or help scoping one, start a conversation.
             </p>
 
             <ul className="flex flex-col gap-3 sm:flex-row sm:justify-center" role="list">

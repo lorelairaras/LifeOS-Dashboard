@@ -18,8 +18,8 @@ export default function ServicesSection() {
             Work I can do for you
           </h2>
           <p className="mb-8 max-w-2xl text-sm text-ro-sec">
-            LifeOS is the proof of work. Here is what that same care looks like applied to your
-            project — from a single page to a full system.
+            LifeOS is the proof of work. Here is the same approach applied to your project, from a
+            single page to a full system.
           </p>
 
           <ul className="grid grid-cols-1 gap-5 md:grid-cols-2" role="list" aria-label="Services offered">
@@ -66,7 +66,7 @@ export default function ServicesSection() {
               href="#contact"
               className="rounded-lg border border-ro-pink/30 bg-ro-pink/10 px-4 py-2 text-sm font-medium text-ro-pink transition-colors hover:bg-ro-pink/20"
             >
-              Start a conversation →
+              Start a conversation &rarr;
             </a>
           </div>
         </div>

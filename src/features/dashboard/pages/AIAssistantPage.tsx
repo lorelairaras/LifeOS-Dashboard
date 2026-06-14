@@ -1,11 +1,10 @@
 import { Brain, FileText, Sparkles, Wallet, FolderOpen, ListTodo, Zap } from 'lucide-react'
-import { useFlavorNames } from '@/hooks/useFlavorNames'
 
-const oracleActions = [
+const plannedActions = [
   {
     icon: Brain,
     title: 'Summarise My Week',
-    description: 'Turns your weekly data into a plain-English summary — wins, blockers, and what to do next.',
+    description: 'Turns your weekly data into a plain-English summary: wins, blockers, and what to do next.',
     color: 'text-ro-oracle',
     bg: 'bg-ro-oracle/10 border-ro-oracle/20',
   },
@@ -40,14 +39,13 @@ const oracleActions = [
   {
     icon: ListTodo,
     title: 'Suggest Next Action',
-    description: 'Looks at your open tasks, projects, and jobs — and tells you what to work on next.',
+    description: 'Looks at your open tasks, projects, and jobs, then tells you what to work on next.',
     color: 'text-ro-sec',
     bg: 'bg-ro-surface border-ro-pink/10',
   },
 ]
 
-export default function AIOraclePage() {
-  const { enabled: flavorOn } = useFlavorNames()
+export default function AIAssistantPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -56,9 +54,6 @@ export default function AIOraclePage() {
           <Brain size={16} className="text-ro-oracle" aria-hidden="true" />
           <h1 className="font-display text-2xl font-semibold text-ro-pri">AI Assistant</h1>
         </div>
-        {flavorOn && (
-          <p className="mt-0.5 font-display text-xs italic text-ro-pink/60">The Oracle</p>
-        )}
         <p className="mt-1 text-sm text-ro-muted">Coming soon</p>
       </div>
 
@@ -72,10 +67,8 @@ export default function AIOraclePage() {
           </span>
         </div>
         <div className="px-6 py-5">
-          <p className="font-display text-lg italic text-ro-sec">
-            {flavorOn
-              ? '“The Oracle is being summoned. It will answer in a future version.”'
-              : 'The AI assistant is not ready yet. It will arrive in a future version.'}
+          <p className="text-sm text-ro-sec">
+            The AI assistant is not ready yet. It will arrive in a future version.
           </p>
           <p className="mt-2 text-xs text-ro-muted">
             AI features need an API key and are planned for a later phase.
@@ -93,11 +86,11 @@ export default function AIOraclePage() {
           role="list"
           aria-label="AI Assistant planned features"
         >
-          {oracleActions.map((action) => (
+          {plannedActions.map((action) => (
             <li key={action.title}>
               <div
                 className={`rounded-xl border p-5 ${action.bg} opacity-75`}
-                aria-label={`${action.title} — coming soon`}
+                aria-label={`${action.title}: coming soon`}
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className={`flex h-9 w-9 items-center justify-center rounded-lg border ${action.bg}`}>

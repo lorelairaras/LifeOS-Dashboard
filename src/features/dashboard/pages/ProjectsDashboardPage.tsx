@@ -62,7 +62,6 @@ export default function ProjectsDashboardPage() {
     <div>
       <PageHeader
         title="Projects"
-        flavor="The Reliquary"
         description="Document your work and turn it into case studies."
         action={{
           label: 'Add Project',

@@ -25,7 +25,6 @@ import Button from '@/components/Button'
 import { isOverdue } from '@/utils/dateUtils'
 import { calculateTotals, formatCurrency, filterCurrentMonth } from '@/utils/budgetUtils'
 import { useWeeklyFocus } from '@/hooks/useWeeklyFocus'
-import { useFlavorNames } from '@/hooks/useFlavorNames'
 
 function computeMomentumScore(
   tasksCompleted: number,
@@ -92,7 +91,6 @@ export default function DashboardHomePage() {
   const { prompts } = usePrompts()
   const { projects } = useProjects()
   const { text: weeklyFocus } = useWeeklyFocus()
-  const { enabled: flavorOn } = useFlavorNames()
 
   const openPalette  = useCallback(() => setPaletteOpen(true), [])
   const closePalette = useCallback(() => setPaletteOpen(false), [])
@@ -165,9 +163,6 @@ export default function DashboardHomePage() {
             <h1 className="font-display mt-1 text-2xl font-semibold text-ro-pri">
               {getGreeting()}, Rory
             </h1>
-            {flavorOn && (
-              <p className="mt-0.5 font-display text-xs italic text-ro-pink/60">The Command Chamber</p>
-            )}
             <p className="mt-0.5 text-sm text-ro-muted">Your daily overview</p>
           </div>
           <button
