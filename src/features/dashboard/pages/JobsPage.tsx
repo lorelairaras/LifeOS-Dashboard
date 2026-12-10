@@ -18,7 +18,11 @@ import ViewSwitcher from '@/components/ViewSwitcher'
 import DataTable, { type Column } from '@/components/DataTable'
 import BoardView from '@/components/BoardView'
 import { toneClasses } from '@/components/tones'
-import { useViewMode } from '@/hooks/useViewMode'
+import ListView from '@/components/ListView'
+import SavedViewsBar from '@/components/SavedViewsBar'
+import SearchFilter from '@/components/SearchFilter'
+import { useSavedViews } from '@/hooks/useSavedViews'
+import { matchesSearch, type FilterSpec } from '@/lib/savedViews'
 import { isOverdue, formatDate } from '@/utils/dateUtils'
 import { useToast } from '@/hooks/useToast'
 
@@ -27,6 +31,12 @@ const STATUS_OPTIONS: Array<{ value: ApplicationStatus | 'all'; label: string }>
   { value: 'all', label: 'All' },
   ...STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABELS[s] })),
 ]
+
+// Filters and their allowed values (LIFE-VIEWS-001).
+const JOB_FILTERS: FilterSpec = {
+  q: { initial: '', allowed: null },
+  status: { initial: 'all', allowed: ['all', ...STATUS_ORDER] },
+}
 
 const iconBtn =
   'flex h-8 w-8 items-center justify-center rounded text-muted transition-colors hover:bg-hover hover:text-ink'
@@ -46,16 +56,22 @@ function FollowUp({ job }: { job: JobApplication }) {
 export default function JobsPage() {
   const toast = useToast()
   const { jobs, loading, error, addJob, updateJob, deleteJob } = useJobs()
-  const [view, setView] = useViewMode('jobs')
-
-  const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
+  // View, filters and saved views, remembered in this browser (LIFE-VIEWS-001).
+  const views = useSavedViews('jobs', JOB_FILTERS)
+  const { view, setView, filters } = views
   const [formOpen, setFormOpen] = useState(false)
   const [editingJob, setEditingJob] = useState<JobApplication | null>(null)
   const [deletingJob, setDeletingJob] = useState<JobApplication | null>(null)
 
   const filtered = jobs.filter(
-    (j) => view === 'board' || statusFilter === 'all' || j.status === statusFilter
+    (j) =>
+      matchesSearch(filters.q, j.company, j.role) &&
+      (view === 'board' || filters.status === 'all' || j.status === filters.status)
   )
+  const deleteView = (id: string, name: string) => {
+    const undo = views.remove(id)
+    toast({ message: `View deleted: ${name}`, action: { label: 'Undo', onClick: undo } })
+  }
 
   const openCreate = () => {
     setEditingJob(null)
@@ -232,12 +248,17 @@ export default function JobsPage() {
         !loading && (
           <>
             <ViewSwitcher mode={view} onChange={setView}>
-              {view === 'table' && (
+              <SearchFilter
+                value={filters.q}
+                onChange={(v) => views.setFilter('q', v)}
+                label="Search applications"
+              />
+              {view !== 'board' && (
                 <FilterSelect
                   label="Status"
-                  value={statusFilter}
+                  value={filters.status}
                   options={STATUS_OPTIONS}
-                  onChange={setStatusFilter}
+                  onChange={(v) => views.setFilter('status', v)}
                 />
               )}
               <Button variant="primary" size="sm" onClick={openCreate}>
@@ -245,18 +266,49 @@ export default function JobsPage() {
                 Add Application
               </Button>
             </ViewSwitcher>
+            <SavedViewsBar
+              views={views.saved}
+              activeId={views.active?.id}
+              onApply={views.apply}
+              onSave={views.save}
+              onDelete={deleteView}
+            />
 
             {filtered.length === 0 ? (
               <div className="rounded-panel border border-dashed border-line px-6 py-10">
-                <p className="text-sm text-sec">No applications match this filter.</p>
+                <p className="text-sm text-sec">No applications match these filters.</p>
                 <button
                   type="button"
                   className="mt-1 text-sm text-accent hover:underline"
-                  onClick={() => setStatusFilter('all')}
+                  onClick={views.clear}
                 >
-                  Clear filter
+                  Clear filters
                 </button>
               </div>
+            ) : view === 'list' ? (
+              <ListView
+                items={filtered}
+                groups={STATUS_ORDER.map((s) => ({ id: s, label: STATUS_LABELS[s] }))}
+                getGroup={(j) => j.status}
+                getId={(j) => j.id}
+                renderRow={(job) => (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(job)}
+                      className="min-w-0 flex-1 line-clamp-2 text-left text-sm sm:truncate text-ink hover:underline"
+                    >
+                      <span className="font-medium">{job.company}</span>
+                      <span className="text-muted"> · {job.role}</span>
+                    </button>
+                    <span className="w-28 shrink-0 text-right text-xs">
+                      <FollowUp job={job} />
+                    </span>
+                  </>
+                )}
+                label="Applications by status"
+                testId="job-list-view"
+              />
             ) : view === 'table' ? (
               <DataTable
                 rows={filtered}

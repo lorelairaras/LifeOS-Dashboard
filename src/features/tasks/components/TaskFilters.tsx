@@ -1,39 +1,57 @@
-import type { TaskStatus, TaskPriority } from '@/types'
+import type { TaskStatus } from '@/types'
 import FilterSelect from '@/components/FilterSelect'
+import SearchFilter from '@/components/SearchFilter'
+import type { Filters } from '@/lib/savedViews'
+import {
+  TASK_CATEGORIES as CATEGORIES,
+  TASK_PRIORITIES as PRIORITIES,
+} from '@/features/tasks/taskFilters'
 import { taskStatusOrder, taskStatusLabel, taskPriorityLabel } from '@/features/tasks/taskMeta'
 
-const STATUS_OPTIONS: Array<{ value: TaskStatus | 'all'; label: string }> = [
+const STATUS_OPTIONS = [
   { value: 'all', label: 'All' },
-  ...taskStatusOrder.map((s) => ({ value: s, label: taskStatusLabel[s] })),
+  ...taskStatusOrder.map((s: TaskStatus) => ({ value: s, label: taskStatusLabel[s] })),
 ]
-
-const PRIORITY_OPTIONS: Array<{ value: TaskPriority | 'all'; label: string }> = [
+const PRIORITY_OPTIONS = [
   { value: 'all', label: 'All' },
-  ...(['low', 'medium', 'high', 'urgent'] as const).map((p) => ({ value: p, label: taskPriorityLabel[p] })),
+  ...PRIORITIES.map((p) => ({ value: p, label: taskPriorityLabel[p] })),
+]
+const CATEGORY_OPTIONS = [
+  { value: 'all', label: 'All' },
+  ...CATEGORIES.map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) })),
 ]
 
 interface TaskFiltersProps {
-  statusFilter: TaskStatus | 'all'
-  priorityFilter: TaskPriority | 'all'
-  onStatusChange: (s: TaskStatus | 'all') => void
-  onPriorityChange: (p: TaskPriority | 'all') => void
+  filters: Filters
+  onChange: (key: string, value: string) => void
   /** Board view groups by status, so it hides the status filter. */
   showStatus?: boolean
 }
 
-export default function TaskFilters({
-  statusFilter,
-  priorityFilter,
-  onStatusChange,
-  onPriorityChange,
-  showStatus = true,
-}: TaskFiltersProps) {
+export default function TaskFilters({ filters, onChange, showStatus = true }: TaskFiltersProps) {
   return (
     <>
+      <SearchFilter value={filters.q} onChange={(v) => onChange('q', v)} label="Search tasks" />
       {showStatus && (
-        <FilterSelect label="Status" value={statusFilter} options={STATUS_OPTIONS} onChange={onStatusChange} />
+        <FilterSelect
+          label="Status"
+          value={filters.status}
+          options={STATUS_OPTIONS}
+          onChange={(v) => onChange('status', v)}
+        />
       )}
-      <FilterSelect label="Priority" value={priorityFilter} options={PRIORITY_OPTIONS} onChange={onPriorityChange} />
+      <FilterSelect
+        label="Priority"
+        value={filters.priority}
+        options={PRIORITY_OPTIONS}
+        onChange={(v) => onChange('priority', v)}
+      />
+      <FilterSelect
+        label="Category"
+        value={filters.category}
+        options={CATEGORY_OPTIONS}
+        onChange={(v) => onChange('category', v)}
+      />
     </>
   )
 }

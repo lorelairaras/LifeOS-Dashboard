@@ -1,4 +1,4 @@
-import { Table2, Columns3 } from 'lucide-react'
+import { Table2, Columns3, List } from 'lucide-react'
 import type { ViewMode } from '@/hooks/useViewMode'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 
@@ -12,6 +12,7 @@ interface ViewSwitcherProps {
 const views: { id: ViewMode; label: string; icon: React.ElementType }[] = [
   { id: 'table', label: 'Table', icon: Table2 },
   { id: 'board', label: 'Board', icon: Columns3 },
+  { id: 'list', label: 'List', icon: List },
 ]
 const viewIds = views.map((v) => v.id)
 
@@ -36,7 +37,9 @@ export default function ViewSwitcher({ mode, onChange, children }: ViewSwitcherP
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(id)}
               className={`flex min-h-[40px] items-center gap-1.5 border-b-2 px-2 text-sm transition-colors ${
-                active ? 'border-ink font-medium text-ink' : 'border-transparent text-muted hover:text-ink'
+                active
+                  ? 'border-ink font-medium text-ink'
+                  : 'border-transparent text-muted hover:text-ink'
               }`}
             >
               <Icon size={15} strokeWidth={1.75} aria-hidden="true" />

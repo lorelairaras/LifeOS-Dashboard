@@ -14,7 +14,12 @@ import Button from '@/components/Button'
 import ViewSwitcher from '@/components/ViewSwitcher'
 import DataTable, { type Column } from '@/components/DataTable'
 import BoardView from '@/components/BoardView'
-import { useViewMode } from '@/hooks/useViewMode'
+import FilterSelect from '@/components/FilterSelect'
+import ListView from '@/components/ListView'
+import SavedViewsBar from '@/components/SavedViewsBar'
+import SearchFilter from '@/components/SearchFilter'
+import { useSavedViews } from '@/hooks/useSavedViews'
+import { matchesSearch, type FilterSpec } from '@/lib/savedViews'
 import { useToast } from '@/hooks/useToast'
 
 const STATUS_ORDER: ProjectStatus[] = ['idea', 'in_progress', 'complete', 'archived']
@@ -33,6 +38,16 @@ const STATUS_TONE: Record<ProjectStatus, string> = {
   archived: 'bg-hover text-muted',
 }
 
+// Filters and their allowed values (LIFE-VIEWS-001).
+const PROJECT_FILTERS: FilterSpec = {
+  q: { initial: '', allowed: null },
+  status: { initial: 'all', allowed: ['all', ...STATUS_ORDER] },
+}
+const STATUS_OPTIONS = [
+  { value: 'all', label: 'All' },
+  ...STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABEL[s] })),
+]
+
 function Tag({ className, children }: { className: string; children: React.ReactNode }) {
   return (
     <span
@@ -46,7 +61,18 @@ function Tag({ className, children }: { className: string; children: React.React
 export default function ProjectsDashboardPage() {
   const toast = useToast()
   const { projects, loading, error, addProject, updateProject, deleteProject } = useProjects()
-  const [view, setView] = useViewMode('projects')
+  // View, filters and saved views, remembered in this browser (LIFE-VIEWS-001).
+  const views = useSavedViews('projects', PROJECT_FILTERS)
+  const { view, setView, filters } = views
+  const filtered = projects.filter(
+    (p) =>
+      matchesSearch(filters.q, p.name) &&
+      (view === 'board' || filters.status === 'all' || p.status === filters.status)
+  )
+  const deleteView = (id: string, name: string) => {
+    const undo = views.remove(id)
+    toast({ message: `View deleted: ${name}`, action: { label: 'Undo', onClick: undo } })
+  }
 
   const [formOpen, setFormOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
@@ -237,14 +263,66 @@ export default function ProjectsDashboardPage() {
       ) : (
         <>
           <ViewSwitcher mode={view} onChange={setView}>
+            <SearchFilter
+              value={filters.q}
+              onChange={(v) => views.setFilter('q', v)}
+              label="Search projects"
+            />
+            {view !== 'board' && (
+              <FilterSelect
+                label="Status"
+                value={filters.status}
+                options={STATUS_OPTIONS}
+                onChange={(v) => views.setFilter('status', v)}
+              />
+            )}
             <Button variant="primary" size="sm" onClick={handleOpenCreate}>
               <Plus size={14} aria-hidden="true" />
               Add Project
             </Button>
           </ViewSwitcher>
-          {view === 'table' ? (
+          <SavedViewsBar
+            views={views.saved}
+            activeId={views.active?.id}
+            onApply={views.apply}
+            onSave={views.save}
+            onDelete={deleteView}
+          />
+          {filtered.length === 0 ? (
+            <div className="rounded-panel border border-dashed border-line px-6 py-10">
+              <p className="text-sm text-sec">No projects match these filters.</p>
+              <button
+                type="button"
+                className="mt-1 text-sm text-accent hover:underline"
+                onClick={views.clear}
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : view === 'list' ? (
+            <ListView
+              items={filtered}
+              groups={STATUS_ORDER.map((s) => ({ id: s, label: STATUS_LABEL[s] }))}
+              getGroup={(p) => p.status}
+              getId={(p) => p.id}
+              renderRow={(project) => (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(project)}
+                    className="min-w-0 flex-1 line-clamp-2 text-left text-sm sm:truncate font-medium text-ink hover:underline"
+                  >
+                    {project.name}
+                  </button>
+                  <span className="hidden shrink-0 sm:inline">{techChips(project, 2)}</span>
+                </>
+              )}
+              label="Projects by status"
+              testId="project-list-view"
+            />
+          ) : view === 'table' ? (
             <DataTable
-              rows={projects}
+              rows={filtered}
               columns={columns}
               getRowId={(p) => p.id}
               label="Project list"
@@ -253,7 +331,7 @@ export default function ProjectsDashboardPage() {
             />
           ) : (
             <BoardView
-              items={projects}
+              items={filtered}
               groups={STATUS_ORDER.map((s) => ({
                 id: s,
                 label: STATUS_LABEL[s],
