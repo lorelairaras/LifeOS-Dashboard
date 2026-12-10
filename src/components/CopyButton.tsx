@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Copy, Check, X } from 'lucide-react'
 
 interface CopyButtonProps {
@@ -19,6 +19,7 @@ export default function CopyButton({
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const copied = state === 'copied'
   const failed = state === 'failed'
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   const handleCopy = async () => {
     try {
@@ -37,6 +38,8 @@ export default function CopyButton({
         ok = false
       }
       document.body.removeChild(ta)
+      // The hidden textarea took focus; give it back so keyboard users keep their place.
+      buttonRef.current?.focus()
       if (!ok) {
         setState('failed')
         return
@@ -60,12 +63,13 @@ export default function CopyButton({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       aria-label={
         copied
           ? 'Copied to clipboard'
           : failed
-            ? 'Copy failed: the browser blocked the clipboard. Select the text and copy it instead.'
+            ? "Couldn't copy: the browser blocked the clipboard. Select the text and copy it instead."
             : 'Copy prompt to clipboard'
       }
       title={

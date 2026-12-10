@@ -55,7 +55,7 @@ function FollowUp({ job }: { job: JobApplication }) {
 
 export default function JobsPage() {
   const toast = useToast()
-  const { jobs, loading, error, addJob, updateJob, deleteJob } = useJobs()
+  const { jobs, loading, error, addJob, updateJob, deleteJob, undoAddJob } = useJobs()
   // View, filters and saved views, remembered in this browser (LIFE-VIEWS-001).
   const views = useSavedViews('jobs', JOB_FILTERS)
   const { view, setView, filters } = views
@@ -99,7 +99,13 @@ export default function JobsPage() {
       const row = addJob(data)
       toast({
         message: `Application added: ${row.company}`,
-        action: { label: 'Undo', onClick: () => deleteJob(row.id) },
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            if (!undoAddJob(row))
+              toast({ message: `Kept ${row.company}: it was changed after it was added` })
+          },
+        },
       })
     }
     closeForm()

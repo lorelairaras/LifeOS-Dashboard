@@ -16,6 +16,6 @@ export type JobInput = {
 
 /** Job applications, saved in this browser. */
 export function useJobs() {
-  const { rows: jobs, error, add, update, remove } = useLocalCollection<JobApplication>('jobs', DEMO_JOBS)
-  return { jobs, loading: false, error, addJob: add, updateJob: update, deleteJob: remove }
+  const { rows: jobs, error, add, update, remove, undoAdd } = useLocalCollection<JobApplication>('jobs', DEMO_JOBS)
+  return { jobs, loading: false, error, addJob: add, updateJob: update, deleteJob: remove, undoAddJob: undoAdd }
 }

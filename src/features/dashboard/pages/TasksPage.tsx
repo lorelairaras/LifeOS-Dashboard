@@ -76,7 +76,7 @@ function DueDate({ task }: { task: Task }) {
 
 export default function TasksPage() {
   const toast = useToast()
-  const { tasks, loading, error, addTask, updateTask, deleteTask } = useTasks()
+  const { tasks, loading, error, addTask, updateTask, deleteTask, undoAddTask } = useTasks()
   // Toggling done; marking done offers Undo (it restores the exact previous status).
   const toggleDone = (id: string) => {
     const task = tasks.find((t) => t.id === id)
@@ -146,7 +146,13 @@ export default function TasksPage() {
       const row = addTask(data)
       toast({
         message: `Task added: ${row.title}`,
-        action: { label: 'Undo', onClick: () => deleteTask(row.id) },
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            if (!undoAddTask(row))
+              toast({ message: `Kept ${row.title}: it was changed after it was added` })
+          },
+        },
       })
     }
     closeForm()

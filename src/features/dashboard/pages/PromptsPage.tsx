@@ -17,8 +17,16 @@ import { useToast } from '@/hooks/useToast'
 
 export default function PromptsPage() {
   const toast = useToast()
-  const { prompts, loading, error, addPrompt, updatePrompt, deletePrompt, updateLastUsed } =
-    usePrompts()
+  const {
+    prompts,
+    loading,
+    error,
+    addPrompt,
+    updatePrompt,
+    deletePrompt,
+    undoAddPrompt,
+    updateLastUsed,
+  } = usePrompts()
   const {
     result: improvedText,
     loading: improving,
@@ -59,7 +67,13 @@ export default function PromptsPage() {
       const row = addPrompt(data)
       toast({
         message: `Prompt added: ${row.title}`,
-        action: { label: 'Undo', onClick: () => deletePrompt(row.id) },
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            if (!undoAddPrompt(row))
+              toast({ message: `Kept ${row.title}: it was changed after it was added` })
+          },
+        },
       })
     }
     handleFormClose()

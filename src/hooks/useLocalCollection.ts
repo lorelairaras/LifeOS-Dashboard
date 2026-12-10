@@ -142,5 +142,21 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
     [s, setRows]
   )
 
-  return { rows, setRows, error, add, update, remove }
+  /**
+   * Undo for "added": removes a new row only if it is unchanged since it was added, so Undo never
+   * throws away later edits (LIFE-STATES-001). Returns false when the row was kept.
+   */
+  const undoAdd = useCallback(
+    (added: T): boolean => {
+      // Every stored row has updatedAt (set here), even when its type does not list it.
+      const stored = s.rows.find((r) => r.id === added.id) as Partial<StoredRow> | undefined
+      if (!stored) return true // already gone
+      if (stored.updatedAt !== (added as Partial<StoredRow>).updatedAt) return false
+      setRows((prev) => prev.filter((r) => r.id !== added.id))
+      return true
+    },
+    [s, setRows]
+  )
+
+  return { rows, setRows, error, add, update, remove, undoAdd }
 }

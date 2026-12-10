@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isLoadError } from './loadError'
-import { newId, storageAvailable } from './storageCheck'
+import { newId, storageStatus } from './storageCheck'
 
 // LIFE-STATES-001. Synthetic values only.
 afterEach(() => vi.unstubAllGlobals())
@@ -15,18 +15,20 @@ describe('interface state helpers', () => {
     const chunk = new Error('Loading chunk 4 failed')
     chunk.name = 'ChunkLoadError'
     expect(isLoadError(chunk)).toBe(true)
+    // Vite, when a page's stylesheet fails to download.
+    expect(isLoadError(new Error('Unable to preload CSS for /assets/PageEditor.css'))).toBe(true)
     expect(isLoadError(new Error('Cannot read properties of undefined'))).toBe(false)
     expect(isLoadError('Failed to fetch dynamically imported module')).toBe(false)
     expect(isLoadError(null)).toBe(false)
   })
 
-  it('TC-STATES-002: reports storage as blocked when the browser refuses, and leaves nothing behind', () => {
+  it('TC-STATES-002: tells working, blocked and full storage apart, and leaves nothing behind', () => {
     const data = new Map<string, string>()
     vi.stubGlobal('localStorage', {
       setItem: (k: string, v: string) => data.set(k, v),
       removeItem: (k: string) => data.delete(k),
     })
-    expect(storageAvailable()).toBe(true)
+    expect(storageStatus()).toBe('ok')
     expect(data.size).toBe(0)
 
     vi.stubGlobal('localStorage', {
@@ -35,10 +37,19 @@ describe('interface state helpers', () => {
       },
       removeItem: () => undefined,
     })
-    expect(storageAvailable()).toBe(false)
+    expect(storageStatus()).toBe('blocked')
 
     vi.stubGlobal('localStorage', undefined) // storage missing altogether
-    expect(storageAvailable()).toBe(false)
+    expect(storageStatus()).toBe('blocked')
+
+    // Full is told apart from blocked, because the advice differs.
+    vi.stubGlobal('localStorage', {
+      setItem: () => {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+      removeItem: () => undefined,
+    })
+    expect(storageStatus()).toBe('full')
   })
 
   it('TC-STATES-003: makes unique ids even without crypto.randomUUID', () => {

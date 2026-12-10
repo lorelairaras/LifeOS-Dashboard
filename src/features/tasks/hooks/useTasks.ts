@@ -15,10 +15,10 @@ export type TaskInput = {
 
 /** Tasks, saved in this browser. */
 export function useTasks() {
-  const { rows: tasks, error, add, update, remove } = useLocalCollection<Task>('tasks', DEMO_TASKS)
+  const { rows: tasks, error, add, update, remove, undoAdd } = useLocalCollection<Task>('tasks', DEMO_TASKS)
 
   /** Adds a task and returns it (callers use it for Undo). */
   const addTask = useCallback((input: TaskInput): Task => add(input), [add])
 
-  return { tasks, loading: false, error, addTask, updateTask: update, deleteTask: remove }
+  return { tasks, loading: false, error, addTask, updateTask: update, deleteTask: remove, undoAddTask: undoAdd }
 }

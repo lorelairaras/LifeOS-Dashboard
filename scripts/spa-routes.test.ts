@@ -11,7 +11,8 @@ describe('spa-routes', () => {
     const paths = [...router.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1])
     const expected = paths
       // Parameter routes (e.g. pages/:pageId) are served by the 404.html fallback.
-      .filter((p) => p !== '/' && p !== '*' && !p.includes(':'))
+      // dev-crash exists only in development (TC-STATES-E07) and is not in the build.
+      .filter((p) => p !== '/' && p !== '*' && !p.includes(':') && p !== 'dev-crash')
       .map((p) => (p.startsWith('/') ? p.slice(1) : `dashboard/${p}`))
     expect([...(SPA_ROUTES as string[])].sort()).toEqual([...new Set(expected)].sort())
   })

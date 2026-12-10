@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState } from 'react'
 import Button from '@/components/Button'
 import FormField from '@/components/FormField'
@@ -32,6 +33,7 @@ export default function LinkForm({ initial, collections, onSubmit, onCancel }: L
     const clean = webUrl(url) ?? (hasScheme ? null : webUrl(`https://${url.trim()}`))
     if (!url.trim() || !clean || /\s/.test(url.trim())) {
       setError('Enter a web address, for example https://example.org')
+      focusFirstInvalid(e.currentTarget)
       return
     }
     onSubmit({

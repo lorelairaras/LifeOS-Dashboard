@@ -106,10 +106,17 @@ test.describe('Interface states', () => {
     })
     await page.goto('/dashboard/prompts')
     const copy = page.getByTestId('copy-button').first()
+    const storedBefore = await page.evaluate(() => localStorage.getItem('lifeos-demo-prompts-v1'))
     await copy.click()
     await expect(copy).toHaveText("Couldn't copy")
     await expect(copy).toHaveAttribute('aria-label', /blocked the clipboard/)
     await expect(page.getByTestId('copy-button').filter({ hasText: 'Copied!' })).toHaveCount(0)
+    // A failed copy is not recorded as a use of the prompt.
+    expect(await page.evaluate(() => localStorage.getItem('lifeos-demo-prompts-v1'))).toBe(
+      storedBefore
+    )
+    // Focus stays on the button after the fallback attempt.
+    await expect(copy).toBeFocused()
   })
 
   test('TC-STATES-E06: a refused form focuses the field to fix; a new record confirms with Undo', async ({
@@ -135,5 +142,50 @@ test.describe('Interface states', () => {
     await expect(
       page.getByRole('button', { name: 'Plan the quarterly review', exact: true })
     ).toHaveCount(0)
+  })
+
+  test('TC-STATES-E07: a page that crashes shows a message in that page; Try again and moving on work', async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto('/dashboard/dev-crash')
+    const problem = page.getByRole('alert').filter({ hasText: 'Something went wrong on this page' })
+    await expect(problem).toBeVisible()
+    await expect(problem).toContainText('Your saved work is safe')
+    // Not React Router's developer page, and not the app-wide screen.
+    await expect(page.getByText('Unexpected Application Error')).toHaveCount(0)
+    // Try again re-renders the page; it fails again, so the message stays.
+    await problem.getByRole('button', { name: 'Try again' }).click()
+    await expect(problem).toBeVisible()
+
+    test.skip(isMobile, 'The sidebar is a drawer on phones; the desktop run covers moving away.')
+    await page.getByRole('link', { name: 'Tasks', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
+    await expect(problem).toHaveCount(0)
+  })
+
+  test('TC-STATES-E08: Undo of "added" keeps a record that was changed since', async ({ page }) => {
+    await page.goto('/dashboard/tasks')
+    await page.getByRole('button', { name: 'Add Task', exact: true }).first().click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByLabel(/^Title/).fill('Draft the budget review')
+    await dialog.getByRole('button', { name: 'Create Task', exact: true }).click()
+    const added = toast(page, 'Task added: Draft the budget review')
+    await expect(added).toBeVisible()
+
+    // Change it in the side panel before pressing Undo.
+    await page.getByRole('button', { name: 'Draft the budget review', exact: true }).click()
+    const panel = page.getByRole('dialog')
+    await panel.getByLabel(/^Notes/).fill('Edited after adding')
+    await panel.getByRole('button', { name: 'Save Changes' }).click()
+    await panel.getByRole('button', { name: 'Close panel' }).click()
+
+    await added.getByRole('button', { name: 'Undo' }).click()
+    await expect(
+      toast(page, 'Kept Draft the budget review: it was changed after it was added')
+    ).toBeVisible()
+    await expect(
+      page.getByRole('button', { name: 'Draft the budget review', exact: true })
+    ).toBeVisible()
   })
 })
