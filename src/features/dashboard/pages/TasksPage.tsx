@@ -29,7 +29,13 @@ const iconBtn =
   'flex h-8 w-8 items-center justify-center rounded text-muted transition-colors hover:bg-hover hover:text-ink'
 
 function Tag({ className, children }: { className: string; children: React.ReactNode }) {
-  return <span className={`inline-flex whitespace-nowrap rounded px-1.5 py-px text-xs font-medium ${className}`}>{children}</span>
+  return (
+    <span
+      className={`inline-flex whitespace-nowrap rounded px-1.5 py-px text-xs font-medium ${className}`}
+    >
+      {children}
+    </span>
+  )
 }
 
 function DoneToggle({ task, onToggle }: { task: Task; onToggle: (id: string) => void }) {
@@ -41,7 +47,11 @@ function DoneToggle({ task, onToggle }: { task: Task; onToggle: (id: string) => 
       onClick={() => onToggle(task.id)}
       className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-ok"
     >
-      {done ? <CheckCircle2 size={18} className="text-ok" aria-hidden="true" /> : <Circle size={18} aria-hidden="true" />}
+      {done ? (
+        <CheckCircle2 size={18} className="text-ok" aria-hidden="true" />
+      ) : (
+        <Circle size={18} aria-hidden="true" />
+      )}
     </button>
   )
 }
@@ -70,7 +80,10 @@ export default function TasksPage() {
     }
     const previous = task.status
     updateTask(id, { status: 'done' })
-    toast({ message: `Done: ${task.title}`, action: { label: 'Undo', onClick: () => updateTask(id, { status: previous }) } })
+    toast({
+      message: `Done: ${task.title}`,
+      action: { label: 'Undo', onClick: () => updateTask(id, { status: previous }) },
+    })
   }
   const [view, setView] = useViewMode('tasks')
 
@@ -131,7 +144,12 @@ export default function TasksPage() {
 
   const rowActions = (task: Task) => (
     <>
-      <button type="button" aria-label={`Edit task: ${task.title}`} onClick={() => openEdit(task)} className={iconBtn}>
+      <button
+        type="button"
+        aria-label={`Edit task: ${task.title}`}
+        onClick={() => openEdit(task)}
+        className={iconBtn}
+      >
         <Pencil size={14} aria-hidden="true" />
       </button>
       <button
@@ -171,13 +189,17 @@ export default function TasksPage() {
       id: 'status',
       header: 'Status',
       className: 'w-32',
-      render: (task) => <Tag className={taskStatusTone[task.status]}>{taskStatusLabel[task.status]}</Tag>,
+      render: (task) => (
+        <Tag className={taskStatusTone[task.status]}>{taskStatusLabel[task.status]}</Tag>
+      ),
     },
     {
       id: 'priority',
       header: 'Priority',
       className: 'w-24',
-      render: (task) => <Tag className={taskPriorityTone[task.priority]}>{taskPriorityLabel[task.priority]}</Tag>,
+      render: (task) => (
+        <Tag className={taskPriorityTone[task.priority]}>{taskPriorityLabel[task.priority]}</Tag>
+      ),
     },
     {
       id: 'category',
@@ -219,14 +241,25 @@ export default function TasksPage() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <PageHeader icon={CheckSquare} title="Tasks" description="Track your daily, project, and career tasks." />
+      <PageHeader
+        icon={CheckSquare}
+        title="Tasks"
+        description="Track your daily, project, and career tasks."
+      />
 
-      <div role="status" aria-live="polite" className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}>
+      <div
+        role="status"
+        aria-live="polite"
+        className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}
+      >
         {loading ? 'Loading tasks…' : ''}
       </div>
 
       {error && (
-        <div role="alert" className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+        <div
+          role="alert"
+          className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad"
+        >
           {error}
         </div>
       )}
@@ -258,7 +291,11 @@ export default function TasksPage() {
             {filtered.length === 0 ? (
               <div className="rounded-panel border border-dashed border-line px-6 py-10">
                 <p className="text-sm text-sec">No tasks match these filters.</p>
-                <button type="button" className="mt-1 text-sm text-accent hover:underline" onClick={clearFilters}>
+                <button
+                  type="button"
+                  className="mt-1 text-sm text-accent hover:underline"
+                  onClick={clearFilters}
+                >
                   Clear filters
                 </button>
               </div>
@@ -276,7 +313,11 @@ export default function TasksPage() {
             ) : (
               <BoardView
                 items={filtered}
-                groups={taskStatusOrder.map((s) => ({ id: s, label: taskStatusLabel[s], tone: taskStatusTone[s] }))}
+                groups={taskStatusOrder.map((s) => ({
+                  id: s,
+                  label: taskStatusLabel[s],
+                  tone: taskStatusTone[s],
+                }))}
                 getGroup={(t) => t.status}
                 getId={(t) => t.id}
                 renderCard={renderCard}
@@ -287,7 +328,10 @@ export default function TasksPage() {
                   updateTask(id, { status })
                   toast({
                     message: `Moved to ${taskStatusLabel[status]}`,
-                    action: { label: 'Undo', onClick: () => updateTask(id, { status: task.status }) },
+                    action: {
+                      label: 'Undo',
+                      onClick: () => updateTask(id, { status: task.status }),
+                    },
                   })
                 }}
                 onAddInGroup={(id) => openCreate(id as TaskStatus)}

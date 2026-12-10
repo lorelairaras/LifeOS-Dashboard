@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Briefcase, ExternalLink, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Briefcase, ExternalLink, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import type { JobApplication, ApplicationStatus } from '@/types'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
 import type { JobInput } from '@/features/jobs/hooks/useJobs'
@@ -34,9 +34,7 @@ function FollowUp({ job }: { job: JobApplication }) {
   const due = isOverdue(job.followUpDate) && job.status !== 'rejected' && job.status !== 'closed'
   return (
     <span className={`whitespace-nowrap ${due ? 'font-medium text-ochre' : 'text-sec'}`}>
-      {due && (
-        <span aria-hidden="true">⚠ </span>
-      )}
+      {due && <TriangleAlert size={13} aria-hidden="true" className="mr-1 inline align-[-2px]" />}
       {formatDate(job.followUpDate)}
       {due && <span className="sr-only"> (follow-up due)</span>}
     </span>
@@ -53,7 +51,9 @@ export default function JobsPage() {
   const [editingJob, setEditingJob] = useState<JobApplication | null>(null)
   const [deletingJob, setDeletingJob] = useState<JobApplication | null>(null)
 
-  const filtered = jobs.filter((j) => view === 'board' || statusFilter === 'all' || j.status === statusFilter)
+  const filtered = jobs.filter(
+    (j) => view === 'board' || statusFilter === 'all' || j.status === statusFilter
+  )
 
   const openCreate = () => {
     setEditingJob(null)
@@ -93,7 +93,12 @@ export default function JobsPage() {
           <ExternalLink size={14} aria-hidden="true" />
         </a>
       )}
-      <button type="button" aria-label={`Edit application: ${job.company}`} onClick={() => openEdit(job)} className={iconBtn}>
+      <button
+        type="button"
+        aria-label={`Edit application: ${job.company}`}
+        onClick={() => openEdit(job)}
+        className={iconBtn}
+      >
         <Pencil size={14} aria-hidden="true" />
       </button>
       <button
@@ -113,7 +118,11 @@ export default function JobsPage() {
       header: 'Company',
       render: (job) => (
         <div className="min-w-0">
-          <button type="button" onClick={() => openEdit(job)} className="block max-w-full truncate text-left font-medium text-ink hover:underline">
+          <button
+            type="button"
+            onClick={() => openEdit(job)}
+            className="block max-w-full truncate text-left font-medium text-ink hover:underline"
+          >
             {job.company}
           </button>
           <p className="truncate text-xs text-muted">{job.role}</p>
@@ -124,13 +133,17 @@ export default function JobsPage() {
       id: 'status',
       header: 'Status',
       className: 'w-32',
-      render: (job) => <Badge label={STATUS_LABELS[job.status]} variant={STATUS_VARIANTS[job.status]} />,
+      render: (job) => (
+        <Badge label={STATUS_LABELS[job.status]} variant={STATUS_VARIANTS[job.status]} />
+      ),
     },
     {
       id: 'type',
       header: 'Type',
       className: 'hidden w-24 md:table-cell',
-      render: (job) => <span className="text-sec">{job.jobType ? JOB_TYPE_LABELS[job.jobType] : '—'}</span>,
+      render: (job) => (
+        <span className="text-sec">{job.jobType ? JOB_TYPE_LABELS[job.jobType] : '—'}</span>
+      ),
     },
     {
       id: 'location',
@@ -142,21 +155,38 @@ export default function JobsPage() {
       id: 'applied',
       header: 'Applied',
       className: 'hidden w-28 sm:table-cell',
-      render: (job) => <span className="whitespace-nowrap text-sec">{job.dateApplied ? formatDate(job.dateApplied) : '—'}</span>,
+      render: (job) => (
+        <span className="whitespace-nowrap text-sec">
+          {job.dateApplied ? formatDate(job.dateApplied) : '—'}
+        </span>
+      ),
     },
-    { id: 'follow', header: 'Follow-up', className: 'w-32', render: (job) => <FollowUp job={job} /> },
+    {
+      id: 'follow',
+      header: 'Follow-up',
+      className: 'w-32',
+      render: (job) => <FollowUp job={job} />,
+    },
   ]
 
   const renderCard = (job: JobApplication) => (
     <div className="group rounded border border-line bg-card p-2.5 shadow-sm">
       <div className="flex items-start gap-1">
-        <button type="button" onClick={() => openEdit(job)} className="min-w-0 flex-1 text-left hover:underline">
+        <button
+          type="button"
+          onClick={() => openEdit(job)}
+          className="min-w-0 flex-1 text-left hover:underline"
+        >
           <span className="block truncate text-sm font-medium text-ink">{job.company}</span>
           <span className="block truncate text-xs text-muted">{job.role}</span>
         </button>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-        {job.jobType && <span className="rounded bg-hover px-1.5 py-px text-sec">{JOB_TYPE_LABELS[job.jobType]}</span>}
+        {job.jobType && (
+          <span className="rounded bg-hover px-1.5 py-px text-sec">
+            {JOB_TYPE_LABELS[job.jobType]}
+          </span>
+        )}
         {job.followUpDate && <FollowUp job={job} />}
       </div>
       <div className="-mb-1 -mr-1 mt-1 flex justify-end gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
@@ -167,14 +197,25 @@ export default function JobsPage() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <PageHeader icon={Briefcase} title="Job Tracker" description="Track every application, status, and follow-up." />
+      <PageHeader
+        icon={Briefcase}
+        title="Job Tracker"
+        description="Track every application, status, and follow-up."
+      />
 
-      <div role="status" aria-live="polite" className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}>
+      <div
+        role="status"
+        aria-live="polite"
+        className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}
+      >
         {loading ? 'Loading applications…' : ''}
       </div>
 
       {error && (
-        <div role="alert" className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+        <div
+          role="alert"
+          className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad"
+        >
           {error}
         </div>
       )}
@@ -191,7 +232,12 @@ export default function JobsPage() {
           <>
             <ViewSwitcher mode={view} onChange={setView}>
               {view === 'table' && (
-                <FilterSelect label="Status" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
+                <FilterSelect
+                  label="Status"
+                  value={statusFilter}
+                  options={STATUS_OPTIONS}
+                  onChange={setStatusFilter}
+                />
               )}
               <Button variant="primary" size="sm" onClick={openCreate}>
                 <Plus size={14} aria-hidden="true" />
@@ -202,7 +248,11 @@ export default function JobsPage() {
             {filtered.length === 0 ? (
               <div className="rounded-panel border border-dashed border-line px-6 py-10">
                 <p className="text-sm text-sec">No applications match this filter.</p>
-                <button type="button" className="mt-1 text-sm text-accent hover:underline" onClick={() => setStatusFilter('all')}>
+                <button
+                  type="button"
+                  className="mt-1 text-sm text-accent hover:underline"
+                  onClick={() => setStatusFilter('all')}
+                >
                   Clear filter
                 </button>
               </div>
@@ -220,7 +270,11 @@ export default function JobsPage() {
             ) : (
               <BoardView
                 items={filtered}
-                groups={STATUS_ORDER.map((s) => ({ id: s, label: STATUS_LABELS[s], tone: toneClasses[STATUS_VARIANTS[s]] }))}
+                groups={STATUS_ORDER.map((s) => ({
+                  id: s,
+                  label: STATUS_LABELS[s],
+                  tone: toneClasses[STATUS_VARIANTS[s]],
+                }))}
                 getGroup={(j) => j.status}
                 getId={(j) => j.id}
                 renderCard={renderCard}
@@ -242,7 +296,11 @@ export default function JobsPage() {
         )
       )}
 
-      <Modal isOpen={formOpen} onClose={closeForm} title={editingJob ? 'Edit Application' : 'Log Application'}>
+      <Modal
+        isOpen={formOpen}
+        onClose={closeForm}
+        title={editingJob ? 'Edit Application' : 'Log Application'}
+      >
         <JobForm initialJob={editingJob ?? undefined} onSubmit={submitForm} onCancel={closeForm} />
       </Modal>
 

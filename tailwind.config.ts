@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss'
 import plugin from 'tailwindcss/plugin'
-import { themeVars, type TokenName } from './src/styles/palette'
+import { themeVars, colorThemes, colorThemeVars, type TokenName } from './src/styles/palette'
 
 // Every colour reads a CSS variable so light/dark switch at runtime and `/opacity` still works.
 // Spec: docs/uiux/notion-workspace-design_v0.1.0.md
@@ -12,7 +12,7 @@ const config: Config = {
     extend: {
       screens: {
         // Wide screen with a mouse: hover-only effects (the landing module accordion) live here.
-        hlg: { raw: "(min-width: 1024px) and (hover: hover) and (pointer: fine)" },
+        hlg: { raw: '(min-width: 1024px) and (hover: hover) and (pointer: fine)' },
       },
       colors: {
         // --- Current tokens (use these in new code) ---
@@ -81,6 +81,12 @@ const config: Config = {
       addBase({
         ':root': { ...themeVars('light'), colorScheme: 'light' },
         ':root[data-theme="dark"]': { ...themeVars('dark'), colorScheme: 'dark' },
+        ...Object.fromEntries(
+          colorThemes.flatMap((c) => [
+            [`:root[data-color="${c}"]:not([data-theme="dark"])`, colorThemeVars(c, 'light')],
+            [`:root[data-color="${c}"][data-theme="dark"]`, colorThemeVars(c, 'dark')],
+          ])
+        ),
       })
     }),
   ],

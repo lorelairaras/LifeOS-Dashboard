@@ -34,14 +34,19 @@ test.describe('Database views', () => {
     { path: '/dashboard/jobs', table: 'job-list', board: 'job-board' },
     { path: '/dashboard/projects', table: 'project-list', board: 'project-board' },
   ]) {
-    test(`TC-UI-020: ${path} switches Table ↔ Board and remembers it (AC-UI-03)`, async ({ page }) => {
+    test(`TC-UI-020: ${path} switches Table ↔ Board and remembers it (AC-UI-03)`, async ({
+      page,
+    }) => {
       await page.goto(path)
       await expect(page.getByTestId(table)).toBeVisible()
       await page.getByRole('tab', { name: 'Board' }).click()
       await expect(page.getByTestId(board)).toBeVisible()
       await expect(page.getByTestId(table)).toHaveCount(0)
       await page.reload()
-      await expect(page.getByRole('tab', { name: 'Board' })).toHaveAttribute('aria-selected', 'true')
+      await expect(page.getByRole('tab', { name: 'Board' })).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
       await expect(page.getByTestId(board)).toBeVisible()
     })
   }
@@ -53,7 +58,9 @@ test.describe('Database views', () => {
     const modal = page.getByRole('dialog')
     await modal.getByLabel(/title/i).fill('Board-created task')
     await modal.getByRole('button', { name: /create task/i }).click({ force: true })
-    const blockedColumn = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /blocked/i }) })
+    const blockedColumn = page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('heading', { name: /blocked/i }) })
     await expect(blockedColumn.getByText('Board-created task')).toBeVisible()
   })
 })
@@ -72,7 +79,10 @@ test.describe('Search', () => {
 
   test('TC-UI-031: Ctrl+K does not open search over an open form', async ({ page }) => {
     await page.goto('/dashboard/tasks')
-    await page.getByRole('button', { name: /add task/i }).first().click()
+    await page
+      .getByRole('button', { name: /add task/i })
+      .first()
+      .click()
     const form = page.getByRole('dialog').filter({ hasText: /title/i })
     await expect(form).toBeVisible()
     await page.keyboard.press('Control+k')
@@ -107,15 +117,55 @@ test.describe('Layout', () => {
   for (const width of [320, 390, 768, 1440]) {
     test(`TC-UI-040: no horizontal page scroll at ${width}px (AC-UI-05)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
-      for (const path of ['/dashboard', '/dashboard/tasks', '/dashboard/jobs', '/dashboard/projects']) {
+      for (const path of [
+        '/dashboard',
+        '/dashboard/tasks',
+        '/dashboard/jobs',
+        '/dashboard/projects',
+      ]) {
         await page.goto(path)
         // Measure only after the lazy page has rendered (an early read passes falsely).
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
         const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
         )
         expect(overflow, `${path} overflows at ${width}px`).toBeLessThanOrEqual(0)
       }
     })
   }
+})
+
+test.describe('Colour themes', () => {
+  test('TC-UI-012: a colour theme applies, survives reload and works with dark mode (LIFE-THEME-001)', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/settings')
+    const accent = () =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim()
+      )
+    const sage = await accent()
+    const colours = page.getByRole('radiogroup', { name: 'Colour theme' })
+    await colours.getByRole('radio', { name: /Ocean/ }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-color', 'ocean')
+    expect(await accent()).not.toBe(sage)
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-color', 'ocean')
+    await expect(colours.getByRole('radio', { name: /Ocean/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
+    const oceanLight = await accent()
+    await page
+      .getByRole('radiogroup', { name: 'Mode' })
+      .getByRole('radio', { name: /Dark/ })
+      .click()
+    expect(await accent()).not.toBe(oceanLight)
+    await colours.getByRole('radio', { name: /Sage/ }).click()
+    await page
+      .getByRole('radiogroup', { name: 'Mode' })
+      .getByRole('radio', { name: /Light/ })
+      .click()
+    expect(await accent()).toBe(sage)
+  })
 })

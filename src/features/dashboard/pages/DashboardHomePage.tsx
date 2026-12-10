@@ -10,6 +10,7 @@ import {
   Search,
   Circle,
   CheckCircle2,
+  Leaf,
 } from 'lucide-react'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
@@ -29,7 +30,7 @@ function computeMomentumScore(
   jobsTotal: number,
   budgetEntries: number,
   hasFocus: boolean,
-  promptsTotal: number,
+  promptsTotal: number
 ): number {
   let score = 0
   score += Math.min(tasksCompleted * 5, 25)
@@ -74,7 +75,10 @@ function SectionHeading({ id, title, to }: { id: string; title: string; to: stri
       <h2 id={id} className="text-sm font-semibold text-ink">
         {title}
       </h2>
-      <Link to={to} className="text-[13px] text-muted underline-offset-2 hover:text-ink hover:underline">
+      <Link
+        to={to}
+        className="text-[13px] text-muted underline-offset-2 hover:text-ink hover:underline"
+      >
         View all
       </Link>
     </div>
@@ -91,13 +95,17 @@ export default function DashboardHomePage() {
   const { projects } = useProjects()
   const { text: weeklyFocus } = useWeeklyFocus()
 
-  const todaysTasks = tasks.filter((t) => t.status !== 'done' && t.dueDate && isOverdue(t.dueDate)).length
+  const todaysTasks = tasks.filter(
+    (t) => t.status !== 'done' && t.dueDate && isOverdue(t.dueDate)
+  ).length
   const openApplications = jobs.filter((j) => !['rejected', 'closed'].includes(j.status)).length
   const { balance } = calculateTotals(filterCurrentMonth(budgetEntries))
   const completedTasks = tasks.filter((t) => t.status === 'done').length
   const weekAgo = new Date()
   weekAgo.setDate(weekAgo.getDate() - 7)
-  const thisWeekPrompts = prompts.filter((p) => p.createdAt && new Date(p.createdAt) >= weekAgo).length
+  const thisWeekPrompts = prompts.filter(
+    (p) => p.createdAt && new Date(p.createdAt) >= weekAgo
+  ).length
   const activeProjects = projects.filter((p) => p.status === 'in_progress').length
 
   const momentum = computeMomentumScore(
@@ -105,7 +113,7 @@ export default function DashboardHomePage() {
     jobs.length,
     budgetEntries.length,
     Boolean(weeklyFocus?.trim()),
-    prompts.length,
+    prompts.length
   )
 
   const byUpdated = <T extends { updatedAt: string }>(a: T, b: T) =>
@@ -131,7 +139,12 @@ export default function DashboardHomePage() {
               {formatTodayDate()}. <span>Your daily overview</span>
             </p>
           </div>
-          <Button variant="secondary" size="sm" onClick={openCommandPalette} aria-label="Search (⌘K)">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={openCommandPalette}
+            aria-label="Search (⌘K)"
+          >
             <Search size={14} aria-hidden="true" />
             Search
             <kbd className="ml-1 text-[11px] text-muted">⌘K</kbd>
@@ -144,15 +157,20 @@ export default function DashboardHomePage() {
         to="/dashboard/today"
         className="group mb-8 flex items-start gap-3 rounded-panel bg-sidebar px-4 py-3.5 transition-colors hover:bg-hover"
       >
-        <span aria-hidden="true" className="mt-0.5 text-lg leading-none">
-          🌿
-        </span>
+        <Leaf
+          size={18}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="mt-0.5 shrink-0 text-sage"
+        />
         <span className="min-w-0">
           <span className="block text-[15px] text-ink">
             {weeklyFocus?.trim() ? weeklyFocus : 'What matters most today?'}
           </span>
           <span className="mt-0.5 block text-[13px] text-muted group-hover:text-sec">
-            {weeklyFocus?.trim() ? 'Your focus this week. Open Today to plan around it.' : 'Open Today to set your focus.'}
+            {weeklyFocus?.trim()
+              ? 'Your focus this week. Open Today to plan around it.'
+              : 'Open Today to set your focus.'}
           </span>
         </span>
       </Link>
@@ -163,11 +181,41 @@ export default function DashboardHomePage() {
           Summary statistics
         </h2>
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
-          <StatCard label="Tasks due" value={todaysTasks} icon={CheckSquare} accent="pink" onClick={() => navigate('/dashboard/tasks')} />
-          <StatCard label="Open applications" value={openApplications} icon={Briefcase} accent="bloom" onClick={() => navigate('/dashboard/jobs')} />
-          <StatCard label="Monthly balance" value={formatCurrency(balance)} icon={Wallet} accent="gold" onClick={() => navigate('/dashboard/budget')} />
-          <StatCard label="Active projects" value={activeProjects} icon={FolderKanban} accent="success" onClick={() => navigate('/dashboard/projects')} />
-          <StatCard label="Prompts this week" value={thisWeekPrompts} icon={Sparkles} accent="oracle" onClick={() => navigate('/dashboard/prompts')} />
+          <StatCard
+            label="Tasks due"
+            value={todaysTasks}
+            icon={CheckSquare}
+            accent="pink"
+            onClick={() => navigate('/dashboard/tasks')}
+          />
+          <StatCard
+            label="Open applications"
+            value={openApplications}
+            icon={Briefcase}
+            accent="bloom"
+            onClick={() => navigate('/dashboard/jobs')}
+          />
+          <StatCard
+            label="Monthly balance"
+            value={formatCurrency(balance)}
+            icon={Wallet}
+            accent="gold"
+            onClick={() => navigate('/dashboard/budget')}
+          />
+          <StatCard
+            label="Active projects"
+            value={activeProjects}
+            icon={FolderKanban}
+            accent="success"
+            onClick={() => navigate('/dashboard/projects')}
+          />
+          <StatCard
+            label="Prompts this week"
+            value={thisWeekPrompts}
+            icon={Sparkles}
+            accent="oracle"
+            onClick={() => navigate('/dashboard/prompts')}
+          />
         </div>
         <div className="mt-3 flex items-center gap-3 px-1">
           <span className="text-[13px] text-sec">Momentum</span>
@@ -211,7 +259,9 @@ export default function DashboardHomePage() {
                     >
                       {task.title}
                     </span>
-                    <span className={`shrink-0 rounded px-1.5 py-px text-xs ${taskStatusTone[task.status]}`}>
+                    <span
+                      className={`shrink-0 rounded px-1.5 py-px text-xs ${taskStatusTone[task.status]}`}
+                    >
                       {taskStatusLabel[task.status]}
                     </span>
                   </Link>
@@ -223,7 +273,11 @@ export default function DashboardHomePage() {
 
         {/* Recent prompts */}
         <section aria-labelledby="recent-prompts-heading">
-          <SectionHeading id="recent-prompts-heading" title="Recent prompts" to="/dashboard/prompts" />
+          <SectionHeading
+            id="recent-prompts-heading"
+            title="Recent prompts"
+            to="/dashboard/prompts"
+          />
           {recentPrompts.length === 0 ? (
             <p className="py-3 text-sm text-muted">No prompts yet. Save one from Prompts.</p>
           ) : (
@@ -250,7 +304,9 @@ export default function DashboardHomePage() {
         <section aria-labelledby="projects-heading">
           <SectionHeading id="projects-heading" title="Active projects" to="/dashboard/projects" />
           {activeProjectList.length === 0 ? (
-            <p className="py-3 text-sm text-muted">Nothing in progress. Start a project from Projects.</p>
+            <p className="py-3 text-sm text-muted">
+              Nothing in progress. Start a project from Projects.
+            </p>
           ) : (
             <ul role="list">
               {activeProjectList.map((project) => (

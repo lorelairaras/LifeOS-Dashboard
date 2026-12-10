@@ -59,8 +59,8 @@ export function buildDemoPages(): Page[] {
   )
 
   return [
-    base({ id: 'demo-page-welcome', title: 'Getting started', icon: '👋', content: welcomeContent, position: 0 }),
-    base({ id: 'demo-page-career', title: 'Career', icon: '💼', content: careerContent, tags: ['career'], position: 1 }),
+    base({ id: 'demo-page-welcome', title: 'Getting started', icon: 'sparkles', content: welcomeContent, position: 0 }),
+    base({ id: 'demo-page-career', title: 'Career', icon: 'briefcase', content: careerContent, tags: ['career'], position: 1 }),
     ...fromNotes,
   ]
 }

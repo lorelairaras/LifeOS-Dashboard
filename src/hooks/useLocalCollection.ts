@@ -8,9 +8,12 @@ export interface StoredRow {
   updatedAt: string
 }
 
-export const SAVE_FAILED = 'Could not save in this browser. Storage may be full or blocked; download a backup from Settings.'
+export const SAVE_FAILED =
+  'Could not save in this browser. Storage may be full or blocked; download a backup from Settings.'
 
 type Row = { id: string }
+/** Field changes for one row (stored fields such as id and dates are managed here). */
+export type Changes<T> = Partial<Omit<T, keyof StoredRow>>
 
 interface Store {
   rows: Row[]
@@ -88,7 +91,12 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
     (input: Omit<T, keyof StoredRow>): T => {
       const now = new Date().toISOString()
       // The spread adds exactly the StoredRow fields that Omit removed, so this is a T.
-      const row = { ...input, id: crypto.randomUUID(), createdAt: now, updatedAt: now } as unknown as T
+      const row = {
+        ...input,
+        id: crypto.randomUUID(),
+        createdAt: now,
+        updatedAt: now,
+      } as unknown as T
       setRows((prev) => [...prev, row])
       return row
     },
@@ -96,9 +104,19 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
   )
 
   const update = useCallback(
-    (id: string, changes: Partial<Omit<T, keyof StoredRow>>) => {
+    /**
+     * `changes` may be a function of the latest stored row (so Undo never works from a stale
+     * copy); returning null leaves the row untouched.
+     */
+    (id: string, changes: Changes<T> | ((row: T) => Changes<T> | null)) => {
       const now = new Date().toISOString()
-      setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes, updatedAt: now } : r)))
+      setRows((prev) =>
+        prev.map((r) => {
+          if (r.id !== id) return r
+          const c = typeof changes === 'function' ? changes(r) : changes
+          return c ? { ...r, ...c, updatedAt: now } : r
+        })
+      )
     },
     [setRows]
   )

@@ -1,3 +1,4 @@
+import PageIcon from '@/features/pages/components/PageIcon'
 import { PAGE_TEMPLATES, type PageTemplate } from '@/features/pages/templates'
 
 interface TemplatePickerProps {
@@ -24,7 +25,7 @@ export default function TemplatePicker({ onPick, variant = 'grid', heading = 'St
             title={t.description}
             className="inline-flex items-center gap-1.5 rounded border border-line px-2 py-1 text-sm text-sec hover:bg-hover hover:text-ink"
           >
-            <span aria-hidden="true">{t.icon}</span>
+            <PageIcon icon={t.icon} size={14} />
             {t.name}
           </button>
         ))}
@@ -44,9 +45,7 @@ export default function TemplatePicker({ onPick, variant = 'grid', heading = 'St
               onClick={() => onPick(t)}
               className="flex h-full w-full items-start gap-3 rounded-panel border border-line bg-card px-3 py-2.5 text-left transition-[border-color,transform] hover:-translate-y-px hover:border-sage/50 motion-reduce:hover:translate-y-0"
             >
-              <span aria-hidden="true" className="text-xl leading-none">
-                {t.icon}
-              </span>
+              <PageIcon icon={t.icon} size={20} className="mt-0.5" />
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-ink">{t.name}</span>
                 <span className="block text-xs text-muted">{t.description}</span>

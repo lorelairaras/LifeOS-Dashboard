@@ -92,17 +92,12 @@ export default function HabitRitualsPage() {
             <span className="flex-1" />
             <div className="flex gap-1.5">
               {LAST_7_DAYS.map((daysAgo) => (
-                <span
-                  key={daysAgo}
-                  className="w-8 text-center text-xs text-ro-muted"
-                >
+                <span key={daysAgo} className="w-8 text-center text-xs text-ro-muted">
                   {dayLabel(daysAgo)}
                 </span>
               ))}
             </div>
-            <span className="w-16 text-right text-xs text-ro-muted">
-              Streak
-            </span>
+            <span className="w-16 text-right text-xs text-ro-muted">Streak</span>
             <span className="w-7" />
           </div>
 
@@ -115,7 +110,6 @@ export default function HabitRitualsPage() {
                 className="ro-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:px-5"
               >
                 <span className="flex flex-1 items-center gap-2 text-sm text-ro-pri">
-                  {habit.emoji && <span aria-hidden="true">{habit.emoji}</span>}
                   {habit.name}
                 </span>
 
@@ -131,10 +125,7 @@ export default function HabitRitualsPage() {
                     const isToday = daysAgo === 0
                     return (
                       <div key={date} className="flex flex-col items-center gap-0.5">
-                        <span
-                          className="text-xs text-ro-muted sm:hidden"
-                          aria-hidden="true"
-                        >
+                        <span className="text-xs text-ro-muted sm:hidden" aria-hidden="true">
                           {dayLetter(daysAgo)}
                         </span>
                         <button
@@ -156,7 +147,16 @@ export default function HabitRitualsPage() {
                 </div>
 
                 <span className="w-16 text-right text-xs text-ro-gold">
-                  <span aria-hidden="true">{streak > 0 ? `${streak}🔥` : '—'}</span>
+                  <span aria-hidden="true" className="inline-flex items-center gap-0.5">
+                    {streak > 0 ? (
+                      <>
+                        {streak}
+                        <Flame size={13} strokeWidth={1.75} />
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </span>
                   <span className="sr-only">
                     {`Current streak: ${streak} ${streak === 1 ? 'day' : 'days'}`}
                   </span>

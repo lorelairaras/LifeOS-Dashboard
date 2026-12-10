@@ -5,19 +5,34 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FAF9F6" />
-    <meta name="description" content="LifeOS is a personal operating system that unifies tasks, prompts, job hunt, budget, projects, habits, and notes in one app. Built by Rory." />
+    <meta
+      name="description"
+      content="LifeOS is a personal operating system that unifies tasks, prompts, job hunt, budget, projects, habits, and notes in one app. Built by Rory."
+    />
     <title>LifeOS: a personal operating system by Rory</title>
 
     <!-- Open Graph / social link previews -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="LifeOS: a personal operating system" />
-    <meta property="og:description" content="One app to run your day: tasks, prompts, job applications, budget, projects, habits, and notes. Built by Rory." />
+    <meta
+      property="og:description"
+      content="One app to run your day: tasks, prompts, job applications, budget, projects, habits, and notes. Built by Rory."
+    />
     <meta property="og:url" content="https://lorelairaras.github.io/LifeOS-Dashboard/" />
-    <meta property="og:image" content="https://lorelairaras.github.io/LifeOS-Dashboard/og-image.png" />
+    <meta
+      property="og:image"
+      content="https://lorelairaras.github.io/LifeOS-Dashboard/og-image.png"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="LifeOS: a personal operating system" />
-    <meta name="twitter:description" content="One app to run your day: tasks, prompts, job applications, budget, projects, habits, and notes. Built by Rory." />
-    <meta name="twitter:image" content="https://lorelairaras.github.io/LifeOS-Dashboard/og-image.png" />
+    <meta
+      name="twitter:description"
+      content="One app to run your day: tasks, prompts, job applications, budget, projects, habits, and notes. Built by Rory."
+    />
+    <meta
+      name="twitter:image"
+      content="https://lorelairaras.github.io/LifeOS-Dashboard/og-image.png"
+    />
 
     <!-- Apply the saved theme before first paint so there is no flash (spec AC-UI-02). -->
     <script>
@@ -27,9 +42,21 @@
           if (t !== 'light' && t !== 'dark')
             t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
           document.documentElement.dataset.theme = t
-          // Keep in step with palette.ts dark bg.
-          if (t === 'dark')
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1C201C')
+          // Background of each colour theme in light and dark. Keep in step with palette.ts
+          // (palette.test.ts checks it).
+          var BG = {
+            sage: ['#FAF9F6', '#1C201C'],
+            ocean: ['#F7F9FA', '#181D22'],
+            plum: ['#FAF8FA', '#1E1A1F'],
+            ember: ['#FBF8F5', '#201B18'],
+            graphite: ['#F8F8F7', '#171717'],
+          }
+          var c = localStorage.getItem('lifeos-color')
+          if (!Object.prototype.hasOwnProperty.call(BG, c)) c = 'sage'
+          document.documentElement.dataset.color = c
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', BG[c][t === 'dark' ? 1 : 0])
         } catch (e) {
           document.documentElement.dataset.theme = 'light'
         }

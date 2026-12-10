@@ -32,30 +32,41 @@ export default function WeeklyReviewPage() {
   const weekStart = daysAgo(7)
 
   const tasksCompletedThisWeek = tasks.filter(
-    (t) => t.status === 'done' && new Date(t.updatedAt) >= weekStart,
+    (t) => t.status === 'done' && new Date(t.updatedAt) >= weekStart
   ).length
 
-  const promptsThisWeek = prompts.filter(
-    (p) => new Date(p.createdAt) >= weekStart,
-  ).length
+  const promptsThisWeek = prompts.filter((p) => new Date(p.createdAt) >= weekStart).length
 
   const jobsAppliedThisWeek = jobs.filter(
-    (j) => j.dateApplied && new Date(j.dateApplied) >= weekStart,
+    (j) => j.dateApplied && new Date(j.dateApplied) >= weekStart
   ).length
 
   const monthEntries = filterCurrentMonth(budgetEntries)
   const { balance } = calculateTotals(monthEntries)
 
-  const projectsUpdatedThisWeek = projects.filter(
-    (p) => new Date(p.updatedAt) >= weekStart,
-  ).length
+  const projectsUpdatedThisWeek = projects.filter((p) => new Date(p.updatedAt) >= weekStart).length
 
   const summaryCards = [
-    { label: 'Tasks Completed', value: tasksCompletedThisWeek, icon: CheckSquare, color: 'text-ro-pink' },
+    {
+      label: 'Tasks Completed',
+      value: tasksCompletedThisWeek,
+      icon: CheckSquare,
+      color: 'text-ro-pink',
+    },
     { label: 'Prompts Written', value: promptsThisWeek, icon: Sparkles, color: 'text-ro-oracle' },
     { label: 'Jobs Applied', value: jobsAppliedThisWeek, icon: Briefcase, color: 'text-ro-bloom' },
-    { label: 'Monthly Balance', value: formatCurrency(balance), icon: Wallet, color: 'text-ro-gold' },
-    { label: 'Projects Updated', value: projectsUpdatedThisWeek, icon: FolderKanban, color: 'text-ro-success' },
+    {
+      label: 'Monthly Balance',
+      value: formatCurrency(balance),
+      icon: Wallet,
+      color: 'text-ro-gold',
+    },
+    {
+      label: 'Projects Updated',
+      value: projectsUpdatedThisWeek,
+      icon: FolderKanban,
+      color: 'text-ro-success',
+    },
   ]
 
   function handleClose() {
@@ -78,7 +89,7 @@ export default function WeeklyReviewPage() {
 
       {closed ? (
         <div className="ro-card p-8 text-center">
-          <p className="font-display text-xl text-ro-pri">Your weekly review is saved. ✦</p>
+          <p className="font-display text-xl text-ro-pri">Your weekly review is saved.</p>
           <p className="mt-2 text-sm text-ro-sec">See you next week.</p>
           <button
             type="button"

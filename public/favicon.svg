@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LifeOS">
-  <rect width="64" height="64" rx="14" fill="#141018"/>
-  <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle"
-        font-family="Georgia, 'Playfair Display', serif" font-size="30" font-weight="700" fill="#FF4FA3">LO</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="LifeOS">
+  <!-- LifeOS mark: four workspace tiles, one grown into a leaf. Same drawing as src/components/LogoMark.tsx. -->
+  <rect width="32" height="32" rx="8" fill="#56684F"/>
+  <g fill="#FFFFFF">
+    <rect x="7.5" y="7.5" width="7.5" height="7.5" rx="2"/>
+    <rect x="7.5" y="17" width="7.5" height="7.5" rx="2"/>
+    <rect x="17" y="17" width="7.5" height="7.5" rx="2"/>
+    <path d="M17 15C17 10.3 19.6 7.5 24.5 7.5C24.5 12.2 21.8 15 17 15Z"/>
+  </g>
+  <path d="M18 14L22.6 9.4" stroke="#56684F" stroke-width="1.1" stroke-linecap="round" fill="none"/>
 </svg>

@@ -454,11 +454,11 @@ export const DEMO_PROJECTS: Project[] = [
 
 // -- Habits --
 export const DEMO_HABITS: Habit[] = [
-  { id: 'demo-habit-1', name: 'Morning pages',     emoji: '📓', createdAt: d(30), updatedAt: d(30) },
-  { id: 'demo-habit-2', name: 'Exercise',          emoji: '🏃', createdAt: d(30), updatedAt: d(30) },
-  { id: 'demo-habit-3', name: 'Read 20 minutes',   emoji: '📖', createdAt: d(21), updatedAt: d(21) },
-  { id: 'demo-habit-4', name: 'No social media before noon', emoji: '🌙', createdAt: d(14), updatedAt: d(14) },
-  { id: 'demo-habit-5', name: 'Ship one small thing',  emoji: '🚀', createdAt: d(21), updatedAt: d(21) },
+  { id: 'demo-habit-1', name: 'Morning pages', createdAt: d(30), updatedAt: d(30) },
+  { id: 'demo-habit-2', name: 'Exercise', createdAt: d(30), updatedAt: d(30) },
+  { id: 'demo-habit-3', name: 'Read 20 minutes', createdAt: d(21), updatedAt: d(21) },
+  { id: 'demo-habit-4', name: 'No social media before noon', createdAt: d(14), updatedAt: d(14) },
+  { id: 'demo-habit-5', name: 'Ship one small thing', createdAt: d(21), updatedAt: d(21) },
 ]
 
 // Checks for the last 7 days - staggered so each habit shows a realistic streak

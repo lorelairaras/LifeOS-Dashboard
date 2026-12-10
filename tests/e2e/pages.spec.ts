@@ -166,6 +166,21 @@ test.describe('Page editor', () => {
     await expect(page.getByRole('button', { name: 'Change page icon' })).toBeFocused()
   })
 
+  test('TC-PG-E18: page icons are drawn icons stored by name, never emoji', async ({ page }) => {
+    await page.goto('/dashboard/pages/demo-page-career')
+    await page.getByRole('button', { name: 'Change page icon' }).click()
+    await page.getByRole('button', { name: 'Reading icon' }).click()
+    await expect(page.getByRole('button', { name: 'Change page icon' }).locator('svg')).toBeVisible()
+    const icon = await page.evaluate(() => {
+      const all = JSON.parse(localStorage.getItem('lifeos-demo-pages-v1') ?? '[]') as { id: string; icon: string | null }[]
+      return all.find((p) => p.id === 'demo-page-career')?.icon
+    })
+    expect(icon).toBe('book-open')
+    // No emoji anywhere in the sidebar page tree or the page.
+    const text = await page.locator('body').innerText()
+    expect(text).not.toMatch(/\p{Extended_Pictographic}/u)
+  })
+
   test('TC-PG-E13: unknown page id shows a clear not-found message', async ({ page }) => {
     await page.goto('/dashboard/pages/does-not-exist')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()

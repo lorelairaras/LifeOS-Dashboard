@@ -1,6 +1,7 @@
+import PageIcon from '@/features/pages/components/PageIcon'
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronRight, FileText, Plus } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { usePages } from '../pagesContext'
 import { ancestors, childrenOf, pageTitle } from '../pageTree'
 import type { Page } from '@/types'
@@ -97,7 +98,7 @@ export default function PageTree({ onNavigate }: PageTreeProps) {
             }
           >
             <span aria-hidden="true" className="w-4 shrink-0 text-center text-sm leading-none">
-              {page.icon ?? <FileText size={14} strokeWidth={1.75} className="inline text-muted" />}
+              <PageIcon icon={page.icon} size={14} />
             </span>
             <span className="truncate">{title}</span>
           </NavLink>

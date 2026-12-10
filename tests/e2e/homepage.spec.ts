@@ -199,7 +199,8 @@ test.describe('Job Application Tracker', () => {
     const ourCard = page
       .locator('[data-testid="job-list"] tbody tr')
       .filter({ hasText: 'OverdueInc' })
-    await expect(ourCard.getByText(/⚠/)).toBeVisible()
+    await expect(ourCard.getByText('(follow-up due)')).toBeAttached()
+    await expect(ourCard.locator('svg.lucide-triangle-alert')).toBeVisible()
   })
 
   test('TC-JT-006: clearing an optional field on edit persists', async ({ page }) => {

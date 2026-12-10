@@ -20,6 +20,8 @@ interface RowRule {
   enums?: Record<string, { allowed: readonly string[]; fallback: string }>
   /** Fields that must be string arrays (default []). */
   lists?: string[]
+  /** Optional text fields (default ""). */
+  texts?: string[]
   /** Fields that must be numbers (row dropped otherwise). */
   numbers?: string[]
   /** Extra check on the whole row. */
@@ -28,6 +30,25 @@ interface RowRule {
 
 const DATE = /^\d{4}-\d{2}-\d{2}/
 
+const wholeNumber = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0
+
+/** Music and Watch & Read items share one shape. */
+const SHELF_RULE: RowRule = {
+  required: ['id', 'title', 'kind'],
+  texts: ['creator', 'genre', 'where', 'notes'],
+  lists: ['tags'],
+  enums: { status: { allowed: ['want', 'active', 'done', 'paused', 'dropped'], fallback: 'want' } },
+  check: (r) => {
+    if (!wholeNumber(r.progress)) r.progress = 0
+    if (!wholeNumber(r.total) || r.total === 0) r.total = null
+    if (typeof r.total === 'number' && (r.progress as number) > r.total) r.progress = r.total
+    if (!(Number.isInteger(r.rating) && (r.rating as number) >= 1 && (r.rating as number) <= 5))
+      r.rating = null
+    if (!(typeof r.lastTouched === 'string' && DATE.test(r.lastTouched))) r.lastTouched = null
+    return true
+  },
+}
+
 /** What each module's UI relies on. Restored or stored rows are cleaned against these before use. */
 const RULES: Record<string, RowRule> = {
   tasks: {
@@ -35,7 +56,10 @@ const RULES: Record<string, RowRule> = {
     enums: {
       status: { allowed: ['todo', 'in_progress', 'done', 'blocked'], fallback: 'todo' },
       priority: { allowed: ['low', 'medium', 'high', 'urgent'], fallback: 'medium' },
-      category: { allowed: ['general', 'work', 'project', 'personal', 'career'], fallback: 'general' },
+      category: {
+        allowed: ['general', 'work', 'project', 'personal', 'career'],
+        fallback: 'general',
+      },
     },
   },
   prompts: {
@@ -43,7 +67,16 @@ const RULES: Record<string, RowRule> = {
     lists: ['tags'],
     enums: {
       category: {
-        allowed: ['frontend_development', 'qa_testing', 'documentation', 'business_analysis', 'product_planning', 'resume_cover_letter', 'daily_planning', 'other'],
+        allowed: [
+          'frontend_development',
+          'qa_testing',
+          'documentation',
+          'business_analysis',
+          'product_planning',
+          'resume_cover_letter',
+          'daily_planning',
+          'other',
+        ],
         fallback: 'other',
       },
     },
@@ -52,7 +85,16 @@ const RULES: Record<string, RowRule> = {
     required: ['id', 'company', 'role'],
     enums: {
       status: {
-        allowed: ['saved', 'applied', 'phone_screen', 'assessment', 'interviewing', 'offer', 'rejected', 'closed'],
+        allowed: [
+          'saved',
+          'applied',
+          'phone_screen',
+          'assessment',
+          'interviewing',
+          'offer',
+          'rejected',
+          'closed',
+        ],
         fallback: 'saved',
       },
     },
@@ -76,9 +118,39 @@ const RULES: Record<string, RowRule> = {
     required: ['id', 'habitId', 'date'],
     check: (r) => DATE.test(r.date as string),
   },
+  // LIFE-FOOD-001
+  food: {
+    required: ['id', 'name'],
+    lists: ['tags'],
+    texts: ['cuisine', 'where', 'notes'],
+    numbers: ['timesHad'],
+    enums: {
+      kind: { allowed: ['dish', 'restaurant', 'recipe'], fallback: 'dish' },
+      status: { allowed: ['tried', 'want'], fallback: 'tried' },
+    },
+    check: (r) => {
+      if (!(Number.isInteger(r.rating) && (r.rating as number) >= 1 && (r.rating as number) <= 5))
+        r.rating = null
+      if (!(typeof r.lastHad === 'string' && DATE.test(r.lastHad))) r.lastHad = null
+      return true
+    },
+  },
+  meals: {
+    required: ['id', 'date', 'what'],
+    lists: ['groups'],
+    enums: { meal: { allowed: ['breakfast', 'lunch', 'dinner', 'snack'], fallback: 'lunch' } },
+    check: (r) => {
+      if (typeof r.foodId !== 'string') r.foodId = null
+      return DATE.test(r.date as string)
+    },
+  },
+  // LIFE-MUSIC-001, LIFE-WATCH-001
+  music: SHELF_RULE,
+  watch: SHELF_RULE,
   'today-notes': {
     required: ['id'],
-    check: (r) => DATE.test(r.id as string) && typeof r.focus === 'string' && typeof r.reflection === 'string',
+    check: (r) =>
+      DATE.test(r.id as string) && typeof r.focus === 'string' && typeof r.reflection === 'string',
   },
 }
 
@@ -88,10 +160,12 @@ export function cleanRow(name: string, raw: unknown): Row | null {
   const r: Row = { ...(raw as Row) }
   const rule = RULES[name] ?? { required: ['id'] }
   for (const k of rule.required) if (typeof r[k] !== 'string' || !(r[k] as string)) return null
-  for (const k of rule.numbers ?? []) if (typeof r[k] !== 'number' || !Number.isFinite(r[k])) return null
+  for (const k of rule.numbers ?? [])
+    if (typeof r[k] !== 'number' || !Number.isFinite(r[k])) return null
   for (const [k, { allowed, fallback }] of Object.entries(rule.enums ?? {})) {
     if (!allowed.includes(r[k] as string)) r[k] = fallback
   }
+  for (const k of rule.texts ?? []) if (typeof r[k] !== 'string') r[k] = ''
   for (const k of rule.lists ?? []) {
     r[k] = Array.isArray(r[k]) ? (r[k] as unknown[]).filter((v) => typeof v === 'string') : []
   }
@@ -108,7 +182,9 @@ export function readDemoList<T extends { id: string }>(name: string, fallback: T
     if (!raw) return fallback
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return fallback
-    return parsed.map((r) => cleanRow(name, r)).filter((r): r is Row => r !== null) as unknown as T[]
+    return parsed
+      .map((r) => cleanRow(name, r))
+      .filter((r): r is Row => r !== null) as unknown as T[]
   } catch {
     return fallback
   }
@@ -140,7 +216,11 @@ export function clearDemoData(): void {
 }
 
 /** Single text values saved outside the lists; backed up, restored and cleared with them. */
-export const TEXT_KEYS = ['lifeos:next-week-focus', 'lifeos:weekly-worked', 'lifeos:weekly-drained'] as const
+export const TEXT_KEYS = [
+  'lifeos:next-week-focus',
+  'lifeos:weekly-worked',
+  'lifeos:weekly-drained',
+] as const
 
 /** Every list the browser-only workspace keeps (pages share the same key scheme). */
 export const DEMO_LISTS = [
@@ -153,6 +233,10 @@ export const DEMO_LISTS = [
   'habits',
   'habit-checks',
   'today-notes',
+  'food',
+  'meals',
+  'music',
+  'watch',
 ] as const
 
 export interface DemoBackup {
@@ -210,7 +294,10 @@ export function importDemoData(json: string): number {
     const rows = data[name]
     if (rows === undefined) continue
     if (!Array.isArray(rows)) throw new Error(`The "${name}" list in this backup is damaged.`)
-    cleaned.set(name, rows.map((r) => cleanRow(name, r)).filter((r) => r !== null))
+    cleaned.set(
+      name,
+      rows.map((r) => cleanRow(name, r)).filter((r) => r !== null)
+    )
   }
   if (cleaned.size === 0) throw new Error('This backup has no data in it.')
   const texts = new Map<string, string>()

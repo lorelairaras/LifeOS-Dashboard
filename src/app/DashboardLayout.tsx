@@ -1,3 +1,4 @@
+import LogoMark from '@/components/LogoMark'
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -18,6 +19,10 @@ import {
   Files,
   FileText,
   Inbox,
+  UtensilsCrossed,
+  Music,
+  Clapperboard,
+  Globe,
   Keyboard,
   FilePlus2,
   ListPlus,
@@ -32,6 +37,7 @@ import { PagesProvider } from '@/features/pages/PagesProvider'
 import ToastProvider from '@/components/ToastProvider'
 import ShortcutsDialog from '@/app/ShortcutsDialog'
 import QuickCaptureDialog from '@/app/QuickCaptureDialog'
+import { PORTFOLIO_URL } from '@/lib/siteLinks'
 
 import { usePages } from '@/features/pages/pagesContext'
 import { pagePlainText, pageTitle } from '@/features/pages/pageTree'
@@ -75,6 +81,9 @@ const navGroups: NavGroup[] = [
     items: [
       { to: '/dashboard/budget', label: 'Budget', icon: Wallet, end: false },
       { to: '/dashboard/jobs', label: 'Job Tracker', icon: Briefcase, end: false },
+      { to: '/dashboard/food', label: 'Food', icon: UtensilsCrossed, end: false },
+      { to: '/dashboard/music', label: 'Music', icon: Music, end: false },
+      { to: '/dashboard/watch', label: 'Watch & Read', icon: Clapperboard, end: false },
     ],
   },
   {
@@ -299,7 +308,10 @@ function DashboardShell() {
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-          <span className="font-display text-lg font-semibold">LifeOS</span>
+          <span className="flex items-center gap-2 font-display text-lg font-semibold">
+            <LogoMark size={22} />
+            LifeOS
+          </span>
           <button
             type="button"
             aria-label="Search"
@@ -355,12 +367,7 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
     <div className="flex min-h-0 flex-1 flex-col px-2 py-3">
       {/* Workspace header */}
       <div className="mb-2 flex items-center gap-2 px-2 py-1">
-        <span
-          aria-hidden="true"
-          className="flex h-6 w-6 items-center justify-center rounded bg-sage font-display text-sm font-semibold text-on-accent"
-        >
-          L
-        </span>
+        <LogoMark size={24} />
         <span className="truncate text-sm font-semibold">Rory&apos;s LifeOS</span>
       </div>
 
@@ -461,6 +468,12 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
             <Keyboard size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
             Keyboard shortcuts
           </button>
+        </li>
+        <li>
+          <a href={PORTFOLIO_URL} className={rowClass(false)}>
+            <Globe size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            My portfolio
+          </a>
         </li>
         <li>
           <button

@@ -32,7 +32,13 @@ const STATUS_TONE: Record<ProjectStatus, string> = {
 }
 
 function Tag({ className, children }: { className: string; children: React.ReactNode }) {
-  return <span className={`inline-flex whitespace-nowrap rounded px-1.5 py-px text-xs font-medium ${className}`}>{children}</span>
+  return (
+    <span
+      className={`inline-flex whitespace-nowrap rounded px-1.5 py-px text-xs font-medium ${className}`}
+    >
+      {children}
+    </span>
+  )
 }
 
 export default function ProjectsDashboardPage() {
@@ -76,24 +82,47 @@ export default function ProjectsDashboardPage() {
     setDeletingProject(null)
   }
 
-  const linkCls = 'flex h-8 w-8 items-center justify-center rounded text-muted transition-colors hover:bg-hover hover:text-ink'
+  const linkCls =
+    'flex h-8 w-8 items-center justify-center rounded text-muted transition-colors hover:bg-hover hover:text-ink'
 
   const actions = (project: Project) => (
     <>
       {project.githubUrl && project.githubUrl !== '#' && (
-        <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} GitHub repository`} className={linkCls}>
+        <a
+          href={project.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${project.name} GitHub repository`}
+          className={linkCls}
+        >
           <Github size={14} aria-hidden="true" />
         </a>
       )}
       {project.liveDemoUrl && project.liveDemoUrl !== '#' && (
-        <a href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} live demo`} className={linkCls}>
+        <a
+          href={project.liveDemoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${project.name} live demo`}
+          className={linkCls}
+        >
           <ExternalLink size={14} aria-hidden="true" />
         </a>
       )}
-      <button type="button" aria-label={`Edit ${project.name}`} onClick={() => handleOpenEdit(project)} className={linkCls}>
+      <button
+        type="button"
+        aria-label={`Edit ${project.name}`}
+        onClick={() => handleOpenEdit(project)}
+        className={linkCls}
+      >
         <Pencil size={14} aria-hidden="true" />
       </button>
-      <button type="button" aria-label={`Delete ${project.name}`} onClick={() => setDeletingProject(project)} className={`${linkCls} hover:text-bad`}>
+      <button
+        type="button"
+        aria-label={`Delete ${project.name}`}
+        onClick={() => setDeletingProject(project)}
+        className={`${linkCls} hover:text-bad`}
+      >
         <Trash2 size={14} aria-hidden="true" />
       </button>
     </>
@@ -106,7 +135,9 @@ export default function ProjectsDashboardPage() {
           {tech}
         </span>
       ))}
-      {project.techStack.length > max && <span className="text-xs text-muted">+{project.techStack.length - max}</span>}
+      {project.techStack.length > max && (
+        <span className="text-xs text-muted">+{project.techStack.length - max}</span>
+      )}
     </span>
   )
 
@@ -116,10 +147,16 @@ export default function ProjectsDashboardPage() {
       header: 'Name',
       render: (project) => (
         <div className="min-w-0">
-          <button type="button" onClick={() => handleOpenEdit(project)} className="block max-w-full truncate text-left font-medium text-ink hover:underline">
+          <button
+            type="button"
+            onClick={() => handleOpenEdit(project)}
+            className="block max-w-full truncate text-left font-medium text-ink hover:underline"
+          >
             {project.name}
           </button>
-          {project.problemSolved && <p className="truncate text-xs text-muted">{project.problemSolved}</p>}
+          {project.problemSolved && (
+            <p className="truncate text-xs text-muted">{project.problemSolved}</p>
+          )}
         </div>
       ),
     },
@@ -127,9 +164,16 @@ export default function ProjectsDashboardPage() {
       id: 'status',
       header: 'Status',
       className: 'w-28',
-      render: (project) => <Tag className={STATUS_TONE[project.status]}>{STATUS_LABEL[project.status]}</Tag>,
+      render: (project) => (
+        <Tag className={STATUS_TONE[project.status]}>{STATUS_LABEL[project.status]}</Tag>
+      ),
     },
-    { id: 'tech', header: 'Tech stack', className: 'w-56', render: (project) => techChips(project, 3) },
+    {
+      id: 'tech',
+      header: 'Tech stack',
+      className: 'w-56',
+      render: (project) => techChips(project, 3),
+    },
     {
       id: 'visibility',
       header: 'Visibility',
@@ -140,10 +184,16 @@ export default function ProjectsDashboardPage() {
 
   const renderCard = (project: Project) => (
     <div className="group rounded border border-line bg-card p-2.5 shadow-sm">
-      <button type="button" onClick={() => handleOpenEdit(project)} className="block w-full text-left text-sm font-medium text-ink hover:underline">
+      <button
+        type="button"
+        onClick={() => handleOpenEdit(project)}
+        className="block w-full text-left text-sm font-medium text-ink hover:underline"
+      >
         {project.name}
       </button>
-      {project.problemSolved && <p className="mt-1 line-clamp-2 text-xs text-muted">{project.problemSolved}</p>}
+      {project.problemSolved && (
+        <p className="mt-1 line-clamp-2 text-xs text-muted">{project.problemSolved}</p>
+      )}
       {project.techStack.length > 0 && <div className="mt-2">{techChips(project, 3)}</div>}
       <div className="-mb-1 -mr-1 mt-1 flex justify-end gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
         {actions(project)}
@@ -153,15 +203,26 @@ export default function ProjectsDashboardPage() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <PageHeader icon={FolderKanban} title="Projects" description="Document your work and turn it into case studies." />
+      <PageHeader
+        icon={FolderKanban}
+        title="Projects"
+        description="Document your work and turn it into case studies."
+      />
 
       {error && (
-        <div role="alert" className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+        <div
+          role="alert"
+          className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad"
+        >
           {error}
         </div>
       )}
 
-      <div role="status" aria-live="polite" className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}>
+      <div
+        role="status"
+        aria-live="polite"
+        className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}
+      >
         {loading ? 'Loading projects…' : ''}
       </div>
 
@@ -192,7 +253,11 @@ export default function ProjectsDashboardPage() {
           ) : (
             <BoardView
               items={projects}
-              groups={STATUS_ORDER.map((s) => ({ id: s, label: STATUS_LABEL[s], tone: STATUS_TONE[s] }))}
+              groups={STATUS_ORDER.map((s) => ({
+                id: s,
+                label: STATUS_LABEL[s],
+                tone: STATUS_TONE[s],
+              }))}
               getGroup={(p) => p.status}
               getId={(p) => p.id}
               renderCard={renderCard}
@@ -203,7 +268,10 @@ export default function ProjectsDashboardPage() {
                 updateProject(id, { status })
                 toast({
                   message: `Moved to ${STATUS_LABEL[status]}`,
-                  action: { label: 'Undo', onClick: () => updateProject(id, { status: project.status }) },
+                  action: {
+                    label: 'Undo',
+                    onClick: () => updateProject(id, { status: project.status }),
+                  },
                 })
               }}
               label="Project board"
@@ -219,7 +287,11 @@ export default function ProjectsDashboardPage() {
         title={editingProject ? 'Edit Project' : 'Add Project'}
         maxWidth="max-w-xl"
       >
-        <ProjectForm initialProject={editingProject ?? undefined} onSubmit={handleFormSubmit} onCancel={handleFormClose} />
+        <ProjectForm
+          initialProject={editingProject ?? undefined}
+          onSubmit={handleFormSubmit}
+          onCancel={handleFormClose}
+        />
       </Modal>
 
       <ConfirmDialog
