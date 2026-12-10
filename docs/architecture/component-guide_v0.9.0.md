@@ -1,7 +1,7 @@
 # Component Guide — LifeOS Portfolio Dashboard
 
 **Version:** v0.9.0
-**Date:** 2026-12-10
+**Date:** 2026-12-11
 **Author:** Rory (drafted by Claude)
 **Status:** Active
 
@@ -260,14 +260,17 @@ Toolbar search box sized like `FilterSelect`, with a Clear button. Needs a `labe
 
 ### `SavedViewsBar` (`src/components`)
 Saved views as `aria-pressed` buttons, each with a Delete button, plus "Save view" with a named
-field whose error is announced. No storage: the page passes in `useSavedViews`.
+field whose error is announced. Optional `onClear` shows "Clear filters". Keeps focus on a nearby
+control after saving, cancelling or deleting. No storage: the page passes in `useSavedViews`.
 
 ### `useSavedViews(page, spec)` (`src/hooks`) and `src/lib/savedViews.ts`
 View (table, board or list), filters and saved views for one page, kept in localStorage
 (`lifeos-view-<page>`, `lifeos-filters-<page>`, `lifeos-saved-views-<page>`). `spec` lists each
 filter's default and allowed values and must be a module constant; stored values outside it are
-ignored. Returns `view`, `setView`, `filters`, `setFilter`, `clear`, `saved`, `active`, `save(name)`
-(returns a message or null), `apply(id)` and `remove(id)` (returns Undo). The pure helpers
+ignored. Filters in `HIDDEN_IN_BOARD` (status) are ignored in Board view. The list follows changes
+made in another tab. Returns `view`, `setView`, `filters`, `setFilter`, `clear`, `saved`, `active`, `save(name)`
+(returns a message or null), `apply(id)`, `isFiltered` and `remove(id)` (returns an Undo that reports false when the view
+cannot come back). The pure helpers
 (`cleanFilters`, `parseSavedViews`, `nameProblem`, `matchingView`, `matchesSearch`, `dueGroup`) are
 unit-tested.
 
