@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import { fromDb, toDb, toDbUpdate } from '@/lib/supabaseHelpers'
 import { useAuth } from '@/hooks/useAuth'
 import { DEMO_BUDGET } from '@/data/mockData'
+import { readDemoList } from '@/lib/demoStore'
+import { useDemoSave } from '@/hooks/useDemoSave'
 
 export type BudgetInput = {
   title: string
@@ -41,20 +43,27 @@ export function useBudget() {
   const { user } = useAuth()
   const [entries, dispatch] = useReducer(budgetReducer, [])
   const [loading, setLoading] = useState(true)
+  // True only once demo rows are in state; guards the browser save (see useDemoSave).
+  const [demoReady, setDemoReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
-      dispatch({ type: 'SET', payload: DEMO_BUDGET })
+      dispatch({ type: 'SET', payload: readDemoList('budget', DEMO_BUDGET) })
+      setDemoReady(true)
       setLoading(false)
       return
     }
+    setDemoReady(false)
     setLoading(true)
     supabase
       .from('budget_entries')
       .select('*')
       .order('date', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load budget entries')
         } else {
@@ -62,7 +71,12 @@ export function useBudget() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
+
+  useDemoSave('budget', entries, demoReady && (!isSupabaseConfigured || !user))
 
   const addEntry = useCallback(
     async (input: BudgetInput) => {

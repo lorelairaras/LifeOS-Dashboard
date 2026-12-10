@@ -1,0 +1,213 @@
+// ============================================================
+// Demo-mode persistence: without a Supabase account, each module keeps its
+// edits in this browser's localStorage so the demo survives a reload.
+// Nothing here leaves the browser.
+// ============================================================
+
+const PREFIX = 'lifeos-demo-'
+const VERSION = 'v1'
+
+export function demoKey(name: string): string {
+  return `${PREFIX}${name}-${VERSION}`
+}
+
+type Row = Record<string, unknown>
+
+interface RowRule {
+  /** Fields that must be non-empty strings, or the row is dropped. */
+  required: string[]
+  /** Fields reset to a default when missing or not one of the allowed values. */
+  enums?: Record<string, { allowed: readonly string[]; fallback: string }>
+  /** Fields that must be string arrays (default []). */
+  lists?: string[]
+  /** Fields that must be numbers (row dropped otherwise). */
+  numbers?: string[]
+  /** Extra check on the whole row. */
+  check?: (r: Row) => boolean
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}/
+
+/** What each module's UI relies on. Restored or stored rows are cleaned against these before use. */
+const RULES: Record<string, RowRule> = {
+  tasks: {
+    required: ['id', 'title'],
+    enums: {
+      status: { allowed: ['todo', 'in_progress', 'done', 'blocked'], fallback: 'todo' },
+      priority: { allowed: ['low', 'medium', 'high', 'urgent'], fallback: 'medium' },
+      category: { allowed: ['general', 'work', 'project', 'personal', 'career'], fallback: 'general' },
+    },
+  },
+  prompts: {
+    required: ['id', 'title', 'body'],
+    lists: ['tags'],
+    enums: {
+      category: {
+        allowed: ['frontend_development', 'qa_testing', 'documentation', 'business_analysis', 'product_planning', 'resume_cover_letter', 'daily_planning', 'other'],
+        fallback: 'other',
+      },
+    },
+  },
+  jobs: {
+    required: ['id', 'company', 'role'],
+    enums: {
+      status: {
+        allowed: ['saved', 'applied', 'phone_screen', 'assessment', 'interviewing', 'offer', 'rejected', 'closed'],
+        fallback: 'saved',
+      },
+    },
+  },
+  budget: {
+    required: ['id', 'title', 'category'],
+    numbers: ['amount'],
+    enums: { type: { allowed: ['income', 'expense'], fallback: 'expense' } },
+    check: (r) => typeof r.date === 'string' && DATE.test(r.date),
+  },
+  projects: {
+    required: ['id', 'name'],
+    lists: ['techStack'],
+    enums: {
+      status: { allowed: ['idea', 'in_progress', 'complete', 'archived'], fallback: 'idea' },
+      visibility: { allowed: ['public', 'private'], fallback: 'private' },
+    },
+  },
+  habits: { required: ['id', 'name'] },
+  'habit-checks': {
+    required: ['id', 'habitId', 'date'],
+    check: (r) => DATE.test(r.date as string),
+  },
+}
+
+/** Cleans one row for `name`; null when it can't be used. Unknown modules only need an id. */
+export function cleanRow(name: string, raw: unknown): Row | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const r: Row = { ...(raw as Row) }
+  const rule = RULES[name] ?? { required: ['id'] }
+  for (const k of rule.required) if (typeof r[k] !== 'string' || !(r[k] as string)) return null
+  for (const k of rule.numbers ?? []) if (typeof r[k] !== 'number' || !Number.isFinite(r[k])) return null
+  for (const [k, { allowed, fallback }] of Object.entries(rule.enums ?? {})) {
+    if (!allowed.includes(r[k] as string)) r[k] = fallback
+  }
+  for (const k of rule.lists ?? []) {
+    r[k] = Array.isArray(r[k]) ? (r[k] as unknown[]).filter((v) => typeof v === 'string') : []
+  }
+  if (rule.check && !rule.check(r)) return null
+  const now = new Date().toISOString()
+  if (typeof r.createdAt !== 'string') r.createdAt = now
+  return r
+}
+
+/** Saved rows for one module, or `fallback` when nothing (valid) is stored. Bad rows are dropped. */
+export function readDemoList<T extends { id: string }>(name: string, fallback: T[]): T[] {
+  try {
+    const raw = localStorage.getItem(demoKey(name))
+    if (!raw) return fallback
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return fallback
+    return parsed.map((r) => cleanRow(name, r)).filter((r): r is Row => r !== null) as unknown as T[]
+  } catch {
+    return fallback
+  }
+}
+
+/** Saves one list. Returns false if the browser refused (storage full or blocked). */
+export function writeDemoList(name: string, rows: unknown[]): boolean {
+  try {
+    localStorage.setItem(demoKey(name), JSON.stringify(rows))
+    return true
+  } catch {
+    // The workspace still works for this visit.
+    return false
+  }
+}
+
+/** Clears every saved demo list (used by "Reset demo data"). */
+export function clearDemoData(): void {
+  try {
+    const keys: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k?.startsWith(PREFIX)) keys.push(k)
+    }
+    keys.forEach((k) => localStorage.removeItem(k))
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+/** Every list the browser-only workspace keeps (pages share the same key scheme). */
+export const DEMO_LISTS = ['pages', 'tasks', 'prompts', 'jobs', 'budget', 'projects', 'habits', 'habit-checks'] as const
+
+export interface DemoBackup {
+  app: 'lifeos'
+  version: 1
+  exportedAt: string
+  data: Partial<Record<(typeof DEMO_LISTS)[number], unknown[]>>
+}
+
+/**
+ * Snapshot of everything saved in this browser. A module the user never opened has no
+ * saved list yet and is left out, so restoring keeps its example data.
+ */
+export function exportDemoData(): DemoBackup {
+  const data: DemoBackup['data'] = {}
+  for (const name of DEMO_LISTS) {
+    try {
+      const raw = localStorage.getItem(demoKey(name))
+      const parsed: unknown = raw ? JSON.parse(raw) : null
+      if (Array.isArray(parsed)) data[name] = parsed
+    } catch {
+      // Skip an unreadable list rather than fail the whole backup.
+    }
+  }
+  return { app: 'lifeos', version: 1, exportedAt: new Date().toISOString(), data }
+}
+
+/** Replaces this browser's lists with a backup. Throws a readable Error if the file isn't one. */
+export function importDemoData(json: string): number {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    throw new Error('This file is not a LifeOS backup (it is not valid JSON).')
+  }
+  const b = parsed as Partial<DemoBackup>
+  if (!b || b.app !== 'lifeos' || b.version !== 1 || !b.data || typeof b.data !== 'object') {
+    throw new Error('This file is not a LifeOS backup.')
+  }
+  // Check everything before writing anything, so a bad file changes nothing.
+  const data = b.data as Record<string, unknown>
+  const cleaned = new Map<string, unknown[]>()
+  for (const name of DEMO_LISTS) {
+    const rows = data[name]
+    if (rows === undefined) continue
+    if (!Array.isArray(rows)) throw new Error(`The "${name}" list in this backup is damaged.`)
+    cleaned.set(name, rows.map((r) => cleanRow(name, r)).filter((r) => r !== null))
+  }
+  if (cleaned.size === 0) throw new Error('This backup has no data in it.')
+
+  const previous = exportDemoData()
+  for (const name of DEMO_LISTS) {
+    const rows = cleaned.get(name)
+    // A list the backup leaves out goes back to the example data.
+    if (!rows) {
+      try {
+        localStorage.removeItem(demoKey(name))
+      } catch {
+        // ignore
+      }
+      continue
+    }
+    if (!writeDemoList(name, rows)) {
+      // Put back what was there, so a half-restored workspace never shows.
+      for (const [n, r] of Object.entries(previous.data)) writeDemoList(n, r as unknown[])
+      throw new Error('This browser has no room to restore the backup. Nothing was changed.')
+    }
+  }
+  return cleaned.size
+}
+
+/** Empties every list, so the workspace starts blank instead of with example data. */
+export function startBlankWorkspace(): void {
+  for (const name of DEMO_LISTS) writeDemoList(name, [])
+}

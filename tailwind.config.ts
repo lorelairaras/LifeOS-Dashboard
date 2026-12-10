@@ -61,6 +61,8 @@ const config: Config = {
         mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
       },
       borderRadius: { DEFAULT: '6px', panel: '8px' },
+      // Extra steps for soft status tints (bg-ok/12, bg-ochre/8); Tailwind's scale skips them.
+      opacity: { 8: '0.08', 12: '0.12' },
       keyframes: {
         'fade-in': {
           from: { opacity: '0', transform: 'translateY(4px)' },

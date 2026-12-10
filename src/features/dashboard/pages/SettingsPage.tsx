@@ -1,8 +1,13 @@
-import { Settings, Sun, Moon } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Settings, Sun, Moon, Download, Upload, Eraser, RotateCcw } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { useTheme } from '@/hooks/useTheme'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 import { palette, type ThemeName } from '@/styles/palette'
+import { useAuth } from '@/hooks/useAuth'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { clearDemoData, exportDemoData, importDemoData, startBlankWorkspace } from '@/lib/demoStore'
+import ConfirmDialog from '@/components/ConfirmDialog'
 
 // Swatches preview the *other* theme too, so they read hex values from the palette
 // (CSS variables only hold the active theme's colours).
@@ -15,6 +20,8 @@ const THEMES: { id: ThemeName; label: string; description: string; icon: React.E
 const THEME_IDS = THEMES.map((t) => t.id)
 
 export default function SettingsPage() {
+  const { user } = useAuth()
+  const localOnly = !isSupabaseConfigured || !user
   const { theme, setTheme } = useTheme()
 
   return (
@@ -69,14 +76,149 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="settings-more" className="rounded-panel border border-dashed border-line px-6 py-8">
-        <h2 id="settings-more" className="text-sm font-semibold text-ink">
-          More settings coming
-        </h2>
-        <p className="mt-1 max-w-sm text-sm text-sec">
-          Display name, data export, and account options are planned for a later phase.
-        </p>
-      </section>
+      {localOnly && <LocalDataSection />}
     </div>
+  )
+}
+
+type PendingAction = 'restore' | 'blank' | 'reset' | null
+
+const actionCopy: Record<Exclude<PendingAction, null>, { title: string; message: string; confirm: string }> = {
+  restore: {
+    title: 'Restore this backup?',
+    message: 'The backup replaces what this browser holds now. Anything it leaves out goes back to the example data. Download a backup first if you want to keep it.',
+    confirm: 'Restore',
+  },
+  blank: {
+    title: 'Start with a blank workspace?',
+    message: 'This removes the example data and anything you added in this browser. Download a backup first if you want to keep it.',
+    confirm: 'Start blank',
+  },
+  reset: {
+    title: 'Reset to the example data?',
+    message: 'This removes anything you added in this browser and brings back the example data.',
+    confirm: 'Reset',
+  },
+}
+
+/** Backup, restore and reset for the browser-only workspace (no account). */
+function LocalDataSection() {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<PendingAction>(null)
+  const [backupText, setBackupText] = useState<string | null>(null)
+  const [message, setMessage] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null)
+
+  const download = () => {
+    const backup = exportDemoData()
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `lifeos-backup-${backup.exportedAt.slice(0, 10)}.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setMessage({ tone: 'ok', text: 'Backup downloaded.' })
+  }
+
+  const confirmPending = () => {
+    const action = pending
+    setPending(null)
+    try {
+      if (action === 'restore' && backupText) importDemoData(backupText)
+      if (action === 'blank') startBlankWorkspace()
+      if (action === 'reset') clearDemoData()
+      // Every module reads its saved data on load, so a reload shows the new data everywhere.
+      window.location.reload()
+    } catch (e) {
+      setMessage({ tone: 'bad', text: e instanceof Error ? e.message : 'Could not restore this file.' })
+    }
+  }
+
+  const row = 'flex flex-wrap items-center justify-between gap-3 border-b border-line py-3'
+  const btn =
+    'inline-flex min-h-[36px] items-center gap-1.5 rounded border border-line px-3 text-sm text-ink hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage'
+
+  return (
+    <section aria-labelledby="settings-data" className="mb-10">
+      <h2 id="settings-data" className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+        Your data
+      </h2>
+      <p className="mb-2 max-w-lg text-sm text-sec">
+        Without an account, everything you write is saved in this browser only. Clearing site data or switching
+        browsers loses it, so download a backup now and then.
+      </p>
+
+      <div className={row}>
+        <span>
+          <span className="block text-sm text-ink">Download a backup</span>
+          <span className="block text-xs text-muted">One .json file with your pages, tasks, prompts, jobs, budget, projects and habits.</span>
+        </span>
+        <button type="button" onClick={download} className={btn}>
+          <Download size={14} aria-hidden="true" /> Download
+        </button>
+      </div>
+
+      <div className={row}>
+        <span>
+          <span className="block text-sm text-ink">Restore from a backup</span>
+          <span className="block text-xs text-muted">Replaces what this browser holds with the file you choose.</span>
+        </span>
+        <button type="button" onClick={() => fileRef.current?.click()} className={btn}>
+          <Upload size={14} aria-hidden="true" /> Choose file
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          aria-hidden="true"
+          data-testid="backup-file"
+          className="hidden"
+          tabIndex={-1}
+          onChange={async (e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (!file) return
+            setBackupText(await file.text())
+            setPending('restore')
+          }}
+        />
+      </div>
+
+      <div className={row}>
+        <span>
+          <span className="block text-sm text-ink">Start with a blank workspace</span>
+          <span className="block text-xs text-muted">Removes the example data so you can use LifeOS for real.</span>
+        </span>
+        <button type="button" onClick={() => setPending('blank')} className={btn}>
+          <Eraser size={14} aria-hidden="true" /> Start blank
+        </button>
+      </div>
+
+      <div className={row}>
+        <span>
+          <span className="block text-sm text-ink">Reset to the example data</span>
+          <span className="block text-xs text-muted">Brings back the demo pages, tasks and jobs.</span>
+        </span>
+        <button type="button" onClick={() => setPending('reset')} className={btn}>
+          <RotateCcw size={14} aria-hidden="true" /> Reset
+        </button>
+      </div>
+
+      <p role="status" aria-live="polite" className="mt-3 text-sm text-ok">
+        {message?.tone === 'ok' ? message.text : ''}
+      </p>
+      <p role="alert" className="text-sm text-bad">
+        {message?.tone === 'bad' ? message.text : ''}
+      </p>
+
+      <ConfirmDialog
+        isOpen={pending !== null}
+        title={pending ? actionCopy[pending].title : ''}
+        message={pending ? actionCopy[pending].message : ''}
+        confirmLabel={pending ? actionCopy[pending].confirm : 'OK'}
+        variant="danger"
+        onCancel={() => setPending(null)}
+        onConfirm={confirmPending}
+      />
+    </section>
   )
 }

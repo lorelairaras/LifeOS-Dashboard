@@ -5,7 +5,7 @@ import {
   Wallet,
   FolderKanban,
   Flame,
-  BookOpen,
+  FileText,
   Gauge,
   ShieldCheck,
   Repeat,
@@ -20,7 +20,7 @@ import type { ProductModule, ProductBenefit } from '@/types'
 
 /** One-line value proposition shown in the hero. */
 export const valueProposition =
-  'One app to run your day instead of seven: tasks, prompts, job applications, budget, projects, habits, and notes, all in one place.'
+  'Pages you can nest and write in, a task board, a job pipeline, budget and habits, in one quiet workspace that opens in your browser.'
 
 /** Short "what it is" line for the hero eyebrow / meta. */
 export const productTagline = 'A personal dashboard for getting things done.'
@@ -70,11 +70,11 @@ export const modules: ProductModule[] = [
     icon: Flame,
   },
   {
-    id: 'notes',
-    name: 'Notes',
-    summary: 'A searchable, tagged place for the notes and snippets you keep losing.',
-    route: 'vault',
-    icon: BookOpen,
+    id: 'pages',
+    name: 'Pages',
+    summary: 'Nested pages with a block editor: headings, to-dos, quotes and code, searchable and exportable as Markdown.',
+    route: 'pages',
+    icon: FileText,
   },
 ]
 
@@ -84,14 +84,14 @@ export const benefits: ProductBenefit[] = [
     id: 'one-place',
     outcome: 'Everything in one place',
     detail:
-      'Stop jumping between a to-do app, a notes app, a spreadsheet, and a job tracker. LifeOS brings seven tools together under one layout and one login.',
+      'Stop jumping between a to-do app, a notes app, a spreadsheet, and a job tracker. LifeOS keeps seven tools under one sidebar, one search and one login.',
     icon: Gauge,
   },
   {
     id: 'low-friction',
     outcome: 'Built to use every day',
     detail:
-      'A fast command palette and a clean dark layout make it quick to open and easy to scan, so it stays useful instead of going unused.',
+      'Ctrl+K search, keyboard-first views and a calm light or dark theme make it quick to open and easy to scan, so it stays useful instead of going unused.',
     icon: Repeat,
   },
   {

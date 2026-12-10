@@ -19,16 +19,16 @@ export default function PortfolioPage() {
       <AboutSection />
       <ContactSection />
 
-      <footer className="border-t border-ro-pink/10 py-8 text-center">
-        <p className="font-mono text-xs text-ro-muted">
-          LifeOS. Built with React, Vite, TypeScript, and Tailwind CSS.{' '}
+      <footer className="border-t border-line bg-paper py-10">
+        <p className="mx-auto max-w-6xl px-5 text-sm text-muted sm:px-8">
+          LifeOS is open source, built with React, TypeScript and Tailwind.{' '}
           <a
             href="https://github.com/lorelairaras/LifeOS-Dashboard"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-ro-pink underline-offset-2 transition-colors hover:text-ro-pink hover:underline"
+            className="text-sage underline decoration-sage/40 underline-offset-4 hover:decoration-sage"
           >
-            View Source on GitHub
+            Read the source on GitHub
           </a>
         </p>
       </footer>

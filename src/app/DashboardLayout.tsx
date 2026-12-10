@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, Suspense } from 'react'
-import { Outlet, NavLink, useLocation } from 'react-router-dom'
+import { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
+import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -16,7 +16,8 @@ import {
   Moon,
   CalendarCheck,
   Flame,
-  BookMarked,
+  Files,
+  FileText,
   Brain,
   Search,
   ChevronRight,
@@ -25,7 +26,11 @@ import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import DemoBadge from '@/components/DemoBadge'
-import CommandPalette from '@/components/CommandPalette'
+import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
+import { PagesProvider } from '@/features/pages/PagesProvider'
+import { usePages } from '@/features/pages/pagesContext'
+import { pagePlainText, pageTitle } from '@/features/pages/pageTree'
+import PageTree from '@/features/pages/components/PageTree'
 import { OPEN_PALETTE_EVENT } from '@/components/commandPaletteEvents'
 
 type NavItemConfig = {
@@ -73,7 +78,6 @@ const navGroups: NavGroup[] = [
     id: 'more',
     label: 'More',
     items: [
-      { to: '/dashboard/vault', label: 'Notes', icon: BookMarked, end: false },
       { to: '/dashboard/oracle', label: 'AI Assistant', icon: Brain, end: false, soon: true },
     ],
   },
@@ -105,6 +109,28 @@ function readCollapsed(): Record<string, boolean> {
 }
 
 export default function DashboardLayout() {
+  return (
+    <PagesProvider>
+      <DashboardShell />
+    </PagesProvider>
+  )
+}
+
+function DashboardShell() {
+  const { pages } = usePages()
+  // Pages are searchable from the palette alongside the built-in commands.
+  const pageItems = useMemo<PaletteItem[]>(
+    () =>
+      pages.map((p) => ({
+        id: `page-${p.id}`,
+        label: pageTitle(p),
+        sublabel: p.tags.length ? `Page · ${p.tags.join(', ')}` : 'Page',
+        keywords: pagePlainText(p),
+        icon: FileText,
+        path: `/dashboard/pages/${p.id}`,
+      })),
+    [pages]
+  )
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const location = useLocation()
@@ -209,7 +235,7 @@ export default function DashboardLayout() {
         </main>
       </div>
 
-      {paletteOpen && <CommandPalette onClose={closePalette} />}
+      {paletteOpen && <CommandPalette onClose={closePalette} extraItems={pageItems} />}
     </div>
   )
 }
@@ -262,6 +288,28 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
             </li>
           ))}
         </ul>
+
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => toggleGroup('pages')}
+            aria-expanded={!collapsed.pages}
+            aria-controls="nav-group-pages"
+            className="group flex min-h-[28px] w-full items-center gap-1 rounded px-2 text-xs font-medium text-muted hover:bg-hover hover:text-sec"
+          >
+            <ChevronRight size={12} aria-hidden="true" className={`transition-transform ${collapsed.pages ? '' : 'rotate-90'}`} />
+            Pages
+          </button>
+          {!collapsed.pages && (
+            <div id="nav-group-pages" className="mt-0.5">
+              <NavLink to="/dashboard/pages" end onClick={onNavClick} className={({ isActive }) => rowClass(isActive)}>
+                <Files size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
+                <span className="flex-1 truncate">All pages</span>
+              </NavLink>
+              <PageTree onNavigate={onNavClick} />
+            </div>
+          )}
+        </div>
 
         {navGroups.map((group) => {
           const isCollapsed = Boolean(collapsed[group.id])
@@ -347,8 +395,7 @@ function DataLossNotice() {
       role="status"
     >
       <p className="text-xs text-sec">
-        <strong className="font-medium text-ink">Demo:</strong> This is a demo with example data. Changes are not
-        saved.{' '}
+        <strong className="font-medium text-ink">No account:</strong> your work is saved in this browser only.{' '}
         <a
           href="https://github.com/lorelairaras/LifeOS-Dashboard/blob/main/docs/deployment/personal-setup-guide_v0.1.0.md"
           target="_blank"
@@ -357,6 +404,10 @@ function DataLossNotice() {
         >
           Set up your own dashboard
         </a>
+        {' '}
+        <Link to="/dashboard/settings" className="text-accent underline underline-offset-2 hover:text-accent-hover">
+          Back up or reset
+        </Link>
       </p>
       <button
         type="button"

@@ -1,4 +1,5 @@
-# Builds the Vite app and publishes it to GitHub Pages on every push to main.
+# Builds the Vite app and publishes it to GitHub Pages after CI passes on main
+# (a push that fails typecheck, lint, unit or end-to-end tests is never published).
 #
 # ONE-TIME SETUP (manual, in the GitHub UI):
 #   Repo Settings → Pages → "Build and deployment" → Source → "GitHub Actions"
@@ -18,7 +19,9 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -36,8 +39,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Build exactly the commit CI tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:

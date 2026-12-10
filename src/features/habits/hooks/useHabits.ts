@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import { fromDb, toDb } from '@/lib/supabaseHelpers'
 import { useAuth } from '@/hooks/useAuth'
 import { DEMO_HABITS, DEMO_HABIT_CHECKS } from '@/data/mockData'
+import { readDemoList } from '@/lib/demoStore'
+import { useDemoSave } from '@/hooks/useDemoSave'
 
 type State = {
   habits: Habit[]
@@ -41,19 +43,29 @@ export function useHabits() {
   const { user } = useAuth()
   const [state, dispatch] = useReducer(reducer, { habits: [], checks: [] })
   const [loading, setLoading] = useState(true)
+  // True only once demo rows are in state; guards the browser save (see useDemoSave).
+  const [demoReady, setDemoReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
-      dispatch({ type: 'SET', payload: { habits: DEMO_HABITS, checks: DEMO_HABIT_CHECKS } })
+      dispatch({
+        type: 'SET',
+        payload: { habits: readDemoList('habits', DEMO_HABITS), checks: readDemoList('habit-checks', DEMO_HABIT_CHECKS) },
+      })
+      setDemoReady(true)
       setLoading(false)
       return
     }
+    setDemoReady(false)
     setLoading(true)
     Promise.all([
       supabase.from('habits').select('*').order('created_at', { ascending: true }),
       supabase.from('habit_checks').select('*'),
     ]).then(([habitsRes, checksRes]) => {
+      if (cancelled) return
       if (habitsRes.error || checksRes.error) {
         setError('Failed to load habits')
       } else {
@@ -67,7 +79,14 @@ export function useHabits() {
       }
       setLoading(false)
     })
+    return () => {
+      cancelled = true
+    }
   }, [user])
+
+  const demo = demoReady && (!isSupabaseConfigured || !user)
+  useDemoSave('habits', state.habits, demo)
+  useDemoSave('habit-checks', state.checks, demo)
 
   const addHabit = useCallback(
     async (name: string, emoji?: string) => {

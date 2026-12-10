@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import { fromDb, toDb, toDbUpdate } from '@/lib/supabaseHelpers'
 import { useAuth } from '@/hooks/useAuth'
 import { DEMO_PROMPTS } from '@/data/mockData'
+import { readDemoList } from '@/lib/demoStore'
+import { useDemoSave } from '@/hooks/useDemoSave'
 
 export type PromptInput = {
   title: string
@@ -40,20 +42,27 @@ export function usePrompts() {
   const { user } = useAuth()
   const [prompts, dispatch] = useReducer(promptsReducer, [])
   const [loading, setLoading] = useState(true)
+  // True only once demo rows are in state; guards the browser save (see useDemoSave).
+  const [demoReady, setDemoReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
-      dispatch({ type: 'SET', payload: DEMO_PROMPTS })
+      dispatch({ type: 'SET', payload: readDemoList('prompts', DEMO_PROMPTS) })
+      setDemoReady(true)
       setLoading(false)
       return
     }
+    setDemoReady(false)
     setLoading(true)
     supabase
       .from('prompts')
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load prompts')
         } else {
@@ -61,7 +70,12 @@ export function usePrompts() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
+
+  useDemoSave('prompts', prompts, demoReady && (!isSupabaseConfigured || !user))
 
   const addPrompt = useCallback(
     async (input: PromptInput) => {

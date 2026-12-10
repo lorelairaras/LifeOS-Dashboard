@@ -56,7 +56,7 @@ export default function PortfolioLayout() {
       </a>
 
       {/* Top bar - OS command bar style */}
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-ro-pink/10 bg-ro-void/90 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
         <nav
           className="flex items-center justify-between px-4 py-3 sm:px-6"
           aria-label="Main navigation"
@@ -67,23 +67,18 @@ export default function PortfolioLayout() {
             className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
             aria-label="LifeOS - go to home"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-ro-pink/15 text-ro-pink">
-              <span className="font-mono text-[10px] font-bold tracking-tighter">LO</span>
-            </div>
-            <span className="font-display text-base font-semibold text-ro-pri">LifeOS</span>
-            <span className="hidden text-xs text-ro-muted sm:block">/ by Rory</span>
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded bg-sage font-display text-[13px] font-semibold text-on-accent">L</span>
+            <span className="text-[15px] font-semibold text-ink">LifeOS</span>
+            <span className="hidden text-sm text-muted sm:block">by Rory</span>
           </a>
 
           {/* Desktop - Enter Dashboard CTA */}
           <div className="hidden items-center gap-4 md:flex">
-            <span className="font-mono text-[10px] text-ro-pink tracking-widest uppercase">
-              System Online
-            </span>
             <a
               href={`${import.meta.env.BASE_URL}dashboard`}
               className={[buttonBaseClasses, buttonVariantClasses.primary, buttonSizeClasses.sm].join(' ')}
             >
-              Enter Dashboard &rarr;
+              Enter the dashboard
             </a>
           </div>
 
@@ -104,7 +99,7 @@ export default function PortfolioLayout() {
         {menuOpen && (
           <div
             id="mobile-menu"
-            className="border-t border-ro-pink/10 bg-ro-dark md:hidden"
+            className="border-t border-line bg-paper md:hidden"
             aria-label="Mobile navigation"
           >
             <ul className="flex flex-col gap-1 px-4 py-4" role="list">
@@ -124,7 +119,7 @@ export default function PortfolioLayout() {
                   href={`${import.meta.env.BASE_URL}dashboard`}
                   className="block rounded-lg bg-ro-pink px-3 py-2 text-center text-sm font-medium text-on-accent transition-colors hover:bg-ro-deep"
                 >
-                  Enter Dashboard &rarr;
+                  Enter the dashboard
                 </a>
               </li>
             </ul>
@@ -136,7 +131,7 @@ export default function PortfolioLayout() {
       <div className="flex min-h-screen pt-12">
         {/* Decorative sidebar strip - scroll anchor nav */}
         <aside
-          className="fixed left-0 top-12 bottom-0 z-30 hidden w-14 flex-col items-center gap-1 border-r border-ro-pink/10 bg-ro-void/95 py-6 md:flex"
+          className="fixed left-0 top-12 bottom-0 z-30 hidden w-14 flex-col items-center gap-1 border-r border-line bg-paper py-6 md:flex"
           aria-label="Section navigation"
         >
           {sidebarAnchors.map(({ id, label, Icon }) => {
@@ -155,7 +150,7 @@ export default function PortfolioLayout() {
               >
                 <Icon size={14} aria-hidden="true" />
                 {/* Tooltip */}
-                <span className="pointer-events-none absolute left-full ml-2 whitespace-nowrap rounded-md border border-ro-pink/20 bg-ro-card px-2 py-1 font-mono text-[10px] text-ro-sec opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="pointer-events-none absolute left-full ml-2 whitespace-nowrap rounded border border-line bg-card px-2 py-1 text-xs text-sec shadow-sm opacity-0 transition-opacity group-hover:opacity-100">
                   {label}
                 </span>
                 {/* Active indicator dot */}

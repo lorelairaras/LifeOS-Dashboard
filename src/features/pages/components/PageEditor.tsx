@@ -1,0 +1,88 @@
+import { useEffect, useRef } from 'react'
+import type { Block, BlockNoteEditor, PartialBlock } from '@blocknote/core'
+import { useCreateBlockNote } from '@blocknote/react'
+import { BlockNoteView } from '@blocknote/ariakit'
+import '@blocknote/ariakit/style.css'
+import '../editorTheme.css'
+import { useTheme } from '@/hooks/useTheme'
+import type { Page } from '@/types'
+
+const SAVE_DELAY_MS = 500
+
+interface PageEditorProps {
+  page: Page
+  /** Called (debounced) with the full block document after edits. */
+  onSave: (content: Block[]) => void
+  /** Hands the editor to the parent, e.g. for Markdown export. */
+  onReady?: (editor: BlockNoteEditor) => void
+}
+
+/**
+ * The block editor for one page. Mount it with `key={page.id}`: it reads the page
+ * only on mount, then owns the document until unmount (pending saves are flushed).
+ */
+export default function PageEditor({ page, onSave, onReady }: PageEditorProps) {
+  const { theme } = useTheme()
+  const initialContent =
+    Array.isArray(page.content) && page.content.length > 0 ? (page.content as PartialBlock[]) : undefined
+
+  const editor = useCreateBlockNote({ initialContent })
+
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const onSaveRef = useRef(onSave)
+  onSaveRef.current = onSave
+
+  const flush = () => {
+    if (timer.current) {
+      clearTimeout(timer.current)
+      timer.current = null
+      onSaveRef.current(editor.document)
+    }
+  }
+
+  // Pages migrated from plain-text notes: show their text as blocks. This is not an edit,
+  // so it is not saved; content_md stays the source until the user really changes something.
+  const converting = useRef(false)
+  useEffect(() => {
+    if (!page.content && page.contentMd) {
+      const blocks = editor.tryParseMarkdownToBlocks(page.contentMd)
+      if (blocks.length) {
+        converting.current = true
+        try {
+          editor.replaceBlocks(editor.document, blocks)
+        } finally {
+          converting.current = false
+        }
+      }
+    }
+    onReady?.(editor)
+    // Mount-only: the editor owns the document after this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor])
+
+  // Save any pending edit when leaving the page or closing the tab.
+  useEffect(() => {
+    window.addEventListener('beforeunload', flush)
+    return () => {
+      window.removeEventListener('beforeunload', flush)
+      flush()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor])
+
+  return (
+    <BlockNoteView
+      editor={editor}
+      theme={theme}
+      data-testid="page-editor"
+      onChange={() => {
+        if (converting.current) return
+        if (timer.current) clearTimeout(timer.current)
+        timer.current = setTimeout(() => {
+          timer.current = null
+          onSaveRef.current(editor.document)
+        }, SAVE_DELAY_MS)
+      }}
+    />
+  )
+}

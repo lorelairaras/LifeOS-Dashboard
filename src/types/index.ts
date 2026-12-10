@@ -141,6 +141,26 @@ export interface Note {
   updatedAt: string
 }
 
+// --- Pages (nested, block-based; replace Notes) ---
+
+/**
+ * A workspace page. Pages nest through `parentId` (null = top level).
+ * `content` holds BlockNote blocks as JSON. Pages migrated from plain-text notes have
+ * `content: null` and their text in `contentMd`; the editor converts it on first open.
+ */
+export interface Page {
+  id: string
+  parentId: string | null
+  title: string
+  icon: string | null
+  content: unknown[] | null
+  contentMd: string | null
+  tags: string[]
+  position: number
+  createdAt: string
+  updatedAt: string
+}
+
 // --- Portfolio Static Data ---
 
 export interface SkillTag {

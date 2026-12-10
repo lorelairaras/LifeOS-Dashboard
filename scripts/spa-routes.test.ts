@@ -10,7 +10,8 @@ describe('spa-routes', () => {
     const router = readFileSync(resolve(__dirname, '../src/app/router.tsx'), 'utf8')
     const paths = [...router.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1])
     const expected = paths
-      .filter((p) => p !== '/' && p !== '*')
+      // Parameter routes (e.g. pages/:pageId) are served by the 404.html fallback.
+      .filter((p) => p !== '/' && p !== '*' && !p.includes(':'))
       .map((p) => (p.startsWith('/') ? p.slice(1) : `dashboard/${p}`))
     expect([...(SPA_ROUTES as string[])].sort()).toEqual([...new Set(expected)].sort())
   })

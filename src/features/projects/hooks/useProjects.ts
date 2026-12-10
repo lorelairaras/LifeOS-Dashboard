@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import { fromDb, toDb, toDbUpdate } from '@/lib/supabaseHelpers'
 import { useAuth } from '@/hooks/useAuth'
 import { DEMO_PROJECTS } from '@/data/mockData'
+import { readDemoList } from '@/lib/demoStore'
+import { useDemoSave } from '@/hooks/useDemoSave'
 
 export type ProjectInput = {
   name: string
@@ -45,20 +47,27 @@ export function useProjects() {
   const { user } = useAuth()
   const [projects, dispatch] = useReducer(projectsReducer, [])
   const [loading, setLoading] = useState(true)
+  // True only once demo rows are in state; guards the browser save (see useDemoSave).
+  const [demoReady, setDemoReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
-      dispatch({ type: 'SET', payload: DEMO_PROJECTS })
+      dispatch({ type: 'SET', payload: readDemoList('projects', DEMO_PROJECTS) })
+      setDemoReady(true)
       setLoading(false)
       return
     }
+    setDemoReady(false)
     setLoading(true)
     supabase
       .from('projects')
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load projects')
         } else {
@@ -66,7 +75,12 @@ export function useProjects() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
+
+  useDemoSave('projects', projects, demoReady && (!isSupabaseConfigured || !user))
 
   const addProject = useCallback(
     async (input: ProjectInput) => {
