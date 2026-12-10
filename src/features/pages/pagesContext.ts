@@ -11,7 +11,8 @@ export interface PagesContextValue {
   createPage: (input?: { parentId?: string | null; title?: string; tags?: string[] }) => Page
   updatePage: (id: string, changes: PageChanges) => Promise<void>
   /** Deletes the page and all its sub-pages. */
-  deletePage: (id: string) => Promise<void>
+  /** Resolves true when the page (and its sub-pages) is gone, false if the delete failed. */
+  deletePage: (id: string) => Promise<boolean>
 }
 
 export const PagesContext = createContext<PagesContextValue | null>(null)

@@ -27,13 +27,38 @@ export function pagesReducer(state: Page[], action: PageAction): Page[] {
 
 export const DEMO_PAGES_KEY = 'lifeos-demo-pages-v1'
 
+/** Turns one stored row into a Page, filling safe defaults; null when it can't be a page. */
+export function toPage(raw: unknown): Page | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  if (typeof r.id !== 'string' || !r.id) return null
+  const str = (v: unknown) => (typeof v === 'string' ? v : null)
+  const now = new Date().toISOString()
+  return {
+    id: r.id,
+    parentId: str(r.parentId),
+    title: str(r.title) ?? '',
+    icon: str(r.icon),
+    content: Array.isArray(r.content) ? r.content : null,
+    contentMd: str(r.contentMd),
+    tags: Array.isArray(r.tags) ? r.tags.filter((t): t is string => typeof t === 'string') : [],
+    position: typeof r.position === 'number' && Number.isFinite(r.position) ? r.position : 0,
+    createdAt: str(r.createdAt) ?? now,
+    updatedAt: str(r.updatedAt) ?? now,
+  }
+}
+
 /** Reads demo pages saved in this browser; null when none or unreadable. */
 export function readDemoPages(): Page[] | null {
   try {
     const raw = localStorage.getItem(DEMO_PAGES_KEY)
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as Page[]) : null
+    if (!Array.isArray(parsed)) return null
+    const pages = parsed.map(toPage).filter((p): p is Page => p !== null)
+    // A parent that no longer exists would hide the page from the tree: lift it to the top.
+    const ids = new Set(pages.map((p) => p.id))
+    return pages.map((p) => (p.parentId && !ids.has(p.parentId) ? { ...p, parentId: null } : p))
   } catch {
     return null
   }

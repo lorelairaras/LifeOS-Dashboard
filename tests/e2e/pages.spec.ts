@@ -133,6 +133,39 @@ test.describe('Page editor', () => {
     await expect(page).toHaveURL(/\/dashboard\/pages\/demo-note-6$/)
   })
 
+  test('TC-PG-E15: typing then reloading at once keeps the text and the title', async ({ page }) => {
+    await openNewPage(page)
+    await page.getByLabel('Page title').fill('Quick reload')
+    await editor(page).click()
+    await page.keyboard.type('Saved before the debounce')
+    // No wait: the unload flush must save it.
+    await page.reload()
+    await expect(page.getByLabel('Page title')).toHaveValue('Quick reload')
+    await expect(editor(page)).toContainText('Saved before the debounce')
+  })
+
+  test('TC-PG-E16: opening a migrated note does not rewrite it', async ({ page }) => {
+    await page.goto('/dashboard/pages/demo-note-1')
+    await expect(editor(page)).toContainText('Jobs-to-be-Done')
+    await page.waitForTimeout(800) // longer than the save debounce
+    const stored = await page.evaluate(() => {
+      const all = JSON.parse(localStorage.getItem('lifeos-demo-pages-v1') ?? '[]') as { id: string; contentMd: string | null; content: unknown }[]
+      return all.find((p) => p.id === 'demo-note-1')
+    })
+    expect(stored?.contentMd).toContain('Jobs-to-be-Done')
+    expect(stored?.content).toBeNull()
+  })
+
+  test('TC-PG-E17: icon picker closes on Escape and returns focus', async ({ page }) => {
+    await page.goto('/dashboard/pages/demo-page-career')
+    await page.getByRole('button', { name: 'Change page icon' }).click()
+    const picker = page.getByRole('group', { name: 'Choose an icon' })
+    await expect(picker).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(picker).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Change page icon' })).toBeFocused()
+  })
+
   test('TC-PG-E13: unknown page id shows a clear not-found message', async ({ page }) => {
     await page.goto('/dashboard/pages/does-not-exist')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()

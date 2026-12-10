@@ -40,11 +40,20 @@ export default function PageEditor({ page, onSave, onReady }: PageEditorProps) {
     }
   }
 
-  // Pages migrated from plain-text notes: convert their Markdown once, then save as blocks.
+  // Pages migrated from plain-text notes: show their text as blocks. This is not an edit,
+  // so it is not saved; content_md stays the source until the user really changes something.
+  const converting = useRef(false)
   useEffect(() => {
     if (!page.content && page.contentMd) {
       const blocks = editor.tryParseMarkdownToBlocks(page.contentMd)
-      if (blocks.length) editor.replaceBlocks(editor.document, blocks)
+      if (blocks.length) {
+        converting.current = true
+        try {
+          editor.replaceBlocks(editor.document, blocks)
+        } finally {
+          converting.current = false
+        }
+      }
     }
     onReady?.(editor)
     // Mount-only: the editor owns the document after this.
@@ -67,6 +76,7 @@ export default function PageEditor({ page, onSave, onReady }: PageEditorProps) {
       theme={theme}
       data-testid="page-editor"
       onChange={() => {
+        if (converting.current) return
         if (timer.current) clearTimeout(timer.current)
         timer.current = setTimeout(() => {
           timer.current = null

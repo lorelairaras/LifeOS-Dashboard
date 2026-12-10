@@ -1,16 +1,15 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { BlockNoteEditor } from '@blocknote/core'
-import { ChevronRight, Download, FilePlus2, FileText, SmilePlus, Trash2, X } from 'lucide-react'
+import { ChevronRight, Download, FilePlus2, FileText, Trash2, X } from 'lucide-react'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import IconPicker from '../components/IconPicker'
 import { usePages } from '../pagesContext'
 import { ancestors, childrenOf, descendantIds, exportFileName, pageTitle } from '../pageTree'
 import type { Page } from '@/types'
 
 const PageEditor = lazy(() => import('../components/PageEditor'))
-
-const ICONS = ['📄', '📝', '💼', '🎯', '📚', '💡', '🧠', '🗓️', '✅', '🚀', '🌿', '🏠', '💰', '🎨', '🔧', '❤️']
 
 function formatEdited(iso: string): string {
   const d = new Date(iso)
@@ -55,7 +54,7 @@ export default function PageViewPage() {
       }}
       onUpdate={updatePage}
       onDelete={async () => {
-        await deletePage(page.id)
+        if (!(await deletePage(page.id))) return
         navigate(page.parentId ? `/dashboard/pages/${page.parentId}` : '/dashboard/pages')
       }}
     />
@@ -76,7 +75,6 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
   const children = childrenOf(pages, page.id)
   const editorRef = useRef<BlockNoteEditor | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [iconPickerOpen, setIconPickerOpen] = useState(false)
   const [title, setTitle] = useState(page.title)
   const [tagDraft, setTagDraft] = useState('')
 
@@ -94,10 +92,21 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
     }, 400)
     return () => clearTimeout(t)
   }, [title, page.id, page.title, onUpdate])
-  useEffect(
-    () => () => {
-      if (pendingTitle.current !== null) void onUpdate(page.id, { title: pendingTitle.current })
-    },
+  useEffect(() => {
+    const flushTitle = () => {
+      if (pendingTitle.current !== null) {
+        const t = pendingTitle.current
+        pendingTitle.current = null
+        void onUpdate(page.id, { title: t })
+      }
+    }
+    // Closing the tab never unmounts React, so save there too.
+    window.addEventListener('beforeunload', flushTitle)
+    return () => {
+      window.removeEventListener('beforeunload', flushTitle)
+      flushTitle()
+    }
+  },
     // Unmount only (this view is keyed by page id).
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -125,7 +134,8 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
     a.href = url
     a.download = exportFileName({ title })
     a.click()
-    URL.revokeObjectURL(url)
+    // Some browsers start the download after click() returns; free the URL a moment later.
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const addTag = () => {
@@ -137,7 +147,7 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
   const subCount = descendantIds(pages, page.id).length
 
   return (
-    <article className="mx-auto max-w-[860px] pb-24" aria-labelledby="page-title-input">
+    <article className="mx-auto max-w-[860px] pb-24" aria-label={pageTitle({ title })}>
       {/* Top bar: where you are, and page actions */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
@@ -156,9 +166,9 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
                 </Link>
               </li>
             ))}
-            <li className="flex items-center gap-1" aria-current="page">
+            <li className="flex items-center gap-1">
               <ChevronRight size={12} aria-hidden="true" />
-              <span className="max-w-[200px] truncate px-1 text-sec">{pageTitle({ title })}</span>
+              <span aria-current="page" className="max-w-[200px] truncate px-1 text-sec">{pageTitle({ title })}</span>
             </li>
           </ol>
         </nav>
@@ -182,63 +192,7 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
 
       {/* Icon, title, tags */}
       <header className="px-[var(--page-gutter)]">
-        <div className="relative">
-          {page.icon ? (
-            <button
-              type="button"
-              onClick={() => setIconPickerOpen((o) => !o)}
-              aria-label="Change page icon"
-              aria-expanded={iconPickerOpen}
-              className="-ml-1 mb-2 rounded p-1 text-5xl leading-none hover:bg-hover"
-            >
-              {page.icon}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIconPickerOpen((o) => !o)}
-              aria-expanded={iconPickerOpen}
-              className="mb-2 inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-sm text-muted hover:bg-hover hover:text-ink"
-            >
-              <SmilePlus size={15} aria-hidden="true" />
-              Add icon
-            </button>
-          )}
-          {iconPickerOpen && (
-            <div
-              role="group"
-              aria-label="Choose an icon"
-              className="absolute left-0 top-full z-20 mt-1 grid w-64 grid-cols-8 gap-0.5 rounded-panel border border-line bg-card p-2 shadow-lg"
-            >
-              {ICONS.map((icon) => (
-                <button
-                  key={icon}
-                  type="button"
-                  aria-label={`Use ${icon} as icon`}
-                  onClick={() => {
-                    void onUpdate(page.id, { icon })
-                    setIconPickerOpen(false)
-                  }}
-                  className="flex h-7 w-7 items-center justify-center rounded text-lg hover:bg-hover"
-                >
-                  {icon}
-                </button>
-              ))}
-              {page.icon && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void onUpdate(page.id, { icon: null })
-                    setIconPickerOpen(false)
-                  }}
-                  className="col-span-8 mt-1 rounded px-2 py-1 text-left text-xs text-sec hover:bg-hover"
-                >
-                  Remove icon
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+        <IconPicker icon={page.icon} onChange={(icon) => void onUpdate(page.id, { icon })} />
 
         <label htmlFor="page-title-input" className="sr-only">
           Page title

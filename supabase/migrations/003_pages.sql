@@ -1,8 +1,9 @@
 -- LifeOS — Migration 003: nested pages (replaces notes)
 -- Spec: docs/uiux/pages-editor-design_v0.1.0.md
 -- Run in the Supabase SQL Editor AFTER 002_projects_habits_notes.sql.
--- Safe to re-run: the table and policies are created only if missing, and
--- notes are copied only once (pages keep the note's id).
+-- Safe to re-run: the table, policies and trigger are created only if missing, and
+-- each note is copied once ever (recorded in page_note_imports), so a re-run never
+-- brings back a page the user deleted.
 -- The notes table is NOT changed or dropped; it stays as a backup.
 
 CREATE TABLE IF NOT EXISTS pages (
@@ -52,9 +53,48 @@ END $$;
 CREATE INDEX IF NOT EXISTS idx_pages_user_id ON pages(user_id);
 CREATE INDEX IF NOT EXISTS idx_pages_parent ON pages(user_id, parent_id, position);
 
--- Copy every note into pages once, as a top-level page with the same id.
-INSERT INTO pages (id, user_id, parent_id, title, content, content_md, tags, position, created_at, updated_at)
-SELECT n.id, n.user_id, NULL, n.title, NULL, n.content, n.tags,
-       ROW_NUMBER() OVER (PARTITION BY n.user_id ORDER BY n.created_at), n.created_at, n.updated_at
-FROM notes n
-WHERE NOT EXISTS (SELECT 1 FROM pages p WHERE p.id = n.id);
+-- Block parent cycles (A inside B inside A). RLS already keeps parents within one user.
+CREATE OR REPLACE FUNCTION pages_no_cycle() RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  IF NEW.parent_id IS NOT NULL AND EXISTS (
+    WITH RECURSIVE up AS (
+      SELECT id, parent_id FROM pages WHERE id = NEW.parent_id
+      UNION
+      SELECT p.id, p.parent_id FROM pages p JOIN up ON p.id = up.parent_id
+    )
+    SELECT 1 FROM up WHERE id = NEW.id
+  ) THEN
+    RAISE EXCEPTION 'A page cannot be moved inside its own sub-page';
+  END IF;
+  RETURN NEW;
+END $$;
+
+DROP TRIGGER IF EXISTS pages_no_cycle ON pages;
+CREATE TRIGGER pages_no_cycle BEFORE INSERT OR UPDATE OF parent_id ON pages
+  FOR EACH ROW EXECUTE FUNCTION pages_no_cycle();
+
+-- One-time copy of notes into pages. page_note_imports records each copied note, so a
+-- re-run skips it even if the user has since deleted the page. Not exposed to clients.
+CREATE TABLE IF NOT EXISTS page_note_imports (
+  note_id     UUID PRIMARY KEY,
+  imported_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE page_note_imports ENABLE ROW LEVEL SECURITY; -- no policies: server-side only
+
+WITH todo AS (
+  SELECT n.* FROM notes n
+  WHERE NOT EXISTS (SELECT 1 FROM page_note_imports i WHERE i.note_id = n.id)
+), copied AS (
+  INSERT INTO pages (id, user_id, parent_id, title, content, content_md, tags, position, created_at, updated_at)
+  SELECT t.id, t.user_id, NULL, t.title, NULL, t.content, t.tags,
+         ROW_NUMBER() OVER (PARTITION BY t.user_id ORDER BY t.created_at), t.created_at, t.updated_at
+  FROM todo t
+  ON CONFLICT (id) DO NOTHING
+  RETURNING id
+)
+INSERT INTO page_note_imports (note_id)
+SELECT id FROM todo
+ON CONFLICT (note_id) DO NOTHING;
