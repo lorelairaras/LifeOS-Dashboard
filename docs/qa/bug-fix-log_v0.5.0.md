@@ -1,0 +1,269 @@
+# Bug Fix Log — LifeOS Portfolio Dashboard
+
+**Version:** v0.5.0
+**Date:** 2026-12-10
+**Author:** Claude (logged), reported by Rory
+**Status:** Active — updated when bugs are found and fixed
+**Supersedes:** bug-fix-log_v0.4.0.md
+
+> Merge note: `bug-fix-log_v0.2.0.md` was created independently on two parallel
+> branches — `fix/dialog-focus-a11y` (BUG-A11Y-01, merged to main) and
+> `fix/cleared-fields-persistence` (BUG-23C-01). This v0.3.0 is the reconciled
+> cumulative reference list holding both. The v0.2.0 file is preserved unchanged.
+
+---
+
+## Log Format
+
+```
+## BUG-[ID]
+Date found: [date]
+Found in: [phase] | [test ID if applicable]
+Severity: Critical | High | Medium | Low
+Description: [what is broken]
+Root cause: [why it happened]
+Fix applied: [what was changed]
+Date fixed: [date]
+Verified by: [test ID or manual confirmation]
+Status: Open | Fixed | Won't Fix
+```
+
+> Note: bugs found during the Phase 22–23B QA rounds were recorded inline in the
+> QA execution logs (e.g. BUG-23B-03 in `qa-execution-log_v0.17.0.md`). From v0.2.0
+> onward, bugs are also logged here as the single reference list.
+
+---
+
+## BUG-A11Y-01
+
+- **Date found:** 2026-06-11
+- **Found in:** A11y fix round (branch `fix/dialog-focus-a11y`) | TC-A11Y-003
+- **Severity:** Medium
+- **Description:** Modal's newly added focus restore returned focus to `<body>` instead of the triggering element after close, for every Modal hosting a form (all current uses). Caught by the independent reviewer and confirmed by TC-A11Y-003 failing on chromium and mobile-chrome (2 failed / 84 passed).
+- **Root cause:** The opener was captured via `document.activeElement` inside a passive `useEffect`. Every form rendered inside Modal sets `autoFocus` on its first field, and React applies `autoFocus` during the commit phase — before passive effects run — so the captured "opener" was actually the form's first input. That input is unmounted on close, the `isConnected` guard short-circuited, and focus silently dropped to `<body>`.
+- **Fix applied:** Both `Modal.tsx` and `ConfirmDialog.tsx` now capture the opener at the `isOpen` false→true transition during render (before children commit), restoring it in the focus effect's cleanup with an `isConnected` guard.
+- **Date fixed:** 2026-06-11
+- **Verified by:** TC-A11Y-003 + TC-A11Y-004 — full suite 88/88 PASS (chromium + mobile-chrome)
+- **Status:** Fixed
+
+---
+
+## BUG-23C-01
+
+- **Date found:** 2026-06-11
+- **Found in:** Post-23B hardening | reported by Rory; same root cause as Phase 23B independent-review finding #3 (which fixed `useProjects` only)
+- **Severity:** High — clearing an optional field on an existing record is impossible in authenticated Supabase mode; no user workaround
+- **Description:** Editing a job, task, prompt, or budget entry and clearing an optional field (location, jobType, jobUrl, notes, dateApplied, followUpDate, description, dueDate, useCase, budget notes) appeared to succeed, but the stale value silently survived in the database. On reload the cleared value reappeared.
+- **Root cause:** Edit forms submit every field and map cleared optional fields to `undefined` (e.g. `JobForm.tsx` `location: form.location.trim() || undefined`). The update paths in `useJobs`, `useTasks`, `usePrompts`, and `useBudget` built the UPDATE payload with `toDb()`, which drops `undefined` keys — so the cleared column was never included in the UPDATE statement. `toDbUpdate()` (maps `undefined` → `NULL`) existed since the Phase 23B review but was applied only in `useProjects`.
+- **Fix applied:**
+  - `useJobs`, `useTasks`, `usePrompts`, `useBudget`: update paths switched from `toDb(changes)` to `toDbUpdate(changes)`.
+  - `useNotes`: also switched (behaviour-identical today since `NoteInput` has no optional fields; prevents silent recurrence if one is added).
+  - Demo-mode reducer paths untouched — explicit-`undefined` spread already cleared fields in memory, so demo and Supabase modes now behave consistently.
+  - Regression pins added: unit tests for `toDb`/`toDbUpdate`/`fromDb` semantics (`src/lib/supabaseHelpers.test.ts`), a call-site contract test asserting every hook's update path uses `toDbUpdate` (`src/lib/supabaseUpdateContract.test.ts`, mutation-tested — reverting any hook to `toDb` fails it), and E2E TC-JT-006 (create → set location → edit → clear → save → reopen → field empty).
+- **Date fixed:** 2026-06-11
+- **Verified by:** TC-JT-006 (E2E), `supabaseUpdateContract.test.ts` (6 unit), `supabaseHelpers.test.ts` (8 unit), full suite reruns (typecheck, lint, vitest, Playwright) on branch `fix/cleared-fields-persistence`; independent review agent (reviewer ≠ author)
+- **Status:** Fixed
+
+---
+
+## BUG-UI-01
+
+- **Date found:** 2026-12-10
+- **Found in:** Notion-style workspace UI (branch `feat/notion-workspace-ui`) | TC-JT-005, TC-A11Y-002, TC-PR-004 (mobile-chrome)
+- **Severity:** Medium — page scrolled sideways on phones; on mobile, dialog buttons could not be clicked in tests
+- **Description:** After the switch to table views, `/dashboard/jobs` measured 531px wide in a 390px viewport. On the Pixel 5 project, the dialog overlay intercepted clicks on Cancel/Delete.
+- **Root cause:** `DataTable` wraps its table in `overflow-x-auto`, but the wrapper had no positioning context. The `sr-only` header label (absolutely positioned) escaped the scroll container and widened the document.
+- **Fix applied:** The `DataTable` wrapper is now `relative overflow-x-auto`, so the table scrolls inside its own box. The dialog-click failures cleared with the same fix (inferred: they no longer reproduce after it; no separate change was made).
+- **Date fixed:** 2026-12-10
+- **Verified by:** Targeted rerun 28/28 PASS, then full Playwright 112/112 PASS (chromium + mobile-chrome)
+- **Status:** Fixed
+
+---
+
+## BUG-UI-02
+
+- **Date found:** 2026-12-10
+- **Found in:** Notion-style workspace UI | TC-JT-003
+- **Severity:** Low — screen readers announced the filter dropdowns without a name
+- **Description:** The new `FilterSelect` showed its label visually ("Status: All") but the `<select>` had no accessible name.
+- **Root cause:** The label text was a sibling span, not linked to the control.
+- **Fix applied:** `FilterSelect` passes `aria-label={label}` to the `<select>`. TC-JT-003 now uses the dropdown (`getByRole('combobox', { name: 'Status' })`) instead of the retired status pill buttons.
+- **Date fixed:** 2026-12-10
+- **Verified by:** TC-JT-003 PASS on both projects
+- **Status:** Fixed
+
+---
+
+## BUG-UI-03
+
+- **Date found:** 2026-12-10
+- **Found in:** Notion-style workspace UI | `src/styles/palette.test.ts` (before release)
+- **Severity:** Medium — WCAG 2.2 AA contrast failure
+- **Description:** Light-theme `muted` and `rose` text failed 4.5:1 on the sidebar and hover surfaces (4 assertions).
+- **Root cause:** Initial values were picked against the page background only.
+- **Fix applied:** muted `#646B61`, rose `#825E6C`; spec doc updated. The contrast test now covers every text token on every surface in both themes.
+- **Date fixed:** 2026-12-10
+- **Verified by:** `palette.test.ts` PASS (part of vitest 112/112)
+- **Status:** Fixed
+
+---
+
+## BUG-UI-04
+
+- **Date found:** 2026-12-10
+- **Found in:** GitHub Pages deploy review
+- **Severity:** Medium — deep links rendered, but with HTTP 404 status (bad for bookmarks, link previews and crawlers)
+- **Description:** Opening e.g. `/LifeOS-Dashboard/dashboard/tasks` directly was served by the `404.html` SPA fallback with a 404 status.
+- **Root cause:** Only `404.html` existed; no route had its own `index.html`.
+- **Fix applied:** `scripts/spa-routes.mjs` copies `index.html` into a folder per router path and still writes `404.html` for unknown paths. The deploy workflow runs it. TC-UI-050 keeps the route list in step with `router.tsx`.
+- **Date fixed:** 2026-12-10
+- **Verified by:** TC-UI-050 PASS; build generated 14 route entry points. Live 200 status not yet checked (needs a deploy).
+- **Status:** Fixed (deploy verification pending)
+
+---
+
+## BUG-UI-05
+
+- **Date found:** 2026-12-10
+- **Found in:** Independent review | now pinned by TC-UI-031
+- **Severity:** High — typed form data lost with no undo
+- **Description:** With a form dialog open, Ctrl+K opened search on top; pressing Esc closed both dialogs.
+- **Root cause:** The global shortcut ignored open dialogs, and the palette's and Modal's Escape listeners both fired (no `stopPropagation`).
+- **Fix applied:** Shortcut ignored while another `aria-modal` dialog is open; the palette's Escape listener runs in the capture phase and stops propagation.
+- **Date fixed:** 2026-12-10
+- **Verified by:** TC-UI-031 PASS; full Playwright 118/118
+- **Status:** Fixed
+
+---
+
+## BUG-UI-06
+
+- **Date found:** 2026-12-10
+- **Found in:** Independent review | now pinned by TC-UI-032
+- **Severity:** Medium — keyboard users lost their place
+- **Description:** Tab left the search dialog into the page behind it, and closing it dropped focus to `<body>`.
+- **Fix applied:** Opener captured on first render and refocused on close; Tab kept on the search box (its only control).
+- **Date fixed:** 2026-12-10
+- **Verified by:** TC-UI-032 PASS
+- **Status:** Fixed
+
+Further review items fixed without separate IDs (UX/a11y polish): see QA log v0.26.0, "Independent review".
+Open (pre-existing on main): mobile navigation drawer has no Escape or focus trap.
+
+---
+
+## BUG-PG-01
+Date found: 2026-12-10
+Found in: Slice 2 (pages) | manual check in browser, then TC-PG-E02
+Severity: High
+Description: In demo mode, every reload showed "Page not found" and the pages list was empty.
+Root cause: The save effect ran in the same commit as the load effect, while state still held the initial empty list, and stored `[]`.
+Fix applied: Demo pages are written from a synchronous state mirror when they load and on every change. The effect-based save was removed.
+Date fixed: 2026-12-10
+Verified by: TC-PG-E02, TC-PG-E06, TC-PG-E15
+Status: Fixed
+
+## BUG-PG-02
+Date found: 2026-12-10
+Found in: Slice 2 | independent review #3
+Severity: High
+Description: Text typed less than 500 ms before a reload or tab close was lost, and so was a title change.
+Root cause: The unload flush only dispatched a React action. The localStorage write ran in an effect that never ran during unload, and the title had no unload flush at all.
+Fix applied: Demo saves write synchronously. The title flushes on `beforeunload` as well as on unmount.
+Date fixed: 2026-12-10
+Verified by: TC-PG-E15
+Status: Fixed
+
+## BUG-PG-03
+Date found: 2026-12-10
+Found in: Slice 2 | independent review #2, #4, #6
+Severity: Medium
+Description: In Supabase mode:
+- An update could reach the server before the page's insert and silently match 0 rows.
+- A failed delete restored a stale snapshot over newer edits and still navigated away.
+- A change of account could leave the previous user's pages on screen.
+Root cause: Remote writes were not ordered per page. The rollback used a whole-list snapshot. The load effect depended on `remote` only, not the user id.
+Fix applied:
+- A write queue per page.
+- Updates use `.select('id')` and treat 0 rows as an error.
+- The rollback re-adds only the rows that were removed.
+- `deletePage` returns success, and the view navigates only on success.
+- Loading resets state, depends on `user.id`, and ignores responses that arrive stale.
+Date fixed: 2026-12-10
+Verified by: Code review and typecheck. No live Supabase project is available, so Supabase mode has no automated test (see QA log).
+Status: Fixed (unverified against a live database)
+
+## BUG-PG-04
+Date found: 2026-12-10
+Found in: Slice 2 | independent review #5
+Severity: Medium
+Description: Opening a migrated note saved it straight away. It cleared `contentMd` and changed `updatedAt` without any edit.
+Root cause: Converting Markdown with `replaceBlocks` fires the editor's `onChange`.
+Fix applied: Changes made during the conversion are ignored, so `contentMd` stays the source until the user's first real edit.
+Date fixed: 2026-12-10
+Verified by: TC-PG-E16
+Status: Fixed
+
+## BUG-PG-05
+Date found: 2026-12-10
+Found in: Slice 2 | independent review #1, #7
+Severity: Medium
+Description: Re-running migration 003 brought back notes the user had deleted as pages. The update policy also allowed parent cycles.
+Root cause: The copy skipped notes only by `pages.id`. Nothing checked ancestry.
+Fix applied: A `page_note_imports` record table (RLS on, no client policies), plus a `pages_no_cycle` trigger.
+Date fixed: 2026-12-10
+Verified by: SQL review only. Not run against a live database.
+Status: Fixed (unverified against a live database)
+
+## BUG-PG-06
+Date found: 2026-12-10
+Found in: Slice 2 | independent review #8, #9, #10
+Severity: Low
+Description:
+- Demo rows were read without checking their shape.
+- The icon picker had no Escape, outside-click or focus handling.
+- `aria-current` was on the breadcrumb `li`.
+- The article label pointed at the textarea.
+- The export URL was revoked straight after `click()`.
+Fix applied:
+- `toPage()` validates stored rows and lifts orphaned pages to the top level.
+- A new `IconPicker` component.
+- `aria-current` moved to the current item.
+- The article has an `aria-label` with the title.
+- The export URL is revoked after a delay.
+Date fixed: 2026-12-10
+Verified by: TC-PG-E17, the TC-PG-E suite
+Status: Fixed
+
+---
+
+## Test-side corrections (not product bugs)
+
+| Test | Problem | Correction |
+|---|---|---|
+| TC-KV-004 | Expected an em dash in "Interview prep — BA questions"; demo data uses a hyphen since the de-theme pass. | Test text matches the data. |
+| TC-UI-030, TC-UI-040 | Ran before the lazy page rendered, so Ctrl+K went unheard and width checks could pass falsely. | Tests wait for the page `h1` first. TC-UI-040 also covers `/dashboard/projects`. |
+| `bats.spec.ts` | Bats feature retired with the redesign. | Spec removed with the feature (not weakened to pass). |
+
+---
+
+## Severity Definitions
+
+| Severity | Meaning |
+|---|---|
+| Critical | App crashes, data loss, security issue, or core flow completely broken |
+| High | Feature is broken and there is no workaround |
+| Medium | Feature is degraded but a workaround exists |
+| Low | Minor visual or UX issue with no functional impact |
+
+---
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v0.5.0 | 2026-12-10 | Added BUG-PG-01 to BUG-PG-06 from slice 2 (nested pages and block editor), including the independent review findings. |
+| v0.4.0 | 2026-12-10 | Added BUG-UI-01 to BUG-UI-06 (05–06 from the independent review) and test-side corrections from the Notion-style workspace UI work. |
+| v0.3.0 | 2026-06-12 | Reconciled cumulative log after parallel-branch version collision — now holds both BUG-A11Y-01 (from main) and BUG-23C-01 (cleared-fields). |
+| v0.2.0 | 2026-06-11 | Created on two branches independently: main's = BUG-A11Y-01; cleared-fields' = BUG-23C-01. Superseded by v0.3.0. |
+| v0.1.0 | 2026-06-03 | Bug fix log created — awaiting first bug |
