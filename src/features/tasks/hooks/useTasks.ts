@@ -80,14 +80,14 @@ export function useTasks() {
   useDemoSave('tasks', tasks, demoReady && (!isSupabaseConfigured || !user))
 
   const addTask = useCallback(
-    async (input: TaskInput) => {
+    async (input: TaskInput): Promise<boolean> => {
       const now = new Date().toISOString()
       if (!isSupabaseConfigured || !user) {
         dispatch({
           type: 'ADD',
           payload: { id: crypto.randomUUID(), ...input, createdAt: now, updatedAt: now },
         })
-        return
+        return true
       }
       const row = toDb({ ...input, userId: user.id })
       const { data, error: err } = await supabase
@@ -95,18 +95,19 @@ export function useTasks() {
         .insert(row)
         .select()
         .single()
-      if (err) {
+      if (err || !data) {
         setError('Failed to create task')
-      } else if (data) {
-        dispatch({ type: 'ADD', payload: fromDb<Task>(data) })
+        return false
       }
+      dispatch({ type: 'ADD', payload: fromDb<Task>(data) })
+      return true
     },
     [user],
   )
 
   const updateTask = useCallback(
     async (id: string, changes: Partial<TaskInput>) => {
-      if (!isSupabaseConfigured) {
+      if (!isSupabaseConfigured || !user) {
         const now = new Date().toISOString()
         dispatch({ type: 'UPDATE', payload: { id, changes: { ...changes, updatedAt: now } } })
         return
@@ -125,11 +126,11 @@ export function useTasks() {
         dispatch({ type: 'UPDATE', payload: { id, changes: fromDb<Partial<Task>>(data) } })
       }
     },
-    [],
+    [user],
   )
 
   const deleteTask = useCallback(async (id: string) => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !user) {
       dispatch({ type: 'DELETE', payload: id })
       return
     }
@@ -139,7 +140,7 @@ export function useTasks() {
     } else {
       dispatch({ type: 'DELETE', payload: id })
     }
-  }, [])
+  }, [user])
 
   const toggleDone = useCallback(
     async (id: string) => {

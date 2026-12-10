@@ -76,6 +76,10 @@ const RULES: Record<string, RowRule> = {
     required: ['id', 'habitId', 'date'],
     check: (r) => DATE.test(r.date as string),
   },
+  'today-notes': {
+    required: ['id'],
+    check: (r) => DATE.test(r.id as string) && typeof r.focus === 'string' && typeof r.reflection === 'string',
+  },
 }
 
 /** Cleans one row for `name`; null when it can't be used. Unknown modules only need an id. */

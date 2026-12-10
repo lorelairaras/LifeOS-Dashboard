@@ -78,4 +78,10 @@ describe('cleanRow and restore', () => {
     expect(readDemoList('tasks', [])).toMatchObject([{ id: 'n', title: 'New' }])
     expect(localStorage.getItem(demoKey('jobs'))).toBeNull()
   })
+
+  it('TC-DP-U10: daily notes need a date id and text fields', () => {
+    expect(cleanRow('today-notes', { id: '2026-12-10', focus: 'Ship', reflection: '' })).toMatchObject({ focus: 'Ship' })
+    expect(cleanRow('today-notes', { id: 'monday', focus: '', reflection: '' })).toBeNull()
+    expect(cleanRow('today-notes', { id: '2026-12-10', focus: 3, reflection: '' })).toBeNull()
+  })
 })

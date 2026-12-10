@@ -5,9 +5,9 @@ import PageHeader from '@/components/PageHeader'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
 import { useHabits } from '@/features/habits/hooks/useHabits'
-import { localIsoDate } from '@/features/habits/utils/dates'
 import { buildTodayPlan, relativeDayLabel } from '@/features/today/todayPlan'
-import { useDailyNote } from '@/features/today/useDailyNote'
+import { useDailyNote, useToday } from '@/features/today/useDailyNote'
+import { useAuth } from '@/hooks/useAuth'
 import type { Task } from '@/types'
 
 const PRIORITY_TONE: Record<Task['priority'], string> = {
@@ -30,10 +30,12 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 }
 
 export default function TodayRitualPage() {
-  const today = localIsoDate()
-  const { tasks, addTask, toggleDone } = useTasks()
+  const today = useToday()
+  const { user } = useAuth()
+  const { tasks, addTask, toggleDone, error: taskError } = useTasks()
   const { jobs } = useJobs()
-  const { habits, checks, toggleCheck } = useHabits()
+  const { habits, checks, toggleCheck, error: habitError } = useHabits()
+  const [adding, setAdding] = useState(false)
   const [note, updateNote] = useDailyNote(today)
   const [newTask, setNewTask] = useState('')
 
@@ -47,27 +49,39 @@ export default function TodayRitualPage() {
         type="button"
         onClick={() => toggleDone(t.id)}
         aria-label={`Mark "${t.title}" as done`}
-        className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border border-muted hover:border-sage hover:bg-mist"
-      />
+        className="group flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+      >
+        <span className="h-[18px] w-[18px] rounded-full border border-muted group-hover:border-sage group-hover:bg-mist" />
+      </button>
       <span className="min-w-0 flex-1 truncate text-sm text-ink">{t.title}</span>
       {label && <span className="shrink-0 text-xs text-ochre">{label}</span>}
       <span className={`shrink-0 rounded px-1.5 py-px text-[11px] font-medium ${PRIORITY_TONE[t.priority]}`}>{t.priority}</span>
     </li>
   )
 
-  const submitTask = (e: React.FormEvent) => {
+  const submitTask = async (e: React.FormEvent) => {
     e.preventDefault()
     const title = newTask.trim()
-    if (!title) return
-    void addTask({ title, status: 'todo', priority: 'medium', category: 'general', dueDate: today })
-    setNewTask('')
+    if (!title || adding) return
+    setAdding(true)
+    // Keep the text if saving fails, so nothing typed is lost.
+    const saved = await addTask({ title, status: 'todo', priority: 'medium', category: 'general', dueDate: today })
+    setAdding(false)
+    if (saved) setNewTask('')
   }
+  const error = taskError ?? habitError
 
   const dueCount = plan.overdue.length + plan.dueToday.length
 
   return (
     <div className="mx-auto max-w-[760px]">
       <PageHeader icon={Sun} title="Today" description={longDate} />
+
+      {error && (
+        <p role="alert" className="mb-6 rounded border border-bad/30 bg-bad/8 px-3 py-2 text-sm text-bad">
+          {error}. Please try again.
+        </p>
+      )}
 
       <div className="mb-9">
         <label htmlFor="today-focus" className="mb-1 block text-sm text-muted">
@@ -96,7 +110,7 @@ export default function TodayRitualPage() {
             <ul role="list">{plan.suggested.map((t) => taskRow(t))}</ul>
           </>
         )}
-        <form onSubmit={submitTask} className="mt-1 flex items-center gap-3 py-1.5">
+        <form onSubmit={(e) => void submitTask(e)} className="mt-1 flex items-center gap-3 rounded px-0.5 py-1.5 focus-within:ring-2 focus-within:ring-sage/40">
           <Plus size={16} aria-hidden="true" className="shrink-0 text-muted" />
           <label htmlFor="today-new-task" className="sr-only">
             Add a task for today
@@ -108,6 +122,13 @@ export default function TodayRitualPage() {
             placeholder="Add a task for today, then press Enter"
             className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
           />
+          <button
+            type="submit"
+            disabled={!newTask.trim() || adding}
+            className="shrink-0 rounded px-2.5 py-1 text-sm font-medium text-accent hover:bg-hover disabled:opacity-0"
+          >
+            Add
+          </button>
         </form>
       </Section>
 
@@ -172,7 +193,10 @@ export default function TodayRitualPage() {
           rows={4}
           className="w-full resize-y rounded border border-line bg-card p-3 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-sage focus:outline-none"
         />
-        <p className="mt-1 text-xs text-muted">Saved as you type. Tomorrow starts with a fresh page.</p>
+        <p className="mt-1 text-xs text-muted">
+          {user ? 'Saved in this browser only (not synced to your account).' : 'Saved as you type.'} Tomorrow starts with a fresh
+          page.
+        </p>
       </Section>
     </div>
   )
