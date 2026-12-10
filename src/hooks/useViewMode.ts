@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react'
 
-export type ViewMode = 'table' | 'board' | 'list'
+import type { ViewModeId } from '@/lib/savedViews'
+
+/** Kept for older imports; the list of views lives in src/lib/savedViews.ts. */
+export type ViewMode = ViewModeId
 
 const storageKey = (page: string) => `lifeos-view-${page}`
 

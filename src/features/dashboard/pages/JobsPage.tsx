@@ -70,7 +70,16 @@ export default function JobsPage() {
   )
   const deleteView = (id: string, name: string) => {
     const undo = views.remove(id)
-    toast({ message: `View deleted: ${name}`, action: { label: 'Undo', onClick: undo } })
+    toast({
+      message: `View deleted: ${name}`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!undo())
+            toast({ message: `Could not restore ${name}: the name is in use or the list is full` })
+        },
+      },
+    })
   }
 
   const openCreate = () => {
@@ -272,6 +281,7 @@ export default function JobsPage() {
               onApply={views.apply}
               onSave={views.save}
               onDelete={deleteView}
+              onClear={views.isFiltered && filtered.length > 0 ? views.clear : undefined}
             />
 
             {filtered.length === 0 ? (
@@ -296,7 +306,7 @@ export default function JobsPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(job)}
-                      className="min-w-0 flex-1 line-clamp-2 text-left text-sm sm:truncate text-ink hover:underline"
+                      className="min-w-0 flex-1 line-clamp-2 text-left text-sm sm:line-clamp-none sm:truncate text-ink hover:underline"
                     >
                       <span className="font-medium">{job.company}</span>
                       <span className="text-muted"> · {job.role}</span>

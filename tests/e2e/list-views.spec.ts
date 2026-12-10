@@ -178,4 +178,41 @@ test.describe('List view and saved filters', () => {
     ).toBeVisible()
     await expect(page.getByTestId('task-list')).toBeVisible()
   })
+
+  test('TC-VIEWS-E05: Board saves ignore the hidden status filter; Clear filters; focus returns', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/tasks')
+    const saved = page.getByRole('group', { name: 'Saved views' })
+
+    // Status set in List, then hidden by Board: not saved, and the board view still matches.
+    await page.getByRole('tab', { name: 'List' }).click()
+    await page.getByLabel('Status', { exact: true }).selectOption('done')
+    await page.getByRole('tab', { name: 'Board' }).click()
+    await saved.getByRole('button', { name: 'Save view', exact: true }).click()
+    await saved.getByLabel('Name for this view').fill('Board')
+    await saved.getByLabel('Name for this view').press('Enter')
+    // Focus returns to "Save view" after saving.
+    await expect(saved.getByRole('button', { name: 'Save view', exact: true })).toBeFocused()
+    const boardView = saved.getByRole('button', { name: 'Board', exact: true })
+    await expect(boardView).toHaveAttribute('aria-pressed', 'true')
+    const stored = await page.evaluate(() => localStorage.getItem('lifeos-saved-views-tasks'))
+    expect(JSON.parse(stored ?? '[]')[0].filters.status).toBe('all')
+
+    // Clear filters is offered while a filter that applies is in use, even with matches.
+    await page.getByRole('tab', { name: 'List' }).click()
+    await expect(page.getByLabel('Status', { exact: true })).toHaveValue('done')
+    await saved.getByRole('button', { name: 'Clear filters', exact: true }).click()
+    await expect(page.getByLabel('Status', { exact: true })).toHaveValue('all')
+    await expect(saved.getByRole('button', { name: 'Clear filters', exact: true })).toHaveCount(0)
+
+    // Escape closes the name field and returns focus.
+    await saved.getByRole('button', { name: 'Save view', exact: true }).click()
+    await saved.getByLabel('Name for this view').press('Escape')
+    await expect(saved.getByRole('button', { name: 'Save view', exact: true })).toBeFocused()
+
+    // After a delete, focus moves to the next control rather than being lost.
+    await saved.getByRole('button', { name: 'Delete view: Board', exact: true }).click()
+    await expect(saved.getByRole('button', { name: 'Save view', exact: true })).toBeFocused()
+  })
 })

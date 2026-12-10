@@ -73,7 +73,16 @@ test.describe('Board drag and drop', () => {
     const target = board.locator('section[data-group="in_progress"]')
     const handle = card.locator('[data-drag-handle]')
     await handle.scrollIntoViewIfNeeded()
-    await handle.dragTo(target, { sourcePosition: { x: 6, y: 12 } })
+    // Drag the way a person does: press, move a little to start the drag, then move to the column.
+    // (dragTo can scroll the page between press and first move, so Chromium starts the drag from
+    // whichever card is under the pointer after the scroll.)
+    const box = await handle.boundingBox()
+    if (!box) throw new Error('drag handle not visible')
+    await page.mouse.move(box.x + 6, box.y + 12)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 30, box.y + 30, { steps: 3 })
+    await target.hover()
+    await page.mouse.up()
     await expect(target.getByText(TASK)).toBeVisible()
     await expect(page.getByRole('status').getByText('Moved to In progress')).toBeVisible()
     await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()

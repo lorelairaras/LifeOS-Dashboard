@@ -71,7 +71,16 @@ export default function ProjectsDashboardPage() {
   )
   const deleteView = (id: string, name: string) => {
     const undo = views.remove(id)
-    toast({ message: `View deleted: ${name}`, action: { label: 'Undo', onClick: undo } })
+    toast({
+      message: `View deleted: ${name}`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!undo())
+            toast({ message: `Could not restore ${name}: the name is in use or the list is full` })
+        },
+      },
+    })
   }
 
   const [formOpen, setFormOpen] = useState(false)
@@ -287,6 +296,7 @@ export default function ProjectsDashboardPage() {
             onApply={views.apply}
             onSave={views.save}
             onDelete={deleteView}
+            onClear={views.isFiltered && filtered.length > 0 ? views.clear : undefined}
           />
           {filtered.length === 0 ? (
             <div className="rounded-panel border border-dashed border-line px-6 py-10">
@@ -310,7 +320,7 @@ export default function ProjectsDashboardPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(project)}
-                    className="min-w-0 flex-1 line-clamp-2 text-left text-sm sm:truncate font-medium text-ink hover:underline"
+                    className="min-w-0 flex-1 line-clamp-2 text-left text-sm sm:line-clamp-none sm:truncate font-medium text-ink hover:underline"
                   >
                     {project.name}
                   </button>

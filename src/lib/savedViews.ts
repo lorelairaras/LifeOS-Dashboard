@@ -50,15 +50,17 @@ export function parseSavedViews(spec: FilterSpec, raw: string | null): SavedView
   }
   if (!Array.isArray(data)) return []
   const seen = new Set<string>()
+  const ids = new Set<string>()
   const out: SavedView[] = []
   for (const item of data) {
     if (!item || typeof item !== 'object') continue
     const { id, name, view, filters } = item as Record<string, unknown>
     if (typeof id !== 'string' || typeof name !== 'string') continue
     const trimmed = name.trim().slice(0, MAX_NAME)
-    if (!trimmed || seen.has(trimmed.toLowerCase())) continue
+    if (!trimmed || seen.has(trimmed.toLowerCase()) || ids.has(id)) continue
     if (!VIEW_MODES.includes(view as ViewModeId)) continue
     seen.add(trimmed.toLowerCase())
+    ids.add(id)
     out.push({ id, name: trimmed, view: view as ViewModeId, filters: cleanFilters(spec, filters) })
     if (out.length === MAX_VIEWS) break
   }
@@ -127,4 +129,52 @@ export function dueGroup(dueDate: string | undefined, done: boolean, today: stri
   if (d === today) return 'today'
   if (d <= plusDays(today, 7)) return 'week'
   return 'later'
+}
+
+// ---------------------------------------------------------------------------------------------
+// Review fixes (BUG-VIEWS-01, 02, 07).
+
+/** Filters Board view hides because its columns already group by them. */
+export const HIDDEN_IN_BOARD: readonly string[] = ['status']
+
+/** The filters actually applied: in Board view the hidden ones are back at their default. */
+export function appliedFilters(
+  spec: FilterSpec,
+  view: ViewModeId,
+  filters: Filters,
+  hiddenInBoard: readonly string[] = HIDDEN_IN_BOARD
+): Filters {
+  if (view !== 'board') return filters
+  const out = { ...filters }
+  for (const k of hiddenInBoard) if (spec[k]) out[k] = spec[k].initial
+  return out
+}
+
+/**
+ * Puts a deleted view back next to the neighbours it had. Returns null when its name is now in
+ * use or the list is full, so Undo never breaks the name and count rules.
+ */
+export function restoreView(
+  list: SavedView[],
+  item: SavedView,
+  prevId: string | null,
+  nextId: string | null
+): SavedView[] | null {
+  if (list.some((v) => v.id === item.id)) return list
+  if (nameProblem(item.name, list)) return null
+  const next = [...list]
+  const before = nextId ? next.findIndex((v) => v.id === nextId) : -1
+  const after = prevId ? next.findIndex((v) => v.id === prevId) : -1
+  const at = before !== -1 ? before : after !== -1 ? after + 1 : prevId ? next.length : 0
+  next.splice(at, 0, item)
+  return next
+}
+
+/** A unique id; falls back when crypto.randomUUID is unavailable (plain http on a LAN address). */
+export function newViewId(): string {
+  try {
+    return crypto.randomUUID()
+  } catch {
+    return `v-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+  }
 }

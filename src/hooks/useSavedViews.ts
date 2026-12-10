@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  appliedFilters,
   cleanFilters,
   defaultFilters,
+  HIDDEN_IN_BOARD,
+  isFiltered,
   matchingView,
   nameProblem,
+  newViewId,
   parseSavedViews,
+  restoreView,
   VIEW_MODES,
   type FilterSpec,
   type Filters,
@@ -35,13 +40,17 @@ function write(key: string, value: string) {
 
 /**
  * View, filters and saved views for one page, remembered in this browser (LIFE-VIEWS-001).
- * `spec` must be stable (defined outside the component).
+ * `spec` and `hiddenInBoard` must be stable (module constants).
  */
-export function useSavedViews(page: string, spec: FilterSpec, fallback: ViewModeId = 'table') {
+export function useSavedViews(
+  page: string,
+  spec: FilterSpec,
+  hiddenInBoard: readonly string[] = HIDDEN_IN_BOARD
+) {
   const k = keys(page)
   const [view, setViewState] = useState<ViewModeId>(() => {
     const v = read(k.view)
-    return VIEW_MODES.includes(v as ViewModeId) ? (v as ViewModeId) : fallback
+    return VIEW_MODES.includes(v as ViewModeId) ? (v as ViewModeId) : 'table'
   })
   const [filters, setFiltersState] = useState<Filters>(() => {
     try {
@@ -56,6 +65,15 @@ export function useSavedViews(page: string, spec: FilterSpec, fallback: ViewMode
   useEffect(() => write(k.filters, JSON.stringify(filters)), [k.filters, filters])
   useEffect(() => write(k.saved, JSON.stringify(saved)), [k.saved, saved])
 
+  // Another tab changed the saved views: take its list, so neither tab overwrites the other.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === k.saved) setSaved(parseSavedViews(spec, e.newValue))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [k.saved, spec])
+
   const setView = useCallback((v: ViewModeId) => setViewState(v), [])
   const setFilter = useCallback(
     (key: string, value: string) => setFiltersState((f) => ({ ...f, [key]: value })),
@@ -63,17 +81,22 @@ export function useSavedViews(page: string, spec: FilterSpec, fallback: ViewMode
   )
   const clear = useCallback(() => setFiltersState(defaultFilters(spec)), [spec])
 
-  const active = useMemo(() => matchingView(saved, view, filters), [saved, view, filters])
+  // What is really applied: Board ignores the filters it hides.
+  const applied = useMemo(
+    () => appliedFilters(spec, view, filters, hiddenInBoard),
+    [spec, view, filters, hiddenInBoard]
+  )
+  const active = useMemo(() => matchingView(saved, view, applied), [saved, view, applied])
 
   /** Saves what is on screen; returns a message when the name cannot be used. */
   const save = useCallback(
     (name: string): string | null => {
       const problem = nameProblem(name, saved)
       if (problem) return problem
-      setSaved((s) => [...s, { id: crypto.randomUUID(), name: name.trim(), view, filters }])
+      setSaved((s) => [...s, { id: newViewId(), name: name.trim(), view, filters: applied }])
       return null
     },
-    [saved, view, filters]
+    [saved, view, applied]
   )
 
   const apply = useCallback(
@@ -86,24 +109,41 @@ export function useSavedViews(page: string, spec: FilterSpec, fallback: ViewMode
     [saved, spec]
   )
 
-  /** Deletes a saved view and returns an Undo that puts it back in place. */
+  /**
+   * Deletes a saved view and returns an Undo. Undo works from storage, so it still applies after
+   * leaving the page; it returns false when the view cannot come back (name taken, list full).
+   */
   const remove = useCallback(
-    (id: string): (() => void) => {
+    (id: string): (() => boolean) => {
       const index = saved.findIndex((s) => s.id === id)
       const item = saved[index]
+      const prevId = saved[index - 1]?.id ?? null
+      const nextId = saved[index + 1]?.id ?? null
+      const savedKey = k.saved
       setSaved((s) => s.filter((x) => x.id !== id))
       return () => {
-        if (!item) return
-        setSaved((s) => {
-          if (s.some((x) => x.id === item.id)) return s
-          const next = [...s]
-          next.splice(Math.min(index, next.length), 0, item)
-          return next
-        })
+        if (!item) return false
+        const next = restoreView(parseSavedViews(spec, read(savedKey)), item, prevId, nextId)
+        if (!next) return false
+        write(savedKey, JSON.stringify(next))
+        setSaved(next)
+        return true
       }
     },
-    [saved]
+    [saved, spec, k.saved]
   )
 
-  return { view, setView, filters, setFilter, clear, saved, active, save, apply, remove }
+  return {
+    view,
+    setView,
+    filters,
+    setFilter,
+    clear,
+    isFiltered: isFiltered(spec, applied),
+    saved,
+    active,
+    save,
+    apply,
+    remove,
+  }
 }

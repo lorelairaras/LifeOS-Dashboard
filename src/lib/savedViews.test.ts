@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  appliedFilters,
   cleanFilters,
+  MAX_VIEWS,
+  newViewId,
+  restoreView,
   dueGroup,
   isFiltered,
   matchesSearch,
@@ -35,6 +39,7 @@ describe('task due groups', () => {
     expect(dueGroup('2027-01-02', false, '2026-12-28')).toBe('week') // across a year end
     expect(dueGroup(undefined, false, TODAY)).toBe('none')
     expect(dueGroup('not a date', false, TODAY)).toBe('none')
+    // Stored due dates are date-only; a longer value is read by its date part only.
     expect(dueGroup('2026-12-10T09:00:00Z', false, TODAY)).toBe('today')
   })
 
@@ -102,5 +107,52 @@ describe('stored filters and views', () => {
     expect(matchesSearch(' CV ', 'Update cv for roles')).toBe(true)
     expect(matchesSearch('cv', undefined, 'Acme')).toBe(false)
     expect(matchesSearch('', 'anything')).toBe(true)
+  })
+})
+
+describe('review fixes', () => {
+  const A = view({ id: 'a', name: 'A' })
+  const B = view({ id: 'b', name: 'B' })
+  const C = view({ id: 'c', name: 'C' })
+
+  it('TC-VIEWS-008: Board ignores the status filter it hides, for saving and matching', () => {
+    const f = { q: 'cv', status: 'done' }
+    expect(appliedFilters(spec, 'board', f)).toEqual({ q: 'cv', status: 'all' })
+    expect(appliedFilters(spec, 'list', f)).toBe(f)
+    const boardView = view({ view: 'board', filters: { q: '', status: 'all' } })
+    expect(
+      matchingView([boardView], 'board', appliedFilters(spec, 'board', { q: '', status: 'done' }))
+    ).toBe(boardView)
+  })
+
+  it('TC-VIEWS-009: Undo puts views back in place, even when undone out of order', () => {
+    // From [A,B,C]: delete A (no prev, next B), then B (no prev, next C).
+    const afterA = restoreView([C], A, null, 'b') // B is gone: goes first
+    expect(afterA?.map((v) => v.id)).toEqual(['a', 'c'])
+    const afterB = restoreView(afterA ?? [], B, null, 'c')
+    expect(afterB?.map((v) => v.id)).toEqual(['a', 'b', 'c'])
+    // Last item: after its previous neighbour.
+    expect(restoreView([A, B], C, 'b', null)?.map((v) => v.id)).toEqual(['a', 'b', 'c'])
+    // Already back: unchanged.
+    expect(restoreView([A, B], A, null, 'b')?.map((v) => v.id)).toEqual(['a', 'b'])
+  })
+
+  it('TC-VIEWS-010: Undo refuses a name now in use or a full list', () => {
+    expect(restoreView([view({ id: 'x', name: 'a' })], A, null, null)).toBeNull()
+    const full = Array.from({ length: MAX_VIEWS }, (_, i) => view({ id: `v${i}`, name: `V${i}` }))
+    expect(restoreView(full, A, null, null)).toBeNull()
+  })
+
+  it('TC-VIEWS-011: duplicate stored ids are dropped; ids are made without crypto.randomUUID', () => {
+    const raw = JSON.stringify([
+      { id: 'a', name: 'One', view: 'list', filters: {} },
+      { id: 'a', name: 'Two', view: 'list', filters: {} },
+    ])
+    expect(parseSavedViews(spec, raw).map((v) => v.name)).toEqual(['One'])
+    vi.stubGlobal('crypto', {})
+    const id = newViewId()
+    vi.unstubAllGlobals()
+    expect(id).toMatch(/^v-/)
+    expect(newViewId()).not.toBe(newViewId())
   })
 })
