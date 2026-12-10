@@ -22,6 +22,7 @@ import {
   UtensilsCrossed,
   Music,
   Clapperboard,
+  Library,
   Globe,
   Keyboard,
   FilePlus2,
@@ -84,6 +85,7 @@ const navGroups: NavGroup[] = [
       { to: '/dashboard/food', label: 'Food', icon: UtensilsCrossed, end: false },
       { to: '/dashboard/music', label: 'Music', icon: Music, end: false },
       { to: '/dashboard/watch', label: 'Watch & Read', icon: Clapperboard, end: false },
+      { to: '/dashboard/library', label: 'Library', icon: Library, end: false },
     ],
   },
   {
@@ -110,7 +112,14 @@ const rowClass = (active: boolean) =>
     active ? 'bg-hover font-medium text-ink' : 'text-sec hover:bg-hover hover:text-ink'
   }`
 
-function NavItem({ to, label, icon: Icon, end, soon, onClick }: NavItemConfig & { onClick?: () => void }) {
+function NavItem({
+  to,
+  label,
+  icon: Icon,
+  end,
+  soon,
+  onClick,
+}: NavItemConfig & { onClick?: () => void }) {
   return (
     <NavLink to={to} end={end} onClick={onClick} className={({ isActive }) => rowClass(isActive)}>
       <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
@@ -200,7 +209,8 @@ function DashboardShell() {
         keywords: pagePlainText(p),
         icon: FileText,
         path: `/dashboard/pages/${p.id}`,
-      }))],
+      })),
+    ],
     [pages, createPage, navigate]
   )
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -324,7 +334,11 @@ function DashboardShell() {
 
         <DataLossNotice />
 
-        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-14">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-14"
+        >
           <Suspense
             fallback={
               <div role="status" aria-live="polite" className="py-20 text-sm text-muted">
@@ -337,14 +351,22 @@ function DashboardShell() {
         </main>
       </div>
 
-      {paletteOpen && <CommandPalette onClose={closePalette} actions={actionItems} extraItems={pageItems} />}
+      {paletteOpen && (
+        <CommandPalette onClose={closePalette} actions={actionItems} extraItems={pageItems} />
+      )}
       <ShortcutsDialog isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <QuickCaptureDialog isOpen={captureOpen} onClose={() => setCaptureOpen(false)} />
     </div>
   )
 }
 
-function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onSearch: () => void }) {
+function SidebarContent({
+  onNavClick,
+  onSearch,
+}: {
+  onNavClick?: () => void
+  onSearch: () => void
+}) {
   const { theme, toggleTheme } = useTheme()
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed)
   const { hidden } = useHiddenModules()
@@ -385,7 +407,9 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
       <button type="button" onClick={onSearch} className={`${rowClass(false)} w-full text-left`}>
         <Search size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
         <span className="flex-1">Search</span>
-        <kbd className="hidden rounded border border-line px-1 text-[11px] text-muted md:inline">⌘K</kbd>
+        <kbd className="hidden rounded border border-line px-1 text-[11px] text-muted md:inline">
+          ⌘K
+        </kbd>
       </button>
 
       <nav aria-label="Dashboard navigation" className="mt-1 min-h-0 flex-1 overflow-y-auto">
@@ -405,13 +429,27 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
             aria-controls="nav-group-pages"
             className="group flex min-h-[28px] w-full items-center gap-1 rounded px-2 text-xs font-medium text-muted hover:bg-hover hover:text-sec"
           >
-            <ChevronRight size={12} aria-hidden="true" className={`transition-transform ${collapsed.pages ? '' : 'rotate-90'}`} />
+            <ChevronRight
+              size={12}
+              aria-hidden="true"
+              className={`transition-transform ${collapsed.pages ? '' : 'rotate-90'}`}
+            />
             Pages
           </button>
           {!collapsed.pages && (
             <div id="nav-group-pages" className="mt-0.5">
-              <NavLink to="/dashboard/pages" end onClick={onNavClick} className={({ isActive }) => rowClass(isActive)}>
-                <Files size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
+              <NavLink
+                to="/dashboard/pages"
+                end
+                onClick={onNavClick}
+                className={({ isActive }) => rowClass(isActive)}
+              >
+                <Files
+                  size={16}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="shrink-0 text-muted"
+                />
                 <span className="flex-1 truncate">All pages</span>
               </NavLink>
               <PageTree onNavigate={onNavClick} />
@@ -454,7 +492,11 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
 
       <ul className="mt-2 flex flex-col gap-px border-t border-line pt-2" role="list">
         <li>
-          <NavLink to="/dashboard/settings" onClick={onNavClick} className={({ isActive }) => rowClass(isActive)}>
+          <NavLink
+            to="/dashboard/settings"
+            onClick={onNavClick}
+            className={({ isActive }) => rowClass(isActive)}
+          >
             <Settings size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
             Settings
           </NavLink>
@@ -529,7 +571,10 @@ function DataLossNotice() {
     >
       <p className="text-xs text-sec">
         Everything you write is saved in this browser.{' '}
-        <Link to="/dashboard/settings" className="text-accent underline underline-offset-2 hover:text-accent-hover">
+        <Link
+          to="/dashboard/settings"
+          className="text-accent underline underline-offset-2 hover:text-accent-hover"
+        >
           Back up your data
         </Link>{' '}
         now and then to keep it safe.

@@ -343,6 +343,7 @@ const TOGGLEABLE_MODULES = [
   { path: '/dashboard/food', label: 'Food' },
   { path: '/dashboard/music', label: 'Music' },
   { path: '/dashboard/watch', label: 'Watch & Read' },
+  { path: '/dashboard/library', label: 'Library' },
   { path: '/dashboard/oracle', label: 'AI Assistant' },
 ]
 

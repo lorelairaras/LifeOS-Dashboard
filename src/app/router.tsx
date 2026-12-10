@@ -23,6 +23,7 @@ const PageViewPage         = lazy(() => import('@/features/pages/routes/PageView
 const FoodPage             = lazy(() => import('@/features/food/FoodPage'))
 const MusicPage            = lazy(() => import('@/features/shelves/MusicPage'))
 const WatchReadPage        = lazy(() => import('@/features/shelves/WatchReadPage'))
+const LibraryPage          = lazy(() => import('@/features/library/LibraryPage'))
 
 // basename follows Vite's base: '/LifeOS-Dashboard/' under --mode ghpages (GitHub Pages),
 // '/' everywhere else (local dev). See vite.config.ts.
@@ -57,6 +58,7 @@ export const router = createBrowserRouter(
             { path: 'food',        element: <FoodPage /> },
             { path: 'music',       element: <MusicPage /> },
             { path: 'watch',       element: <WatchReadPage /> },
+            { path: 'library',     element: <LibraryPage /> },
             { path: 'pages',       element: <PagesIndexPage /> },
             { path: 'pages/:pageId', element: <PageViewPage /> },
             // Notes became Pages; keep old links working.
