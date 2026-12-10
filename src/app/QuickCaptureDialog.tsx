@@ -52,13 +52,15 @@ export default function QuickCaptureDialog({ isOpen, onClose }: { isOpen: boolea
       return
     }
 
-    const inbox = pages.find((p) => p.parentId === null && p.title === INBOX_TITLE) ?? createPage({ title: INBOX_TITLE, icon: '📥' })
+    const existing = pages.find((p) => p.parentId === null && p.title === INBOX_TITLE)
+    const inbox = existing ?? createPage({ title: INBOX_TITLE, icon: '📥' })
     const page = createPage({ parentId: inbox.id, title, tags: kind === 'idea' ? ['idea'] : [] })
     if (body) void updatePage(page.id, { content: null, contentMd: body })
     close()
     toast({
       message: kind === 'idea' ? 'Captured as an idea in Inbox' : 'Captured as a note in Inbox',
-      action: { label: 'Undo', onClick: () => void deletePage(page.id) },
+      // Undo also removes the Inbox page when this capture created it.
+      action: { label: 'Undo', onClick: () => void deletePage(existing ? page.id : inbox.id) },
     })
   }
 
@@ -81,7 +83,8 @@ export default function QuickCaptureDialog({ isOpen, onClose }: { isOpen: boolea
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            // Enter that confirms an IME candidate (Japanese, Chinese, Korean input) must not save.
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault()
               save()
             }

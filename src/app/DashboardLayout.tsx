@@ -207,9 +207,12 @@ function DashboardShell() {
   // ⌘K / Ctrl+K opens search from any dashboard page; other components fire OPEN_PALETTE_EVENT.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // Alt+C (Option+C) opens quick capture. e.code, because Option+C types "ç" on a Mac.
+      // Alt+C (Option+C) opens quick capture. e.code, because Option+C types "ç" on a Mac; inside a
+      // text field or the editor the keys are left alone so people can still type that letter.
       if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyC') {
         if (document.querySelector('[aria-modal="true"]')) return
+        const t = e.target as HTMLElement | null
+        if (t?.closest('input, textarea, select, [contenteditable="true"]')) return
         e.preventDefault()
         setCaptureOpen(true)
         return
@@ -217,6 +220,8 @@ function DashboardShell() {
       // Ctrl+/ (Cmd+/) lists every shortcut.
       if ((e.metaKey || e.ctrlKey) && e.key === '/') {
         if (document.querySelector('[aria-modal="true"]')) return
+        const t = e.target as HTMLElement | null
+        if (t?.closest('input, textarea, select, [contenteditable="true"]')) return
         e.preventDefault()
         setShortcutsOpen(true)
         return

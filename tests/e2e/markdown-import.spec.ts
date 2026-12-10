@@ -42,15 +42,19 @@ test.describe('Markdown folder import', () => {
     await expect(page.getByRole('main').getByText('SQL basics')).toBeVisible()
   })
 
-  test('TC-IM-E02: Undo removes the import; a second import can replace the first', async ({ page }) => {
+  test('TC-IM-E02: Undo removes the import; a second import can replace the first', async ({
+    page,
+  }) => {
     let { dialog } = await openPreview(page)
     await dialog.getByRole('button', { name: 'Import 5 pages' }).click()
     await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
     await expect(page).toHaveURL(/\/dashboard\/pages$/)
     await expect(page.getByRole('main').getByRole('link', { name: 'sample-vault' })).toHaveCount(0)
-
     ;({ dialog } = await openPreview(page))
     await dialog.getByRole('button', { name: 'Import 5 pages' }).click()
+    await expect(page).toHaveURL(/\/dashboard\/pages\/[0-9a-f-]+$/)
+    const firstImport = page.url()
+
     ;({ dialog } = await openPreview(page))
     const replace = dialog.getByRole('checkbox', { name: /Replace the earlier import/ })
     await expect(replace).toBeVisible()
@@ -59,5 +63,18 @@ test.describe('Markdown folder import', () => {
     await page.goto('/dashboard/pages')
     const roots = page.getByRole('main').getByRole('link', { name: 'sample-vault', exact: true })
     await expect(roots).toHaveCount(1)
+
+    // Undo after Replace puts the earlier import back, in one save that survives a reload.
+    ;({ dialog } = await openPreview(page))
+    await dialog.getByRole('checkbox', { name: /Replace the earlier import/ }).check()
+    await dialog.getByRole('button', { name: 'Import 5 pages' }).click()
+    const replacedUrl = page.url()
+    await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+    await expect(page).toHaveURL(/\/dashboard\/pages$/)
+    await page.reload()
+    await expect(roots).toHaveCount(1)
+    await page.goto(replacedUrl)
+    await expect(page.getByRole('main').getByText('Start with the')).toHaveCount(0)
+    expect(firstImport).not.toBe(replacedUrl)
   })
 })
