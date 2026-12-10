@@ -1,5 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { clearDemoData, cleanRow, demoKey, importDemoData, readDemoList, writeDemoList } from './demoStore'
+import {
+  clearDemoData,
+  cleanRow,
+  demoKey,
+  importDemoData,
+  readDemoList,
+  writeDemoList,
+} from './demoStore'
 
 // TC-DP-U01..U04 — demo-mode storage helpers
 
@@ -31,7 +38,10 @@ describe('demoStore', () => {
   it('TC-DP-U03: ignores bad JSON and drops rows without an id', () => {
     localStorage.setItem(demoKey('jobs'), '{not json')
     expect(readDemoList('jobs', [{ id: 'f' }])).toEqual([{ id: 'f' }])
-    localStorage.setItem(demoKey('misc'), JSON.stringify([{ id: 'ok' }, { title: 'no id' }, null, 3]))
+    localStorage.setItem(
+      demoKey('misc'),
+      JSON.stringify([{ id: 'ok' }, { title: 'no id' }, null, 3])
+    )
     expect(readDemoList('misc', [])).toMatchObject([{ id: 'ok' }])
   })
 
@@ -55,18 +65,35 @@ describe('cleanRow and restore', () => {
   beforeEach(() => localStorage.clear())
 
   it('TC-DP-U06: fills safe defaults the UI relies on', () => {
-    expect(cleanRow('prompts', { id: 'p', title: 'T', body: 'B' })).toMatchObject({ tags: [], category: 'other' })
-    expect(cleanRow('tasks', { id: 't', title: 'T', status: 'weird' })).toMatchObject({ status: 'todo', priority: 'medium' })
+    expect(cleanRow('prompts', { id: 'p', title: 'T', body: 'B' })).toMatchObject({
+      tags: [],
+      category: 'other',
+    })
+    expect(cleanRow('tasks', { id: 't', title: 'T', status: 'weird' })).toMatchObject({
+      status: 'todo',
+      priority: 'medium',
+    })
   })
 
   it('TC-DP-U07: drops rows the UI cannot show', () => {
     expect(cleanRow('tasks', { id: 't' })).toBeNull()
     expect(cleanRow('habit-checks', { id: 'c', habitId: 'h', date: 'yesterday' })).toBeNull()
-    expect(cleanRow('budget', { id: 'b', title: 'x', category: 'c', amount: 'ten', date: '2026-01-01' })).toBeNull()
+    expect(
+      cleanRow('budget', { id: 'b', title: 'x', category: 'c', amount: 'ten', date: '2026-01-01' })
+    ).toBeNull()
   })
 
   it('TC-FD-009: food and meal rows from a backup get safe defaults', () => {
-    expect(cleanRow('food', { id: 'f', name: 'Larb', timesHad: 2, rating: 9, lastHad: 'soon', kind: 'snack' })).toMatchObject({
+    expect(
+      cleanRow('food', {
+        id: 'f',
+        name: 'Larb',
+        timesHad: 2,
+        rating: 9,
+        lastHad: 'soon',
+        kind: 'snack',
+      })
+    ).toMatchObject({
       cuisine: '',
       where: '',
       notes: '',
@@ -77,8 +104,30 @@ describe('cleanRow and restore', () => {
       status: 'tried',
     })
     expect(cleanRow('food', { id: 'f', name: 'Larb' })).toBeNull() // timesHad missing
-    expect(cleanRow('meals', { id: 'm', date: '2026-12-01', what: 'Soup', foodId: 5 })).toMatchObject({ foodId: null, groups: [], meal: 'lunch' })
+    expect(
+      cleanRow('meals', { id: 'm', date: '2026-12-01', what: 'Soup', foodId: 5 })
+    ).toMatchObject({ foodId: null, groups: [], meal: 'lunch' })
     expect(cleanRow('meals', { id: 'm', date: 'today', what: 'Soup' })).toBeNull()
+  })
+
+  it('TC-LIB-009: library rows keep only web addresses and get safe defaults', () => {
+    expect(
+      cleanRow('links', {
+        id: 'l',
+        title: 'Docs',
+        url: 'https://docs.example.org',
+        favourite: 'yes',
+      })
+    ).toMatchObject({
+      description: '',
+      collection: '',
+      notes: '',
+      tags: [],
+      favourite: false,
+      visited: false,
+    })
+    expect(cleanRow('links', { id: 'l', title: 'Bad', url: 'javascript:alert(1)' })).toBeNull()
+    expect(cleanRow('links', { id: 'l', title: 'No address' })).toBeNull()
   })
 
   it('TC-DP-U08: a damaged backup changes nothing', () => {
@@ -90,13 +139,17 @@ describe('cleanRow and restore', () => {
 
   it('TC-DP-U09: restore replaces listed modules and resets the ones left out', () => {
     writeDemoList('jobs', [{ id: 'j', company: 'A', role: 'B' }])
-    importDemoData(JSON.stringify({ app: 'lifeos', version: 1, data: { tasks: [{ id: 'n', title: 'New' }] } }))
+    importDemoData(
+      JSON.stringify({ app: 'lifeos', version: 1, data: { tasks: [{ id: 'n', title: 'New' }] } })
+    )
     expect(readDemoList('tasks', [])).toMatchObject([{ id: 'n', title: 'New' }])
     expect(localStorage.getItem(demoKey('jobs'))).toBeNull()
   })
 
   it('TC-DP-U10: daily notes need a date id and text fields', () => {
-    expect(cleanRow('today-notes', { id: '2026-12-10', focus: 'Ship', reflection: '' })).toMatchObject({ focus: 'Ship' })
+    expect(
+      cleanRow('today-notes', { id: '2026-12-10', focus: 'Ship', reflection: '' })
+    ).toMatchObject({ focus: 'Ship' })
     expect(cleanRow('today-notes', { id: 'monday', focus: '', reflection: '' })).toBeNull()
     expect(cleanRow('today-notes', { id: '2026-12-10', focus: 3, reflection: '' })).toBeNull()
   })

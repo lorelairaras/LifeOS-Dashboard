@@ -35,7 +35,7 @@ export const palette: Record<ThemeName, Record<TokenName, string>> = {
     sidebar: '#F3F2EE',
     card: '#FFFFFF',
     hover: '#EDEFE8',
-    mist: '#DFE7D8', // Mist
+    mist: '#E6ECE0', // Mist, lightened so every text colour keeps AA on it
     line: '#E6E4DE',
     ink: '#30362F', // Ink
     sec: '#5A6157',
@@ -54,7 +54,7 @@ export const palette: Record<ThemeName, Record<TokenName, string>> = {
     sidebar: '#222722',
     card: '#272C27',
     hover: '#2E352E',
-    mist: '#34402F',
+    mist: '#2E382B',
     line: '#343A34',
     ink: '#ECEEE8',
     sec: '#B6BCB1',
@@ -113,17 +113,17 @@ export const colorOverrides: Record<ColorTheme, Record<ThemeName, Override>> = {
   sage: { light: {}, dark: {} },
   ocean: {
     light: {
-      ...ground('#F7F9FA', '#F0F3F5', '#FFFFFF', '#EAEFF2', '#D6E4EE', '#E1E7EC'),
+      ...ground('#F7F9FA', '#F0F3F5', '#FFFFFF', '#EAEFF2', '#E2ECF3', '#E1E7EC'),
       ...accent('#2F5E7E', '#264E69', '#FFFFFF'),
     },
     dark: {
-      ...ground('#181D22', '#1E242A', '#232A31', '#2A323A', '#2B3B4A', '#313A43'),
+      ...ground('#181D22', '#1E242A', '#232A31', '#2A323A', '#28364A', '#313A43'),
       ...accent('#8FB8D8', '#A7C8E2', '#181D22'),
     },
   },
   plum: {
     light: {
-      ...ground('#FAF8FA', '#F4F1F4', '#FFFFFF', '#EFEAEF', '#E7DAE8', '#E7E1E7'),
+      ...ground('#FAF8FA', '#F4F1F4', '#FFFFFF', '#EFEAEF', '#F0E9F1', '#E7E1E7'),
       ...accent('#6E4A72', '#5C3D60', '#FFFFFF'),
     },
     dark: {
@@ -133,7 +133,7 @@ export const colorOverrides: Record<ColorTheme, Record<ThemeName, Override>> = {
   },
   ember: {
     light: {
-      ...ground('#FBF8F5', '#F6F1EC', '#FFFFFF', '#F1EAE3', '#F2DDD0', '#EAE2DA'),
+      ...ground('#FBF8F5', '#F6F1EC', '#FFFFFF', '#F1EAE3', '#F6E9E0', '#EAE2DA'),
       ...accent('#9A4A24', '#823D1D', '#FFFFFF'),
     },
     dark: {
@@ -143,7 +143,7 @@ export const colorOverrides: Record<ColorTheme, Record<ThemeName, Override>> = {
   },
   graphite: {
     light: {
-      ...ground('#F8F8F7', '#F1F1F0', '#FFFFFF', '#ECECEA', '#E0E0DE', '#E3E3E1'),
+      ...ground('#F8F8F7', '#F1F1F0', '#FFFFFF', '#ECECEA', '#EAEAE8', '#E3E3E1'),
       ...accent('#3D3D3D', '#2B2B2B', '#FFFFFF'),
     },
     dark: {

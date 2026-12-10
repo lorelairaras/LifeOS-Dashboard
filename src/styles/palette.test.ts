@@ -13,7 +13,7 @@ import {
 // TC-UI-001..003 — WCAG 2.1 AA (1.4.3): normal text needs 4.5:1.
 const AA = 4.5
 const textTokens = ['ink', 'sec', 'muted', 'accent', 'rose', 'dusk', 'ochre', 'ok', 'bad'] as const
-const grounds = ['bg', 'sidebar', 'card', 'hover'] as const
+const grounds = ['bg', 'sidebar', 'card', 'hover', 'mist'] as const
 const themes: ThemeName[] = ['light', 'dark']
 
 describe.each(themes)('%s theme contrast', (theme) => {

@@ -45,12 +45,30 @@ export function applyColor(color: ColorTheme) {
   store(COLOR_STORAGE_KEY, color)
 }
 
+/** A choice saved in another tab: apply it here too (without saving it again). */
+function onOtherTab(e: StorageEvent) {
+  const root = document.documentElement
+  if (e.key === THEME_STORAGE_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
+    root.dataset.theme = e.newValue
+  } else if (e.key === COLOR_STORAGE_KEY) {
+    root.dataset.color = (colorThemes as readonly string[]).includes(e.newValue ?? '')
+      ? (e.newValue as ColorTheme)
+      : 'sage'
+  } else return
+  syncThemeColorMeta()
+  window.dispatchEvent(new Event(CHANGE_EVENT))
+}
+
 function useSynced<T>(read: () => T): [T, (v: T) => void] {
   const [value, setValue] = useState<T>(read)
   useEffect(() => {
     const sync = () => setValue(read())
     window.addEventListener(CHANGE_EVENT, sync)
-    return () => window.removeEventListener(CHANGE_EVENT, sync)
+    window.addEventListener('storage', onOtherTab)
+    return () => {
+      window.removeEventListener(CHANGE_EVENT, sync)
+      window.removeEventListener('storage', onOtherTab)
+    }
   }, [read])
   return [value, setValue]
 }

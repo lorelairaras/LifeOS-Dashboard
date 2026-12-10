@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  Library,
   UtensilsCrossed,
   Music,
   Clapperboard,
@@ -111,6 +112,13 @@ const COMMANDS: PaletteItem[] = [
     sublabel: 'Anime, manga, manhwa and more',
     icon: Clapperboard,
     path: '/dashboard/watch',
+  },
+  {
+    id: 'library',
+    label: 'Library',
+    sublabel: 'Your saved sites and tools',
+    icon: Library,
+    path: '/dashboard/library',
   },
   {
     id: 'oracle',

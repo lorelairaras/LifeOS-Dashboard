@@ -147,6 +147,17 @@ const RULES: Record<string, RowRule> = {
   // LIFE-MUSIC-001, LIFE-WATCH-001
   music: SHELF_RULE,
   watch: SHELF_RULE,
+  // LIFE-LIB-001: only web addresses are kept, so nothing else can become a clickable link.
+  links: {
+    required: ['id', 'title', 'url'],
+    texts: ['description', 'collection', 'notes'],
+    lists: ['tags'],
+    check: (r) => {
+      r.favourite = r.favourite === true
+      r.visited = r.visited === true
+      return /^https?:\/\/\S+$/i.test(r.url as string)
+    },
+  },
   'today-notes': {
     required: ['id'],
     check: (r) =>
@@ -237,6 +248,7 @@ export const DEMO_LISTS = [
   'meals',
   'music',
   'watch',
+  'links',
 ] as const
 
 export interface DemoBackup {

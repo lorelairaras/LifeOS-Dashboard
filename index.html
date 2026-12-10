@@ -37,29 +37,35 @@
     <!-- Apply the saved theme before first paint so there is no flash (spec AC-UI-02). -->
     <script>
       ;(function () {
-        try {
-          var t = localStorage.getItem('lifeos-theme')
-          if (t !== 'light' && t !== 'dark')
-            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-          document.documentElement.dataset.theme = t
-          // Background of each colour theme in light and dark. Keep in step with palette.ts
-          // (palette.test.ts checks it).
-          var BG = {
-            sage: ['#FAF9F6', '#1C201C'],
-            ocean: ['#F7F9FA', '#181D22'],
-            plum: ['#FAF8FA', '#1E1A1F'],
-            ember: ['#FBF8F5', '#201B18'],
-            graphite: ['#F8F8F7', '#171717'],
-          }
-          var c = localStorage.getItem('lifeos-color')
-          if (!Object.prototype.hasOwnProperty.call(BG, c)) c = 'sage'
-          document.documentElement.dataset.color = c
-          document
-            .querySelector('meta[name="theme-color"]')
-            .setAttribute('content', BG[c][t === 'dark' ? 1 : 0])
-        } catch (e) {
-          document.documentElement.dataset.theme = 'light'
+        // Background of each colour theme in light and dark. Keep in step with palette.ts
+        // (palette.test.ts checks it).
+        var BG = {
+          sage: ['#FAF9F6', '#1C201C'],
+          ocean: ['#F7F9FA', '#181D22'],
+          plum: ['#FAF8FA', '#1E1A1F'],
+          ember: ['#FBF8F5', '#201B18'],
+          graphite: ['#F8F8F7', '#171717'],
         }
+        // Each step is guarded on its own, so blocked storage or a missing tag never
+        // overrides the system light/dark preference.
+        var t = null
+        var c = null
+        try {
+          t = localStorage.getItem('lifeos-theme')
+          c = localStorage.getItem('lifeos-color')
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          try {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          } catch (e) {
+            t = 'light'
+          }
+        }
+        if (!Object.prototype.hasOwnProperty.call(BG, c)) c = 'sage'
+        document.documentElement.dataset.theme = t
+        document.documentElement.dataset.color = c
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', BG[c][t === 'dark' ? 1 : 0])
       })()
     </script>
   </head>
