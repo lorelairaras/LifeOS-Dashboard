@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import RootLayout from '@/app/RootLayout'
 import PortfolioLayout from '@/app/PortfolioLayout'
 import DashboardLayout from '@/app/DashboardLayout'
@@ -21,7 +21,8 @@ const TodayRitualPage      = lazy(() => import('@/features/dashboard/pages/Today
 const WeeklyReviewPage     = lazy(() => import('@/features/dashboard/pages/WeeklyReviewPage'))
 const AIAssistantPage         = lazy(() => import('@/features/dashboard/pages/AIAssistantPage'))
 const HabitRitualsPage     = lazy(() => import('@/features/dashboard/pages/HabitRitualsPage'))
-const KnowledgeVaultPage   = lazy(() => import('@/features/dashboard/pages/KnowledgeVaultPage'))
+const PagesIndexPage       = lazy(() => import('@/features/pages/routes/PagesIndexPage'))
+const PageViewPage         = lazy(() => import('@/features/pages/routes/PageViewPage'))
 
 // basename follows Vite's base: '/LifeOS-Dashboard/' under --mode ghpages (GitHub Pages),
 // '/' everywhere else (dev + Vercel). See vite.config.ts.
@@ -56,7 +57,10 @@ export const router = createBrowserRouter(
             { path: 'review',      element: <WeeklyReviewPage /> },
             { path: 'oracle',      element: <AIAssistantPage /> },
             { path: 'habits',      element: <HabitRitualsPage /> },
-            { path: 'vault',       element: <KnowledgeVaultPage /> },
+            { path: 'pages',       element: <PagesIndexPage /> },
+            { path: 'pages/:pageId', element: <PageViewPage /> },
+            // Notes became Pages; keep old links working.
+            { path: 'vault',       element: <Navigate to="/dashboard/pages" replace /> },
           ],
         },
         { path: '*', element: <NotFoundPage /> },

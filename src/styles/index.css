@@ -10,6 +10,15 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Left/right inset of page text, shared by the page title and the block editor
+       (the editor's drag handle sits in this space). */
+    --page-gutter: 28px;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      --page-gutter: 54px;
+    }
   }
 
   body {

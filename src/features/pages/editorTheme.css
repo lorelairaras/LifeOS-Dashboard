@@ -1,0 +1,44 @@
+/* BlockNote themed with LifeOS tokens (src/styles/palette.ts). Applies in both themes
+   because every value is a CSS variable that changes with data-theme. */
+.bn-container[data-color-scheme],
+.bn-root[data-color-scheme] {
+  --bn-font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --bn-border-radius: 6px;
+  --bn-border-radius-small: 4px;
+  --bn-border-radius-medium: 6px;
+  --bn-border-radius-large: 8px;
+  --bn-colors-editor-background: transparent;
+  --bn-colors-editor-text: rgb(var(--c-ink));
+  --bn-colors-menu-background: rgb(var(--c-card));
+  --bn-colors-menu-text: rgb(var(--c-ink));
+  --bn-colors-tooltip-background: rgb(var(--c-ink));
+  --bn-colors-tooltip-text: rgb(var(--c-bg));
+  --bn-colors-hovered-background: rgb(var(--c-hover));
+  --bn-colors-hovered-text: rgb(var(--c-ink));
+  --bn-colors-selected-background: rgb(var(--c-mist));
+  --bn-colors-selected-text: rgb(var(--c-ink));
+  --bn-colors-disabled-background: rgb(var(--c-hover));
+  --bn-colors-disabled-text: rgb(var(--c-muted));
+  --bn-colors-border: rgb(var(--c-line));
+  --bn-colors-side-menu: rgb(var(--c-muted));
+  --bn-colors-shadow: rgb(var(--c-ink) / 0.12);
+}
+
+.bn-container .bn-editor {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.bn-container .bn-editor [data-content-type='heading'] {
+  font-family: 'Newsreader Variable', ui-serif, Georgia, serif;
+}
+
+.bn-container .bn-inline-content code,
+.bn-container [data-content-type='codeBlock'] {
+  font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+/* Text lines up with the page title (both use --page-gutter, set in index.css). */
+.bn-container .bn-editor {
+  padding-inline: var(--page-gutter);
+}

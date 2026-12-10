@@ -13,11 +13,20 @@ import {
   CalendarCheck,
   Flame,
   Brain,
-  BookMarked,
+  Files,
 } from 'lucide-react'
 
+export interface PaletteItem {
+  id: string
+  label: string
+  /** Short description shown under the label. */
+  sublabel: string
+  icon: React.ElementType
+  path: string
+}
+
 // sublabel is a short description shown under each command in the palette
-const COMMANDS = [
+const COMMANDS: PaletteItem[] = [
   { id: 'home',     label: 'Home',          sublabel: 'Your daily overview',       icon: LayoutDashboard, path: '/dashboard' },
   { id: 'today',    label: 'Today',         sublabel: 'Plan your day',             icon: Sun,             path: '/dashboard/today' },
   { id: 'tasks',    label: 'Tasks',         sublabel: 'Track what needs doing',    icon: CheckSquare,     path: '/dashboard/tasks' },
@@ -28,22 +37,25 @@ const COMMANDS = [
   { id: 'review',   label: 'Weekly Review', sublabel: 'Look back, plan ahead',     icon: CalendarCheck,   path: '/dashboard/review' },
   { id: 'habits',   label: 'Habits',        sublabel: 'Daily streaks',             icon: Flame,           path: '/dashboard/habits' },
   { id: 'oracle',   label: 'AI Assistant',  sublabel: 'Coming soon',               icon: Brain,           path: '/dashboard/oracle' },
-  { id: 'vault',    label: 'Notes',         sublabel: 'Your knowledge base',       icon: BookMarked,      path: '/dashboard/vault' },
+  { id: 'pages',    label: 'Pages',         sublabel: 'Notes, plans and docs',     icon: Files,           path: '/dashboard/pages' },
   { id: 'settings', label: 'Settings',      sublabel: '',                          icon: Settings,        path: '/dashboard/settings' },
 ]
 
 interface CommandPaletteProps {
   onClose: () => void
+  /** Extra results from the app, such as pages, listed after the built-in commands. */
+  extraItems?: PaletteItem[]
 }
 
-export default function CommandPalette({ onClose }: CommandPaletteProps) {
+export default function CommandPalette({ onClose, extraItems = [] }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
   const q = query.trim().toLowerCase()
+  const all = [...COMMANDS, ...extraItems]
   const filtered = q
-    ? COMMANDS.filter(
+    ? all.filter(
         (c) => c.label.toLowerCase().includes(q) || c.sublabel.toLowerCase().includes(q),
       )
     : COMMANDS

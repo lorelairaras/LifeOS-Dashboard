@@ -89,62 +89,9 @@ test.describe('Habits page', () => {
 })
 
 // ============================================================
-// TC-KV — Knowledge Vault tests (Phase 23B)
+// TC-KV — Notes were replaced by Pages in slice 2. Coverage moved to
+// tests/e2e/pages.spec.ts (TC-KV-001..006 -> TC-PG-E01..E06).
 // ============================================================
-
-test.describe('Notes page', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/dashboard/vault')
-  })
-
-  test('TC-KV-001: demo notes are displayed on load', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible()
-    await expect(page.getByText('Product thinking frameworks')).toBeVisible()
-    await expect(page.locator('[data-testid="note-list"]')).toBeVisible()
-  })
-
-  test('TC-KV-002: create a note successfully', async ({ page }) => {
-    await page.getByRole('button', { name: /add note/i }).first().click()
-    const modal = page.getByRole('dialog')
-    await expect(modal).toBeVisible()
-    await modal.getByLabel(/title/i).fill('E2E Test Note')
-    await modal.getByLabel(/content/i).fill('Created by Playwright during Phase 23B QA.')
-    await modal.getByLabel(/tags/i).fill('testing')
-    await modal.getByRole('button', { name: 'Add Note', exact: true }).click({ force: true })
-    await expect(modal).not.toBeVisible()
-    await expect(page.getByText('E2E Test Note')).toBeVisible()
-  })
-
-  test('TC-KV-003: search filters notes', async ({ page }) => {
-    await page.getByLabel('Search notes').fill('React patterns')
-    await expect(page.getByText('React patterns I always forget')).toBeVisible()
-    await expect(page.getByText('Books to read this year')).not.toBeVisible()
-  })
-
-  test('TC-KV-004: tag filter narrows the list', async ({ page }) => {
-    await page.getByRole('button', { name: 'career', exact: true }).click()
-    await expect(page.getByText('Interview prep - BA questions')).toBeVisible()
-    await expect(page.getByText('System design notes')).not.toBeVisible()
-  })
-
-  test('TC-KV-006: edit a note', async ({ page }) => {
-    await page.getByRole('button', { name: 'Edit note System design notes' }).click()
-    const modal = page.getByRole('dialog')
-    await expect(modal).toBeVisible()
-    await modal.getByLabel(/title/i).fill('System design notes v2')
-    await modal.getByRole('button', { name: /save changes/i }).click({ force: true })
-    await expect(modal).not.toBeVisible()
-    await expect(page.getByText('System design notes v2')).toBeVisible()
-  })
-
-  test('TC-KV-005: delete a note with confirmation', async ({ page }) => {
-    await page.getByRole('button', { name: 'Delete note Books to read this year' }).click()
-    const dialog = page.getByRole('alertdialog')
-    await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
-    await expect(page.getByText('Books to read this year')).not.toBeVisible()
-  })
-})
 
 // ============================================================
 // TC-RESP-23B — Responsiveness checks for new pages
@@ -156,10 +103,11 @@ test.describe('Phase 23B mobile layout — 390px', () => {
   for (const [route, name] of [
     ['/dashboard/projects', 'Projects'],
     ['/dashboard/habits', 'Habits'],
-    ['/dashboard/vault', 'Vault'],
+    ['/dashboard/pages', 'Pages'],
   ] as const) {
     test(`TC-RESP-23B ${name}: no horizontal overflow at 390px`, async ({ page }) => {
       await page.goto(route)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
       const clientWidth = await page.evaluate(() => document.documentElement.clientWidth)
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1)

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // Keep in sync with src/app/router.tsx (checked by scripts/spa-routes.test.ts).
+// Routes with parameters (pages/:pageId) can't be pre-written; they load through 404.html.
 export const SPA_ROUTES = [
   'login',
   'signup',
@@ -21,6 +22,7 @@ export const SPA_ROUTES = [
   'dashboard/review',
   'dashboard/oracle',
   'dashboard/habits',
+  'dashboard/pages',
   'dashboard/vault',
 ]
 
