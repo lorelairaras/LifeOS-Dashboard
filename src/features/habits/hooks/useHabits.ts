@@ -12,13 +12,18 @@ export function useHabits() {
 
   const addHabit = useCallback((name: string, emoji?: string) => addRow({ name, emoji }), [addRow])
 
-  // Deleting a habit also removes its check-ins.
+  // Deleting a habit also removes its check-ins; the returned undo restores both.
   const deleteHabit = useCallback(
-    (id: string) => {
-      removeHabitRow(id)
+    (id: string): (() => void) => {
+      const removedChecks = checks.filter((c) => c.habitId === id)
+      const undoHabit = removeHabitRow(id)
       setChecks((prev) => prev.filter((c) => c.habitId !== id))
+      return () => {
+        undoHabit()
+        setChecks((prev) => [...prev, ...removedChecks.filter((c) => !prev.some((p) => p.id === c.id))])
+      }
     },
-    [removeHabitRow, setChecks]
+    [checks, removeHabitRow, setChecks]
   )
 
   const toggleCheck = useCallback(

@@ -17,6 +17,6 @@ export type ProjectInput = {
 
 /** Portfolio projects, saved in this browser. */
 export function useProjects() {
-  const { rows: projects, error, add, update, remove, restore } = useLocalCollection<Project>('projects', DEMO_PROJECTS)
-  return { projects, loading: false, error, addProject: add, updateProject: update, deleteProject: remove, restoreProject: restore }
+  const { rows: projects, error, add, update, remove } = useLocalCollection<Project>('projects', DEMO_PROJECTS)
+  return { projects, loading: false, error, addProject: add, updateProject: update, deleteProject: remove }
 }

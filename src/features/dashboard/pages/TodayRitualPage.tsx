@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sun, Check, Plus } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
+import { useToast } from '@/hooks/useToast'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
 import { useHabits } from '@/features/habits/hooks/useHabits'
@@ -30,7 +31,14 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 
 export default function TodayRitualPage() {
   const today = useToday()
-  const { tasks, addTask, toggleDone, error: taskError } = useTasks()
+  const { tasks, addTask, updateTask, error: taskError } = useTasks()
+  const toast = useToast()
+  // Ticking a task off shows Undo, since the row disappears from Today straight away.
+  const completeTask = (t: Task) => {
+    const previous = t.status
+    updateTask(t.id, { status: 'done' })
+    toast({ message: `Done: ${t.title}`, action: { label: 'Undo', onClick: () => updateTask(t.id, { status: previous }) } })
+  }
   const { jobs } = useJobs()
   const { habits, checks, toggleCheck, error: habitError } = useHabits()
   const [adding, setAdding] = useState(false)
@@ -45,7 +53,7 @@ export default function TodayRitualPage() {
     <li key={t.id} className="flex min-h-[40px] items-center gap-3 border-b border-line py-1.5">
       <button
         type="button"
-        onClick={() => toggleDone(t.id)}
+        onClick={() => completeTask(t)}
         aria-label={`Mark "${t.title}" as done`}
         className="group flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
       >

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useToast } from '@/hooks/useToast'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, CheckSquare, CheckCircle2, Circle, Pencil, Trash2 } from 'lucide-react'
 import type { Task, TaskStatus, TaskPriority } from '@/types'
@@ -57,7 +58,20 @@ function DueDate({ task }: { task: Task }) {
 }
 
 export default function TasksPage() {
-  const { tasks, loading, error, addTask, updateTask, deleteTask, toggleDone } = useTasks()
+  const toast = useToast()
+  const { tasks, loading, error, addTask, updateTask, deleteTask } = useTasks()
+  // Toggling done; marking done offers Undo (it restores the exact previous status).
+  const toggleDone = (id: string) => {
+    const task = tasks.find((t) => t.id === id)
+    if (!task) return
+    if (task.status === 'done') {
+      updateTask(id, { status: 'todo' })
+      return
+    }
+    const previous = task.status
+    updateTask(id, { status: 'done' })
+    toast({ message: `Done: ${task.title}`, action: { label: 'Undo', onClick: () => updateTask(id, { status: previous }) } })
+  }
   const [view, setView] = useViewMode('tasks')
 
   const [statusFilter, setStatusFilter] = useState<TaskStatus | 'all'>('all')
@@ -104,7 +118,10 @@ export default function TasksPage() {
     closeForm()
   }
   const confirmDelete = () => {
-    if (deletingTask) deleteTask(deletingTask.id)
+    if (deletingTask) {
+      const undo = deleteTask(deletingTask.id)
+      toast({ message: 'Task deleted', action: { label: 'Undo', onClick: undo } })
+    }
     setDeletingTask(null)
   }
   const clearFilters = () => {
@@ -263,6 +280,16 @@ export default function TasksPage() {
                 getGroup={(t) => t.status}
                 getId={(t) => t.id}
                 renderCard={renderCard}
+                onMoveToGroup={(id, group) => {
+                  const task = tasks.find((t) => t.id === id)
+                  if (!task) return
+                  const status = group as TaskStatus
+                  updateTask(id, { status })
+                  toast({
+                    message: `Moved to ${taskStatusLabel[status]}`,
+                    action: { label: 'Undo', onClick: () => updateTask(id, { status: task.status }) },
+                  })
+                }}
                 onAddInGroup={(id) => openCreate(id as TaskStatus)}
                 label="Task board"
                 testId="task-board"
@@ -286,7 +313,7 @@ export default function TasksPage() {
         onConfirm={confirmDelete}
         onCancel={() => setDeletingTask(null)}
         title="Delete task"
-        message={`Delete "${deletingTask?.title}"? This cannot be undone.`}
+        message={`Delete "${deletingTask?.title}"?`}
         confirmLabel="Delete"
         variant="danger"
       />

@@ -11,8 +11,10 @@ import PageHeader from '@/components/PageHeader'
 import EmptyState from '@/components/EmptyState'
 import Modal from '@/components/Modal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useToast } from '@/hooks/useToast'
 
 export default function BudgetPage() {
+  const toast = useToast()
   const { entries, loading, error, addEntry, updateEntry, deleteEntry } = useBudget()
 
   const [typeFilter, setTypeFilter] = useState<EntryType | 'all'>('all')
@@ -49,7 +51,10 @@ export default function BudgetPage() {
   }
 
   const handleDeleteConfirm = () => {
-    if (deletingEntry) deleteEntry(deletingEntry.id)
+    if (deletingEntry) {
+      const undo = deleteEntry(deletingEntry.id)
+      toast({ message: 'Entry deleted', action: { label: 'Undo', onClick: undo } })
+    }
     setDeletingEntry(null)
   }
 
@@ -140,7 +145,7 @@ export default function BudgetPage() {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeletingEntry(null)}
         title="Delete Entry"
-        message={`Are you sure you want to delete "${deletingEntry?.title}"?`}
+        message={`Delete "${deletingEntry?.title}"?`}
         confirmLabel="Delete"
         variant="danger"
       />

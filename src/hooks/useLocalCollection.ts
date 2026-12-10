@@ -18,6 +18,9 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
   const [rows, setRows] = useState<T[]>(() => readDemoList<T>(name, seed))
   const [error, setError] = useState<string | null>(null)
   const first = useRef(true)
+  // Mirror of the latest rows, so remove() can hand back an exact undo.
+  const rowsRef = useRef(rows)
+  rowsRef.current = rows
 
   // Save after every change (the first render only reads).
   useEffect(() => {
@@ -41,19 +44,21 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes, updatedAt: now } : r)))
   }, [])
 
-  const remove = useCallback((id: string) => {
+  /** Removes a row and returns a function that puts it back where it was (for Undo). */
+  const remove = useCallback((id: string): (() => void) => {
+    const index = rowsRef.current.findIndex((r) => r.id === id)
+    const row = rowsRef.current[index]
     setRows((prev) => prev.filter((r) => r.id !== id))
+    return () => {
+      if (!row) return
+      setRows((prev) => {
+        if (prev.some((r) => r.id === row.id)) return prev
+        const next = [...prev]
+        next.splice(Math.min(index, next.length), 0, row)
+        return next
+      })
+    }
   }, [])
 
-  /** Puts a removed row back where it was (for Undo). */
-  const restore = useCallback((row: T, index: number) => {
-    setRows((prev) => {
-      if (prev.some((r) => r.id === row.id)) return prev
-      const next = [...prev]
-      next.splice(Math.min(index, next.length), 0, row)
-      return next
-    })
-  }, [])
-
-  return { rows, setRows, error, add, update, remove, restore }
+  return { rows, setRows, error, add, update, remove }
 }

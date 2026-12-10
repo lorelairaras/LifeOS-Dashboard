@@ -13,8 +13,10 @@ import PageHeader from '@/components/PageHeader'
 import EmptyState from '@/components/EmptyState'
 import Modal from '@/components/Modal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useToast } from '@/hooks/useToast'
 
 export default function PromptsPage() {
+  const toast = useToast()
   const { prompts, loading, error, addPrompt, updatePrompt, deletePrompt, updateLastUsed } =
     usePrompts()
   const {
@@ -60,7 +62,10 @@ export default function PromptsPage() {
   }
 
   const handleDeleteConfirm = () => {
-    if (deletingPrompt) deletePrompt(deletingPrompt.id)
+    if (deletingPrompt) {
+      const undo = deletePrompt(deletingPrompt.id)
+      toast({ message: 'Prompt deleted', action: { label: 'Undo', onClick: undo } })
+    }
     setDeletingPrompt(null)
   }
 
@@ -190,7 +195,7 @@ export default function PromptsPage() {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeletingPrompt(null)}
         title="Delete prompt"
-        message={`Are you sure you want to delete "${deletingPrompt?.title}"? This cannot be undone.`}
+        message={`Delete "${deletingPrompt?.title}"?`}
         confirmLabel="Delete"
         variant="danger"
       />

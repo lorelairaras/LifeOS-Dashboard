@@ -18,6 +18,7 @@ import BoardView from '@/components/BoardView'
 import { toneClasses } from '@/components/tones'
 import { useViewMode } from '@/hooks/useViewMode'
 import { isOverdue, formatDate } from '@/utils/dateUtils'
+import { useToast } from '@/hooks/useToast'
 
 const STATUS_ORDER = Object.keys(STATUS_LABELS) as ApplicationStatus[]
 const STATUS_OPTIONS: Array<{ value: ApplicationStatus | 'all'; label: string }> = [
@@ -43,6 +44,7 @@ function FollowUp({ job }: { job: JobApplication }) {
 }
 
 export default function JobsPage() {
+  const toast = useToast()
   const { jobs, loading, error, addJob, updateJob, deleteJob } = useJobs()
   const [view, setView] = useViewMode('jobs')
 
@@ -71,7 +73,10 @@ export default function JobsPage() {
     closeForm()
   }
   const confirmDelete = () => {
-    if (deletingJob) deleteJob(deletingJob.id)
+    if (deletingJob) {
+      const undo = deleteJob(deletingJob.id)
+      toast({ message: 'Application deleted', action: { label: 'Undo', onClick: undo } })
+    }
     setDeletingJob(null)
   }
 
@@ -219,6 +224,16 @@ export default function JobsPage() {
                 getGroup={(j) => j.status}
                 getId={(j) => j.id}
                 renderCard={renderCard}
+                onMoveToGroup={(id, group) => {
+                  const job = jobs.find((j) => j.id === id)
+                  if (!job) return
+                  const status = group as ApplicationStatus
+                  updateJob(id, { status })
+                  toast({
+                    message: `Moved to ${STATUS_LABELS[status]}`,
+                    action: { label: 'Undo', onClick: () => updateJob(id, { status: job.status }) },
+                  })
+                }}
                 label="Application board"
                 testId="job-board"
               />
@@ -236,7 +251,7 @@ export default function JobsPage() {
         onConfirm={confirmDelete}
         onCancel={() => setDeletingJob(null)}
         title="Delete application"
-        message={`Delete your application to "${deletingJob?.company}"? This cannot be undone.`}
+        message={`Delete your application to "${deletingJob?.company}"?`}
         confirmLabel="Delete"
         variant="danger"
       />

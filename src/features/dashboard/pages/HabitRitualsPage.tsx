@@ -3,6 +3,7 @@ import { Flame, Plus, Trash2, Check } from 'lucide-react'
 import { useHabits } from '@/features/habits/hooks/useHabits'
 import { localIsoDate, dayLabel, dayLetter, currentStreak } from '@/features/habits/utils/dates'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useToast } from '@/hooks/useToast'
 import type { Habit } from '@/types'
 
 // Last 7 days, oldest first
@@ -10,6 +11,7 @@ const LAST_7_DAYS = [6, 5, 4, 3, 2, 1, 0]
 
 export default function HabitRitualsPage() {
   const { habits, checks, loading, error, addHabit, deleteHabit, toggleCheck } = useHabits()
+  const toast = useToast()
   const [newHabit, setNewHabit] = useState('')
   const [deletingHabit, setDeletingHabit] = useState<Habit | null>(null)
 
@@ -177,12 +179,15 @@ export default function HabitRitualsPage() {
       <ConfirmDialog
         isOpen={!!deletingHabit}
         onConfirm={() => {
-          if (deletingHabit) deleteHabit(deletingHabit.id)
+          if (deletingHabit) {
+            const undo = deleteHabit(deletingHabit.id)
+            toast({ message: 'Habit deleted', action: { label: 'Undo', onClick: undo } })
+          }
           setDeletingHabit(null)
         }}
         onCancel={() => setDeletingHabit(null)}
         title="Delete habit"
-        message={`Delete "${deletingHabit?.name}" and all its history? This cannot be undone.`}
+        message={`Delete "${deletingHabit?.name}" and all its history?`}
         confirmLabel="Delete"
         variant="danger"
       />

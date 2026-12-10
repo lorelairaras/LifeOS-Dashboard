@@ -13,6 +13,6 @@ export type BudgetInput = {
 
 /** Budget entries, saved in this browser. */
 export function useBudget() {
-  const { rows: entries, error, add, update, remove, restore } = useLocalCollection<BudgetEntry>('budget', DEMO_BUDGET)
-  return { entries, loading: false, error, addEntry: add, updateEntry: update, deleteEntry: remove, restoreEntry: restore }
+  const { rows: entries, error, add, update, remove } = useLocalCollection<BudgetEntry>('budget', DEMO_BUDGET)
+  return { entries, loading: false, error, addEntry: add, updateEntry: update, deleteEntry: remove }
 }

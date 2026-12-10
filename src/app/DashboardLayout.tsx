@@ -17,6 +17,7 @@ import {
   Flame,
   Files,
   FileText,
+  Keyboard,
   FilePlus2,
   ListPlus,
   Brain,
@@ -27,11 +28,17 @@ import { useTheme } from '@/hooks/useTheme'
 import { useHiddenModules } from '@/hooks/useHiddenModules'
 import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
 import { PagesProvider } from '@/features/pages/PagesProvider'
+import ToastProvider from '@/components/ToastProvider'
+import ShortcutsDialog from '@/app/ShortcutsDialog'
+
 import { usePages } from '@/features/pages/pagesContext'
 import { pagePlainText, pageTitle } from '@/features/pages/pageTree'
 import { PAGE_TEMPLATES, templateTitle } from '@/features/pages/templates'
 import PageTree from '@/features/pages/components/PageTree'
 import { OPEN_PALETTE_EVENT } from '@/components/commandPaletteEvents'
+
+// Opens the shortcuts dialog from anywhere in the dashboard (sidebar button, Ctrl+K action).
+const OPEN_SHORTCUTS_EVENT = 'lifeos-open-shortcuts'
 
 type NavItemConfig = {
   to: string
@@ -110,9 +117,11 @@ function readCollapsed(): Record<string, boolean> {
 
 export default function DashboardLayout() {
   return (
-    <PagesProvider>
-      <DashboardShell />
-    </PagesProvider>
+    <ToastProvider>
+      <PagesProvider>
+        <DashboardShell />
+      </PagesProvider>
+    </ToastProvider>
   )
 }
 
@@ -136,6 +145,14 @@ function DashboardShell() {
         sublabel: 'Add something to do',
         icon: ListPlus,
         path: '/dashboard/tasks?new=1',
+      },
+      {
+        id: 'shortcuts',
+        label: 'Keyboard shortcuts',
+        sublabel: 'See every shortcut',
+        icon: Keyboard,
+        path: '/dashboard',
+        run: () => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT)),
       },
     ],
     [createPage, navigate]
@@ -167,6 +184,7 @@ function DashboardShell() {
   )
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -176,6 +194,13 @@ function DashboardShell() {
   // ⌘K / Ctrl+K opens search from any dashboard page; other components fire OPEN_PALETTE_EVENT.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Ctrl+/ (Cmd+/) lists every shortcut.
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        if (document.querySelector('[aria-modal="true"]')) return
+        e.preventDefault()
+        setShortcutsOpen(true)
+        return
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         // Never open search over another dialog (a form): Esc would close both and lose the draft.
         const otherDialog = document.querySelector('[aria-modal="true"]:not([data-palette])')
@@ -185,11 +210,14 @@ function DashboardShell() {
       }
     }
     const onOpen = () => setPaletteOpen(true)
+    const onShortcuts = () => setShortcutsOpen(true)
+    window.addEventListener(OPEN_SHORTCUTS_EVENT, onShortcuts)
     window.addEventListener('keydown', onKey)
     window.addEventListener(OPEN_PALETTE_EVENT, onOpen)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener(OPEN_PALETTE_EVENT, onOpen)
+      window.removeEventListener(OPEN_SHORTCUTS_EVENT, onShortcuts)
     }
   }, [])
 
@@ -270,6 +298,7 @@ function DashboardShell() {
       </div>
 
       {paletteOpen && <CommandPalette onClose={closePalette} actions={actionItems} extraItems={pageItems} />}
+      <ShortcutsDialog isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   )
 }
@@ -382,6 +411,16 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
             <Settings size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
             Settings
           </NavLink>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT))}
+            className={`${rowClass(false)} w-full text-left`}
+          >
+            <Keyboard size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            Keyboard shortcuts
+          </button>
         </li>
         <li>
           <button
