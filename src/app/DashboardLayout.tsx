@@ -11,7 +11,7 @@ import {
   Settings,
   Menu,
   X,
-  ExternalLink,
+  House,
   Sun,
   Moon,
   CalendarCheck,
@@ -27,7 +27,6 @@ import {
   Keyboard,
   FilePlus2,
   ListPlus,
-  Brain,
   Search,
   ChevronRight,
 } from 'lucide-react'
@@ -100,7 +99,6 @@ const navGroups: NavGroup[] = [
     id: 'more',
     label: 'More',
     items: [
-      { to: '/dashboard/oracle', label: 'AI Assistant', icon: Brain, end: false, soon: true },
     ],
   },
 ]
@@ -534,8 +532,8 @@ function SidebarContent({
         </li>
         <li>
           <a href={import.meta.env.BASE_URL} className={rowClass(false)}>
-            <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
-            View portfolio
+            <House size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            Landing page
           </a>
         </li>
       </ul>

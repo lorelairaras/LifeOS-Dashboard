@@ -16,7 +16,6 @@ const ProjectsDashboardPage = lazy(() => import('@/features/dashboard/pages/Proj
 const SettingsPage         = lazy(() => import('@/features/dashboard/pages/SettingsPage'))
 const TodayRitualPage      = lazy(() => import('@/features/dashboard/pages/TodayRitualPage'))
 const WeeklyReviewPage     = lazy(() => import('@/features/dashboard/pages/WeeklyReviewPage'))
-const AIAssistantPage         = lazy(() => import('@/features/dashboard/pages/AIAssistantPage'))
 const HabitRitualsPage     = lazy(() => import('@/features/dashboard/pages/HabitRitualsPage'))
 const PagesIndexPage       = lazy(() => import('@/features/pages/routes/PagesIndexPage'))
 const PageViewPage         = lazy(() => import('@/features/pages/routes/PageViewPage'))
@@ -53,7 +52,8 @@ export const router = createBrowserRouter(
             { path: 'settings',    element: <SettingsPage /> },
             { path: 'today',       element: <TodayRitualPage /> },
             { path: 'review',      element: <WeeklyReviewPage /> },
-            { path: 'oracle',      element: <AIAssistantPage /> },
+            // AI Assistant hidden until its approach is decided; old links go to the dashboard.
+            { path: 'oracle',      element: <Navigate to="/dashboard" replace /> },
             { path: 'habits',      element: <HabitRitualsPage /> },
             { path: 'food',        element: <FoodPage /> },
             { path: 'music',       element: <MusicPage /> },

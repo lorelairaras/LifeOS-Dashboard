@@ -16,7 +16,6 @@ import {
   Sun,
   CalendarCheck,
   Flame,
-  Brain,
   Files,
 } from 'lucide-react'
 
@@ -119,13 +118,6 @@ const COMMANDS: PaletteItem[] = [
     sublabel: 'Your saved sites and tools',
     icon: Library,
     path: '/dashboard/library',
-  },
-  {
-    id: 'oracle',
-    label: 'AI Assistant',
-    sublabel: 'Coming soon',
-    icon: Brain,
-    path: '/dashboard/oracle',
   },
   {
     id: 'pages',
