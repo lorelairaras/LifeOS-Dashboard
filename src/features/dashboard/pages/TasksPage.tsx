@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { useToast } from '@/hooks/useToast'
 import { useSearchParams } from 'react-router-dom'
 import { Plus, CheckSquare, CheckCircle2, Circle, Pencil, Trash2 } from 'lucide-react'
-import type { Task, TaskStatus, TaskPriority } from '@/types'
+import type { Task, TaskStatus } from '@/types'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import type { TaskInput } from '@/features/tasks/hooks/useTasks'
 import TaskForm from '@/features/tasks/components/TaskForm'
 import TaskPanel from '@/features/tasks/components/TaskPanel'
 import { usePanelParam } from '@/hooks/usePanelParam'
 import TaskFilters from '@/features/tasks/components/TaskFilters'
+import { TASK_FILTERS } from '@/features/tasks/taskFilters'
 import {
   taskStatusOrder,
   taskStatusLabel,
@@ -24,7 +25,11 @@ import Button from '@/components/Button'
 import ViewSwitcher from '@/components/ViewSwitcher'
 import DataTable, { type Column } from '@/components/DataTable'
 import BoardView from '@/components/BoardView'
-import { useViewMode } from '@/hooks/useViewMode'
+import ListView from '@/components/ListView'
+import SavedViewsBar from '@/components/SavedViewsBar'
+import { useSavedViews } from '@/hooks/useSavedViews'
+import { DUE_GROUPS, dueGroup, matchesSearch } from '@/lib/savedViews'
+import { localIsoDate } from '@/features/habits/utils/dates'
 import { isOverdue, formatDate } from '@/utils/dateUtils'
 
 const iconBtn =
@@ -87,20 +92,22 @@ export default function TasksPage() {
       action: { label: 'Undo', onClick: () => updateTask(id, { status: previous }) },
     })
   }
-  const [view, setView] = useViewMode('tasks')
-
-  const [statusFilter, setStatusFilter] = useState<TaskStatus | 'all'>('all')
-  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | 'all'>('all')
+  // View, filters and saved views, remembered in this browser (LIFE-VIEWS-001).
+  const views = useSavedViews('tasks', TASK_FILTERS)
+  const { view, setView, filters } = views
   const [formOpen, setFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [newStatus, setNewStatus] = useState<TaskStatus | undefined>(undefined)
   const [deletingTask, setDeletingTask] = useState<Task | null>(null)
 
   const filtered = tasks.filter((t) => {
-    if (view === 'table' && statusFilter !== 'all' && t.status !== statusFilter) return false
-    if (priorityFilter !== 'all' && t.priority !== priorityFilter) return false
+    if (!matchesSearch(filters.q, t.title)) return false
+    if (view !== 'board' && filters.status !== 'all' && t.status !== filters.status) return false
+    if (filters.priority !== 'all' && t.priority !== filters.priority) return false
+    if (filters.category !== 'all' && t.category !== filters.category) return false
     return true
   })
+  const today = localIsoDate()
 
   const openCreate = (status?: TaskStatus) => {
     setEditingTask(null)
@@ -145,10 +152,41 @@ export default function TasksPage() {
     }
     setDeletingTask(null)
   }
-  const clearFilters = () => {
-    setStatusFilter('all')
-    setPriorityFilter('all')
+  const clearFilters = views.clear
+  const deleteView = (id: string, name: string) => {
+    const undo = views.remove(id)
+    toast({
+      message: `View deleted: ${name}`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!undo())
+            toast({ message: `Could not restore ${name}: the name is in use or the list is full` })
+        },
+      },
+    })
   }
+
+  const renderListRow = (task: Task) => (
+    <>
+      <DoneToggle task={task} onToggle={toggleDone} />
+      <button
+        type="button"
+        onClick={() => openEdit(task)}
+        className={`min-w-0 flex-1 line-clamp-2 text-left text-sm sm:line-clamp-none sm:truncate hover:underline ${
+          task.status === 'done' ? 'text-muted line-through' : 'text-ink'
+        }`}
+      >
+        {task.title}
+      </button>
+      <span className="hidden sm:inline">
+        <Tag className={taskPriorityTone[task.priority]}>{taskPriorityLabel[task.priority]}</Tag>
+      </span>
+      <span className="w-24 shrink-0 text-right text-xs">
+        <DueDate task={task} />
+      </span>
+    </>
+  )
 
   const rowActions = (task: Task) => (
     <>
@@ -284,17 +322,23 @@ export default function TasksPage() {
           <>
             <ViewSwitcher mode={view} onChange={setView}>
               <TaskFilters
-                statusFilter={statusFilter}
-                priorityFilter={priorityFilter}
-                onStatusChange={setStatusFilter}
-                onPriorityChange={setPriorityFilter}
-                showStatus={view === 'table'}
+                filters={filters}
+                onChange={views.setFilter}
+                showStatus={view !== 'board'}
               />
               <Button variant="primary" size="sm" onClick={() => openCreate()}>
                 <Plus size={14} aria-hidden="true" />
                 Add Task
               </Button>
             </ViewSwitcher>
+            <SavedViewsBar
+              views={views.saved}
+              activeId={views.active?.id}
+              onApply={views.apply}
+              onSave={views.save}
+              onDelete={deleteView}
+              onClear={views.isFiltered && filtered.length > 0 ? views.clear : undefined}
+            />
 
             {filtered.length === 0 ? (
               <div className="rounded-panel border border-dashed border-line px-6 py-10">
@@ -317,6 +361,16 @@ export default function TasksPage() {
                 rowActions={rowActions}
                 onAdd={() => openCreate()}
                 addLabel="New task"
+              />
+            ) : view === 'list' ? (
+              <ListView
+                items={filtered}
+                groups={DUE_GROUPS}
+                getGroup={(t) => dueGroup(t.dueDate, t.status === 'done', today)}
+                getId={(t) => t.id}
+                renderRow={renderListRow}
+                label="Tasks by due date"
+                testId="task-list-view"
               />
             ) : (
               <BoardView

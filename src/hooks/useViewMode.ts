@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react'
 
-export type ViewMode = 'table' | 'board'
+import type { ViewModeId } from '@/lib/savedViews'
+
+/** Kept for older imports; the list of views lives in src/lib/savedViews.ts. */
+export type ViewMode = ViewModeId
 
 const storageKey = (page: string) => `lifeos-view-${page}`
 
@@ -9,7 +12,7 @@ export function useViewMode(page: string, fallback: ViewMode = 'table') {
   const [mode, setModeState] = useState<ViewMode>(() => {
     try {
       const saved = localStorage.getItem(storageKey(page))
-      return saved === 'table' || saved === 'board' ? saved : fallback
+      return saved === 'table' || saved === 'board' || saved === 'list' ? saved : fallback
     } catch {
       return fallback
     }
@@ -24,7 +27,7 @@ export function useViewMode(page: string, fallback: ViewMode = 'table') {
         // Blocked storage: the choice still applies for this visit.
       }
     },
-    [page],
+    [page]
   )
 
   return [mode, setMode] as const
