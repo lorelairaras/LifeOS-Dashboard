@@ -1,14 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { SmilePlus } from 'lucide-react'
-
-const PAGE_ICONS = ['📄', '📝', '💼', '🎯', '📚', '💡', '🧠', '🗓️', '✅', '🚀', '🌿', '🏠', '💰', '🎨', '🔧', '❤️']
+import { ImagePlus } from 'lucide-react'
+import { PAGE_ICONS, pageIconFor } from '../pageIcons'
+import PageIcon from './PageIcon'
 
 interface IconPickerProps {
   icon: string | null
   onChange: (icon: string | null) => void
 }
 
-/** Page icon button with a small emoji popover. Escape or a click outside closes it and returns focus. */
+/** Page icon button with a small icon popover. Escape or a click outside closes it and returns focus. */
 export default function IconPicker({ icon, onChange }: IconPickerProps) {
   const [open, setOpen] = useState(false)
   const popId = useId()
@@ -54,9 +54,9 @@ export default function IconPicker({ icon, onChange }: IconPickerProps) {
           aria-label="Change page icon"
           aria-expanded={open}
           aria-controls={open ? popId : undefined}
-          className="-ml-1 mb-2 rounded p-1 text-5xl leading-none hover:bg-hover"
+          className="-ml-1 mb-2 rounded p-1 leading-none hover:bg-hover"
         >
-          {icon}
+          <PageIcon icon={icon} size={44} />
         </button>
       ) : (
         <button
@@ -67,7 +67,7 @@ export default function IconPicker({ icon, onChange }: IconPickerProps) {
           aria-controls={open ? popId : undefined}
           className="mb-2 inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-sm text-muted hover:bg-hover hover:text-ink"
         >
-          <SmilePlus size={15} aria-hidden="true" />
+          <ImagePlus size={15} aria-hidden="true" />
           Add icon
         </button>
       )}
@@ -78,17 +78,18 @@ export default function IconPicker({ icon, onChange }: IconPickerProps) {
           aria-label="Choose an icon"
           className="absolute left-0 top-full z-20 mt-1 grid w-64 grid-cols-8 gap-0.5 rounded-panel border border-line bg-card p-2 shadow-lg"
         >
-          {PAGE_ICONS.map((option) => (
+          {PAGE_ICONS.map(({ name: option, label, Icon }) => (
             <button
               key={option}
               type="button"
               data-icon-option
-              aria-label={`Use ${option} as icon`}
-              aria-pressed={option === icon}
+              aria-label={`${label} icon`}
+              title={label}
+              aria-pressed={option === pageIconFor(icon).name && !!icon}
               onClick={() => choose(option)}
-              className="flex h-7 w-7 items-center justify-center rounded text-lg hover:bg-hover"
+              className="flex h-7 w-7 items-center justify-center rounded text-sec hover:bg-hover hover:text-ink aria-pressed:bg-mist aria-pressed:text-ink"
             >
-              {option}
+              <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           ))}
           {icon && (

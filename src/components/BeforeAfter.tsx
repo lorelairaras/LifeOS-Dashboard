@@ -1,3 +1,4 @@
+import { ArrowLeftRight } from 'lucide-react'
 import { useId, useState } from 'react'
 
 interface BeforeAfterProps {
@@ -16,7 +17,14 @@ interface BeforeAfterProps {
  * A native range input drives it, so mouse, touch and keyboard all work and screen readers
  * announce the position. Both views stay in the page for assistive tech.
  */
-export default function BeforeAfter({ before, after, beforeLabel, afterLabel, label, initial = 50 }: BeforeAfterProps) {
+export default function BeforeAfter({
+  before,
+  after,
+  beforeLabel,
+  afterLabel,
+  label,
+  initial = 50,
+}: BeforeAfterProps) {
   const [pos, setPos] = useState(initial)
   const id = useId()
 
@@ -25,7 +33,9 @@ export default function BeforeAfter({ before, after, beforeLabel, afterLabel, la
       {/* Inline style: the split position is live data, which Tailwind cannot generate at build time. */}
       <div className="relative" style={{ '--pos': `${pos}%` } as React.CSSProperties}>
         <div>{after}</div>
-        <div className="absolute inset-0 [clip-path:inset(0_calc(100%-var(--pos))_0_0)]">{before}</div>
+        <div className="absolute inset-0 [clip-path:inset(0_calc(100%-var(--pos))_0_0)]">
+          {before}
+        </div>
 
         <span className="pointer-events-none absolute left-3 top-3 rounded bg-ink/80 px-2 py-0.5 text-xs font-medium text-paper">
           {beforeLabel}
@@ -50,7 +60,7 @@ export default function BeforeAfter({ before, after, beforeLabel, afterLabel, la
           className="pointer-events-none absolute inset-y-0 left-[var(--pos)] w-0.5 -translate-x-1/2 bg-paper shadow-[0_0_0_1px_rgb(var(--c-ink)/0.15)] peer-focus-visible:[&>span]:ring-2 peer-focus-visible:[&>span]:ring-sage"
         >
           <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-paper text-sm text-ink shadow-md">
-            ⇆
+            <ArrowLeftRight size={16} strokeWidth={1.75} />
           </span>
         </div>
       </div>

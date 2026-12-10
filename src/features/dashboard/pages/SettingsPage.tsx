@@ -12,8 +12,20 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 // (CSS variables only hold the active theme's colours).
 const swatchOf = (t: ThemeName) => [palette[t].bg, palette[t].ink, palette[t].accent]
 
-const THEMES: { id: ThemeName; label: string; description: string; icon: React.ElementType; swatch: string[] }[] = [
-  { id: 'light', label: 'Light', description: 'Paper and sage', icon: Sun, swatch: swatchOf('light') },
+const THEMES: {
+  id: ThemeName
+  label: string
+  description: string
+  icon: React.ElementType
+  swatch: string[]
+}[] = [
+  {
+    id: 'light',
+    label: 'Light',
+    description: 'Paper and sage',
+    icon: Sun,
+    swatch: swatchOf('light'),
+  },
   { id: 'dark', label: 'Dark', description: 'Ink and moss', icon: Moon, swatch: swatchOf('dark') },
 ]
 const THEME_IDS = THEMES.map((t) => t.id)
@@ -23,13 +35,22 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-[760px]">
-      <PageHeader icon={Settings} title="Settings" description="Set up your workspace the way you like it." />
+      <PageHeader
+        icon={Settings}
+        title="Settings"
+        description="Set up your workspace the way you like it."
+      />
 
       <section aria-labelledby="settings-appearance" className="mb-10">
-        <h2 id="settings-appearance" className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+        <h2
+          id="settings-appearance"
+          className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+        >
           Appearance
         </h2>
-        <p className="mb-4 mt-2 text-sm text-sec">Choose a theme. LifeOS remembers it on this device.</p>
+        <p className="mb-4 mt-2 text-sm text-sec">
+          Choose a theme. LifeOS remembers it on this device.
+        </p>
         <div
           role="radiogroup"
           aria-label="Theme"
@@ -50,7 +71,10 @@ export default function SettingsPage() {
                   checked ? 'border-accent bg-mist/60' : 'border-line bg-card hover:bg-hover'
                 }`}
               >
-                <span aria-hidden="true" className="flex h-12 w-16 shrink-0 overflow-hidden rounded border border-line">
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-16 shrink-0 overflow-hidden rounded border border-line"
+                >
                   {swatch.map((c) => (
                     // Inline style needed: preview colours of a theme that may not be active.
                     <span key={c} className="flex-1" style={{ backgroundColor: c }} />
@@ -82,15 +106,20 @@ export default function SettingsPage() {
 
 type PendingAction = 'restore' | 'blank' | 'reset' | null
 
-const actionCopy: Record<Exclude<PendingAction, null>, { title: string; message: string; confirm: string }> = {
+const actionCopy: Record<
+  Exclude<PendingAction, null>,
+  { title: string; message: string; confirm: string }
+> = {
   restore: {
     title: 'Restore this backup?',
-    message: 'The backup replaces what this browser holds now. Anything it leaves out goes back to the example data. Download a backup first if you want to keep it.',
+    message:
+      'The backup replaces what this browser holds now. Anything it leaves out goes back to the example data. Download a backup first if you want to keep it.',
     confirm: 'Restore',
   },
   blank: {
     title: 'Start with a blank workspace?',
-    message: 'This removes the example data and anything you added in this browser. Download a backup first if you want to keep it.',
+    message:
+      'This removes the example data and anything you added in this browser. Download a backup first if you want to keep it.',
     confirm: 'Start blank',
   },
   reset: {
@@ -109,7 +138,9 @@ function LocalDataSection() {
 
   const download = () => {
     const backup = exportDemoData()
-    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+    )
     const a = document.createElement('a')
     a.href = url
     a.download = `lifeos-backup-${backup.exportedAt.slice(0, 10)}.json`
@@ -128,7 +159,10 @@ function LocalDataSection() {
       // Every module reads its saved data on load, so a reload shows the new data everywhere.
       window.location.reload()
     } catch (e) {
-      setMessage({ tone: 'bad', text: e instanceof Error ? e.message : 'Could not restore this file.' })
+      setMessage({
+        tone: 'bad',
+        text: e instanceof Error ? e.message : 'Could not restore this file.',
+      })
     }
   }
 
@@ -138,18 +172,24 @@ function LocalDataSection() {
 
   return (
     <section aria-labelledby="settings-data" className="mb-10">
-      <h2 id="settings-data" className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+      <h2
+        id="settings-data"
+        className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+      >
         Your data
       </h2>
       <p className="mb-2 max-w-lg text-sm text-sec">
-        Everything you write is saved in this browser only. Clearing site data or switching browsers loses it, so
-        download a backup now and then. A backup also moves your work to another browser.
+        Everything you write is saved in this browser only. Clearing site data or switching browsers
+        loses it, so download a backup now and then. A backup also moves your work to another
+        browser.
       </p>
 
       <div className={row}>
         <span>
           <span className="block text-sm text-ink">Download a backup</span>
-          <span className="block text-xs text-muted">One .json file with your pages, tasks, prompts, jobs, budget, projects and habits.</span>
+          <span className="block text-xs text-muted">
+            One .json file with your pages, tasks, prompts, jobs, budget, projects and habits.
+          </span>
         </span>
         <button type="button" onClick={download} className={btn}>
           <Download size={14} aria-hidden="true" /> Download
@@ -159,7 +199,9 @@ function LocalDataSection() {
       <div className={row}>
         <span>
           <span className="block text-sm text-ink">Restore from a backup</span>
-          <span className="block text-xs text-muted">Replaces what this browser holds with the file you choose.</span>
+          <span className="block text-xs text-muted">
+            Replaces what this browser holds with the file you choose.
+          </span>
         </span>
         <button type="button" onClick={() => fileRef.current?.click()} className={btn}>
           <Upload size={14} aria-hidden="true" /> Choose file
@@ -185,7 +227,9 @@ function LocalDataSection() {
       <div className={row}>
         <span>
           <span className="block text-sm text-ink">Start with a blank workspace</span>
-          <span className="block text-xs text-muted">Removes the example data so you can use LifeOS for real.</span>
+          <span className="block text-xs text-muted">
+            Removes the example data so you can use LifeOS for real.
+          </span>
         </span>
         <button type="button" onClick={() => setPending('blank')} className={btn}>
           <Eraser size={14} aria-hidden="true" /> Start blank
@@ -195,7 +239,9 @@ function LocalDataSection() {
       <div className={row}>
         <span>
           <span className="block text-sm text-ink">Reset to the example data</span>
-          <span className="block text-xs text-muted">Brings back the demo pages, tasks and jobs.</span>
+          <span className="block text-xs text-muted">
+            Brings back the demo pages, tasks and jobs.
+          </span>
         </span>
         <button type="button" onClick={() => setPending('reset')} className={btn}>
           <RotateCcw size={14} aria-hidden="true" /> Reset
@@ -239,7 +285,10 @@ function SidebarSection() {
   const { hidden, setHidden } = useHiddenModules()
   return (
     <section aria-labelledby="settings-sidebar" className="mb-10">
-      <h2 id="settings-sidebar" className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+      <h2
+        id="settings-sidebar"
+        className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+      >
         Sidebar
       </h2>
       <p className="mb-3 max-w-lg text-sm text-sec">
@@ -251,7 +300,10 @@ function SidebarSection() {
           {TOGGLEABLE_MODULES.map((m) => {
             const shown = !hidden.includes(m.path)
             return (
-              <label key={m.path} className="flex min-h-[40px] cursor-pointer items-center gap-3 border-b border-line text-sm text-ink">
+              <label
+                key={m.path}
+                className="flex min-h-[40px] cursor-pointer items-center gap-3 border-b border-line text-sm text-ink"
+              >
                 <input
                   type="checkbox"
                   checked={shown}

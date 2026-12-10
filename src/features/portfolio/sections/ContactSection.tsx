@@ -1,7 +1,9 @@
-import { Mail, Github, Linkedin } from 'lucide-react'
+import { Mail, Github, Linkedin, Globe } from 'lucide-react'
+import { PORTFOLIO_URL } from '@/lib/siteLinks'
 import LandingSection from './LandingSection'
 
 const contactLinks = [
+  { icon: Globe, label: 'Portfolio', value: 'lorelairaras.github.io/Portfolio', href: PORTFOLIO_URL, external: true },
   { icon: Mail, label: 'Email', value: 'lorelairaras@gmail.com', href: 'mailto:lorelairaras@gmail.com', external: false },
   { icon: Github, label: 'GitHub', value: 'github.com/lorelairaras', href: 'https://github.com/lorelairaras', external: true },
   { icon: Linkedin, label: 'LinkedIn', value: 'linkedin.com/in/lorelai-raras', href: 'https://linkedin.com/in/lorelai-raras', external: true },

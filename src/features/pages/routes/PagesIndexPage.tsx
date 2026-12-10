@@ -1,3 +1,4 @@
+import PageIcon from '@/features/pages/components/PageIcon'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FileText, Files, FolderInput, Plus, Search, Trash2 } from 'lucide-react'
@@ -141,7 +142,7 @@ export default function PagesIndexPage() {
             return (
               <li key={page.id} className="group relative flex items-start gap-3 py-3 pr-10 hover:bg-hover/50">
                 <span aria-hidden="true" className="mt-0.5 w-6 shrink-0 pl-1 text-center text-lg leading-none">
-                  {page.icon ?? <FileText size={17} className="inline text-muted" />}
+                  <PageIcon icon={page.icon} size={17} />
                 </span>
                 <div className="min-w-0 flex-1">
                   {path.length > 0 && (

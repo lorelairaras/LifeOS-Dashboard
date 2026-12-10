@@ -4,14 +4,16 @@ const plannedActions = [
   {
     icon: Brain,
     title: 'Summarise My Week',
-    description: 'Turns your weekly data into a plain-English summary: wins, blockers, and what to do next.',
+    description:
+      'Turns your weekly data into a plain-English summary: wins, blockers, and what to do next.',
     color: 'text-ro-oracle',
     bg: 'bg-ro-oracle/10 border-ro-oracle/20',
   },
   {
     icon: Sparkles,
     title: 'Improve a Prompt',
-    description: 'Paste any prompt and get a sharper, more structured version with better constraints.',
+    description:
+      'Paste any prompt and get a sharper, more structured version with better constraints.',
     color: 'text-ro-pink',
     bg: 'bg-ro-pink/10 border-ro-pink/20',
   },
@@ -39,7 +41,8 @@ const plannedActions = [
   {
     icon: ListTodo,
     title: 'Suggest Next Action',
-    description: 'Looks at your open tasks, projects, and jobs, then tells you what to work on next.',
+    description:
+      'Looks at your open tasks, projects, and jobs, then tells you what to work on next.',
     color: 'text-ro-sec',
     bg: 'bg-ro-surface border-ro-pink/10',
   },
@@ -78,9 +81,7 @@ export default function AIAssistantPage() {
 
       {/* Action cards */}
       <div>
-        <h2 className="mb-4 text-xs font-bold text-ro-pink">
-          Planned Abilities
-        </h2>
+        <h2 className="mb-4 text-xs font-bold text-ro-pink">Planned Abilities</h2>
         <ul
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           role="list"
@@ -93,7 +94,9 @@ export default function AIAssistantPage() {
                 aria-label={`${action.title}: coming soon`}
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <span className={`flex h-9 w-9 items-center justify-center rounded-lg border ${action.bg}`}>
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg border ${action.bg}`}
+                  >
                     <action.icon size={16} className={action.color} aria-hidden="true" />
                   </span>
                   <span className="rounded-full border border-ro-pink/20 bg-ro-card px-2 py-0.5 text-xs font-semibold text-ro-muted">

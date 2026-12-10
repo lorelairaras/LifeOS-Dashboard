@@ -53,7 +53,7 @@ export default function QuickCaptureDialog({ isOpen, onClose }: { isOpen: boolea
     }
 
     const existing = pages.find((p) => p.parentId === null && p.title === INBOX_TITLE)
-    const inbox = existing ?? createPage({ title: INBOX_TITLE, icon: '📥' })
+    const inbox = existing ?? createPage({ title: INBOX_TITLE, icon: 'inbox' })
     const page = createPage({ parentId: inbox.id, title, tags: kind === 'idea' ? ['idea'] : [] })
     if (body) void updatePage(page.id, { content: null, contentMd: body })
     close()

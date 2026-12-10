@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import { Menu, X, Layers, Sparkles, Briefcase, Mail, BookOpen, Home, Info } from 'lucide-react'
 import { buttonBaseClasses, buttonVariantClasses, buttonSizeClasses } from '@/components/button.utils'
 import ChatWidget from '@/features/chatbot/ChatWidget'
+import { PORTFOLIO_URL } from '@/lib/siteLinks'
 
 const sidebarAnchors = [
   { id: 'hero',         label: 'Home',          Icon: Home },
@@ -74,6 +75,9 @@ export default function PortfolioLayout() {
 
           {/* Desktop - Enter Dashboard CTA */}
           <div className="hidden items-center gap-4 md:flex">
+            <a href={PORTFOLIO_URL} className="text-sm text-sec transition-colors hover:text-ink">
+              Portfolio
+            </a>
             <a
               href={`${import.meta.env.BASE_URL}dashboard`}
               className={[buttonBaseClasses, buttonVariantClasses.primary, buttonSizeClasses.sm].join(' ')}
@@ -114,6 +118,14 @@ export default function PortfolioLayout() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a
+                  href={PORTFOLIO_URL}
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-ro-sec transition-colors hover:bg-ro-card hover:text-ro-pri"
+                >
+                  Portfolio
+                </a>
+              </li>
               <li className="pt-2">
                 <a
                   href={`${import.meta.env.BASE_URL}dashboard`}

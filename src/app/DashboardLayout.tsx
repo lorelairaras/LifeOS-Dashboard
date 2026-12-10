@@ -21,6 +21,7 @@ import {
   UtensilsCrossed,
   Music,
   Clapperboard,
+  Globe,
   Keyboard,
   FilePlus2,
   ListPlus,
@@ -35,6 +36,7 @@ import { PagesProvider } from '@/features/pages/PagesProvider'
 import ToastProvider from '@/components/ToastProvider'
 import ShortcutsDialog from '@/app/ShortcutsDialog'
 import QuickCaptureDialog from '@/app/QuickCaptureDialog'
+import { PORTFOLIO_URL } from '@/lib/siteLinks'
 
 import { usePages } from '@/features/pages/pagesContext'
 import { pagePlainText, pageTitle } from '@/features/pages/pageTree'
@@ -467,6 +469,12 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
             <Keyboard size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
             Keyboard shortcuts
           </button>
+        </li>
+        <li>
+          <a href={PORTFOLIO_URL} className={rowClass(false)}>
+            <Globe size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            My portfolio
+          </a>
         </li>
         <li>
           <button

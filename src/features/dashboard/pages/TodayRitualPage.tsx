@@ -17,10 +17,23 @@ const PRIORITY_TONE: Record<Task['priority'], string> = {
   low: 'bg-hover text-muted',
 }
 
-function Section({ id, title, count, children }: { id: string; title: string; count?: number; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  count,
+  children,
+}: {
+  id: string
+  title: string
+  count?: number
+  children: React.ReactNode
+}) {
   return (
     <section aria-labelledby={id} className="mb-9">
-      <h2 id={id} className="mb-2 flex items-baseline gap-2 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+      <h2
+        id={id}
+        className="mb-2 flex items-baseline gap-2 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+      >
         {title}
         {count !== undefined && <span className="text-xs font-normal text-muted">{count}</span>}
       </h2>
@@ -37,7 +50,10 @@ export default function TodayRitualPage() {
   const completeTask = (t: Task) => {
     const previous = t.status
     updateTask(t.id, { status: 'done' })
-    toast({ message: `Done: ${t.title}`, action: { label: 'Undo', onClick: () => updateTask(t.id, { status: previous }) } })
+    toast({
+      message: `Done: ${t.title}`,
+      action: { label: 'Undo', onClick: () => updateTask(t.id, { status: previous }) },
+    })
   }
   const { jobs } = useJobs()
   const { habits, checks, toggleCheck, error: habitError } = useHabits()
@@ -47,7 +63,11 @@ export default function TodayRitualPage() {
 
   const plan = useMemo(() => buildTodayPlan(tasks, jobs, today), [tasks, jobs, today])
   const checkedToday = new Set(checks.filter((c) => c.date === today).map((c) => c.habitId))
-  const longDate = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
+  const longDate = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
 
   const taskRow = (t: Task, label?: string) => (
     <li key={t.id} className="flex min-h-[40px] items-center gap-3 border-b border-line py-1.5">
@@ -61,7 +81,11 @@ export default function TodayRitualPage() {
       </button>
       <span className="min-w-0 flex-1 truncate text-sm text-ink">{t.title}</span>
       {label && <span className="shrink-0 text-xs text-ochre">{label}</span>}
-      <span className={`shrink-0 rounded px-1.5 py-px text-[11px] font-medium ${PRIORITY_TONE[t.priority]}`}>{t.priority}</span>
+      <span
+        className={`shrink-0 rounded px-1.5 py-px text-[11px] font-medium ${PRIORITY_TONE[t.priority]}`}
+      >
+        {t.priority}
+      </span>
     </li>
   )
 
@@ -71,7 +95,13 @@ export default function TodayRitualPage() {
     if (!title || adding) return
     setAdding(true)
     // Keep the text if saving fails, so nothing typed is lost.
-    const saved = await addTask({ title, status: 'todo', priority: 'medium', category: 'general', dueDate: today })
+    const saved = await addTask({
+      title,
+      status: 'todo',
+      priority: 'medium',
+      category: 'general',
+      dueDate: today,
+    })
     setAdding(false)
     if (saved) setNewTask('')
   }
@@ -84,7 +114,10 @@ export default function TodayRitualPage() {
       <PageHeader icon={Sun} title="Today" description={longDate} />
 
       {error && (
-        <p role="alert" className="mb-6 rounded border border-bad/30 bg-bad/8 px-3 py-2 text-sm text-bad">
+        <p
+          role="alert"
+          className="mb-6 rounded border border-bad/30 bg-bad/8 px-3 py-2 text-sm text-bad"
+        >
           {error}. Please try again.
         </p>
       )}
@@ -105,18 +138,24 @@ export default function TodayRitualPage() {
 
       <Section id="today-tasks" title={dueCount ? 'Due' : 'Tasks'} count={dueCount || undefined}>
         <ul role="list">
-          {plan.overdue.map((t) => taskRow(t, `due ${relativeDayLabel(t.dueDate ?? today, today)}`))}
+          {plan.overdue.map((t) =>
+            taskRow(t, `due ${relativeDayLabel(t.dueDate ?? today, today)}`)
+          )}
           {plan.dueToday.map((t) => taskRow(t))}
         </ul>
         {dueCount === 0 && (
           <>
             <p className="py-2 text-sm text-sec">
-              Nothing is due today.{plan.suggested.length > 0 ? ' You could pick up one of these:' : ''}
+              Nothing is due today.
+              {plan.suggested.length > 0 ? ' You could pick up one of these:' : ''}
             </p>
             <ul role="list">{plan.suggested.map((t) => taskRow(t))}</ul>
           </>
         )}
-        <form onSubmit={(e) => void submitTask(e)} className="mt-1 flex items-center gap-3 rounded px-0.5 py-1.5 focus-within:ring-2 focus-within:ring-sage/40">
+        <form
+          onSubmit={(e) => void submitTask(e)}
+          className="mt-1 flex items-center gap-3 rounded px-0.5 py-1.5 focus-within:ring-2 focus-within:ring-sage/40"
+        >
           <Plus size={16} aria-hidden="true" className="shrink-0 text-muted" />
           <label htmlFor="today-new-task" className="sr-only">
             Add a task for today
@@ -141,7 +180,10 @@ export default function TodayRitualPage() {
       <Section id="today-habits" title="Habits">
         {habits.length === 0 ? (
           <p className="py-2 text-sm text-sec">
-            No habits yet. <Link to="/dashboard/habits" className="text-accent underline underline-offset-2">Add one</Link>
+            No habits yet.{' '}
+            <Link to="/dashboard/habits" className="text-accent underline underline-offset-2">
+              Add one
+            </Link>
           </p>
         ) : (
           <ul className="flex flex-wrap gap-2 pt-1" role="list">
@@ -154,10 +196,12 @@ export default function TodayRitualPage() {
                     aria-pressed={done}
                     onClick={() => void toggleCheck(h.id, today)}
                     className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3 text-sm transition-colors ${
-                      done ? 'border-sage bg-mist text-accent' : 'border-line text-sec hover:bg-hover hover:text-ink'
+                      done
+                        ? 'border-sage bg-mist text-accent'
+                        : 'border-line text-sec hover:bg-hover hover:text-ink'
                     }`}
                   >
-                    {done ? <Check size={14} aria-hidden="true" /> : h.emoji && <span aria-hidden="true">{h.emoji}</span>}
+                    {done && <Check size={14} aria-hidden="true" />}
                     {h.name}
                   </button>
                 </li>
@@ -171,17 +215,25 @@ export default function TodayRitualPage() {
         <Section id="today-followups" title="Follow-ups this week" count={plan.followUps.length}>
           <ul role="list">
             {plan.followUps.map((j) => (
-              <li key={j.id} className="flex min-h-[40px] items-center gap-3 border-b border-line py-1.5 text-sm">
+              <li
+                key={j.id}
+                className="flex min-h-[40px] items-center gap-3 border-b border-line py-1.5 text-sm"
+              >
                 <span className="min-w-0 flex-1 truncate text-ink">
                   {j.company} <span className="text-muted">· {j.role}</span>
                 </span>
-                <span className={`shrink-0 text-xs ${(j.followUpDate ?? today).slice(0, 10) <= today ? 'text-ochre' : 'text-muted'}`}>
+                <span
+                  className={`shrink-0 text-xs ${(j.followUpDate ?? today).slice(0, 10) <= today ? 'text-ochre' : 'text-muted'}`}
+                >
                   {relativeDayLabel(j.followUpDate ?? today, today)}
                 </span>
               </li>
             ))}
           </ul>
-          <Link to="/dashboard/jobs" className="mt-2 inline-block text-sm text-accent underline underline-offset-2">
+          <Link
+            to="/dashboard/jobs"
+            className="mt-2 inline-block text-sm text-accent underline underline-offset-2"
+          >
             Open the Job Tracker
           </Link>
         </Section>

@@ -31,18 +31,78 @@ export interface PaletteItem {
 
 // sublabel is a short description shown under each command in the palette
 const COMMANDS: PaletteItem[] = [
-  { id: 'home',     label: 'Home',          sublabel: 'Your daily overview',       icon: LayoutDashboard, path: '/dashboard' },
-  { id: 'today',    label: 'Today',         sublabel: 'Plan your day',             icon: Sun,             path: '/dashboard/today' },
-  { id: 'tasks',    label: 'Tasks',         sublabel: 'Track what needs doing',    icon: CheckSquare,     path: '/dashboard/tasks' },
-  { id: 'prompts',  label: 'Prompts',       sublabel: 'Your AI prompt library',    icon: Sparkles,        path: '/dashboard/prompts' },
-  { id: 'projects', label: 'Projects',      sublabel: 'Document your work',        icon: FolderKanban,    path: '/dashboard/projects' },
-  { id: 'budget',   label: 'Budget',        sublabel: 'Income and expenses',       icon: Wallet,          path: '/dashboard/budget' },
-  { id: 'jobs',     label: 'Job Tracker',   sublabel: 'Applications & follow-ups', icon: Briefcase,       path: '/dashboard/jobs' },
-  { id: 'review',   label: 'Weekly Review', sublabel: 'Look back, plan ahead',     icon: CalendarCheck,   path: '/dashboard/review' },
-  { id: 'habits',   label: 'Habits',        sublabel: 'Daily streaks',             icon: Flame,           path: '/dashboard/habits' },
-  { id: 'oracle',   label: 'AI Assistant',  sublabel: 'Coming soon',               icon: Brain,           path: '/dashboard/oracle' },
-  { id: 'pages',    label: 'Pages',         sublabel: 'Notes, plans and docs',     icon: Files,           path: '/dashboard/pages' },
-  { id: 'settings', label: 'Settings',      sublabel: '',                          icon: Settings,        path: '/dashboard/settings' },
+  {
+    id: 'home',
+    label: 'Home',
+    sublabel: 'Your daily overview',
+    icon: LayoutDashboard,
+    path: '/dashboard',
+  },
+  { id: 'today', label: 'Today', sublabel: 'Plan your day', icon: Sun, path: '/dashboard/today' },
+  {
+    id: 'tasks',
+    label: 'Tasks',
+    sublabel: 'Track what needs doing',
+    icon: CheckSquare,
+    path: '/dashboard/tasks',
+  },
+  {
+    id: 'prompts',
+    label: 'Prompts',
+    sublabel: 'Your AI prompt library',
+    icon: Sparkles,
+    path: '/dashboard/prompts',
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    sublabel: 'Document your work',
+    icon: FolderKanban,
+    path: '/dashboard/projects',
+  },
+  {
+    id: 'budget',
+    label: 'Budget',
+    sublabel: 'Income and expenses',
+    icon: Wallet,
+    path: '/dashboard/budget',
+  },
+  {
+    id: 'jobs',
+    label: 'Job Tracker',
+    sublabel: 'Applications & follow-ups',
+    icon: Briefcase,
+    path: '/dashboard/jobs',
+  },
+  {
+    id: 'review',
+    label: 'Weekly Review',
+    sublabel: 'Look back, plan ahead',
+    icon: CalendarCheck,
+    path: '/dashboard/review',
+  },
+  {
+    id: 'habits',
+    label: 'Habits',
+    sublabel: 'Daily streaks',
+    icon: Flame,
+    path: '/dashboard/habits',
+  },
+  {
+    id: 'oracle',
+    label: 'AI Assistant',
+    sublabel: 'Coming soon',
+    icon: Brain,
+    path: '/dashboard/oracle',
+  },
+  {
+    id: 'pages',
+    label: 'Pages',
+    sublabel: 'Notes, plans and docs',
+    icon: Files,
+    path: '/dashboard/pages',
+  },
+  { id: 'settings', label: 'Settings', sublabel: '', icon: Settings, path: '/dashboard/settings' },
 ]
 
 interface CommandPaletteProps {
@@ -53,7 +113,11 @@ interface CommandPaletteProps {
   actions?: PaletteItem[]
 }
 
-export default function CommandPalette({ onClose, extraItems = [], actions = [] }: CommandPaletteProps) {
+export default function CommandPalette({
+  onClose,
+  extraItems = [],
+  actions = [],
+}: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -64,9 +128,7 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
     c.sublabel.toLowerCase().includes(q) ||
     Boolean(c.keywords?.toLowerCase().includes(q))
   const all = [...actions, ...COMMANDS, ...extraItems]
-  const filtered = q
-    ? all.filter(matches)
-    : [...actions, ...COMMANDS]
+  const filtered = q ? all.filter(matches) : [...actions, ...COMMANDS]
 
   const go = useCallback(
     (item: PaletteItem) => {
@@ -74,13 +136,13 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
       if (item.run) item.run()
       else navigate(item.path)
     },
-    [navigate, onClose],
+    [navigate, onClose]
   )
 
   // Capture the opener during the first render (autoFocus moves focus before effects run),
   // and return focus to it when the palette closes.
   const [opener] = useState(() =>
-    document.activeElement instanceof HTMLElement ? document.activeElement : null,
+    document.activeElement instanceof HTMLElement ? document.activeElement : null
   )
   useEffect(() => {
     return () => {
@@ -152,7 +214,9 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
             className="flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted outline-none"
             aria-label="Search and commands"
           />
-          <kbd className="shrink-0 rounded border border-line px-1.5 text-[11px] text-muted">Esc</kbd>
+          <kbd className="shrink-0 rounded border border-line px-1.5 text-[11px] text-muted">
+            Esc
+          </kbd>
         </div>
 
         <p className="sr-only" aria-live="polite">
@@ -170,30 +234,35 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
           className={filtered.length === 0 ? 'hidden' : 'max-h-80 overflow-y-auto p-1.5'}
         >
           {filtered.map((cmd, i) => (
-              <li
-                key={cmd.id}
-                id={`cmd-${cmd.id}`}
-                role="option"
-                aria-selected={i === active}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => go(cmd)}
-                className={`flex cursor-pointer items-center gap-3 rounded px-3 py-2 ${
-                  i === active ? 'bg-hover' : ''
-                }`}
-              >
-                <cmd.icon size={16} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-ink">{cmd.label}</span>
-                  {cmd.sublabel && <span className="block text-xs text-muted">{cmd.sublabel}</span>}
-                </span>
-                {i === active && <kbd className="text-[11px] text-muted">↵</kbd>}
-              </li>
+            <li
+              key={cmd.id}
+              id={`cmd-${cmd.id}`}
+              role="option"
+              aria-selected={i === active}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => go(cmd)}
+              className={`flex cursor-pointer items-center gap-3 rounded px-3 py-2 ${
+                i === active ? 'bg-hover' : ''
+              }`}
+            >
+              <cmd.icon
+                size={16}
+                strokeWidth={1.75}
+                className="shrink-0 text-muted"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm text-ink">{cmd.label}</span>
+                {cmd.sublabel && <span className="block text-xs text-muted">{cmd.sublabel}</span>}
+              </span>
+              {i === active && <kbd className="text-[11px] text-muted">Enter</kbd>}
+            </li>
           ))}
         </ul>
 
         <div className="flex gap-4 border-t border-line px-4 py-2 text-[11px] text-muted">
           <span>↑↓ to move</span>
-          <span>↵ to open</span>
+          <span>Enter to open</span>
           <span>Esc to close</span>
         </div>
       </div>

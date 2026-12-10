@@ -32,7 +32,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   {
     id: 'meeting',
     name: 'Meeting notes',
-    icon: '🗓️',
+    icon: 'calendar',
     description: 'Agenda, notes, decisions and action items',
     title: 'Meeting – {date}',
     tags: ['meeting'],
@@ -41,7 +41,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   {
     id: 'weekly-plan',
     name: 'Weekly plan',
-    icon: '🎯',
+    icon: 'target',
     description: 'Three priorities, the week’s schedule and a look back',
     title: 'Week of {date}',
     tags: ['planning'],
@@ -63,7 +63,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   {
     id: 'project-brief',
     name: 'Project brief',
-    icon: '🚀',
+    icon: 'rocket',
     description: 'Problem, goal, scope and first steps',
     title: 'Project brief',
     tags: ['project'],
@@ -83,7 +83,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   {
     id: 'interview-prep',
     name: 'Interview prep',
-    icon: '💼',
+    icon: 'briefcase',
     description: 'Company research, stories to tell and questions to ask',
     title: 'Interview prep – ',
     tags: ['career'],
@@ -102,7 +102,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   {
     id: 'reading-notes',
     name: 'Reading notes',
-    icon: '📚',
+    icon: 'book-open',
     description: 'Key ideas, quotes and what to try',
     title: 'Notes on ',
     tags: ['reading'],
@@ -111,7 +111,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
   {
     id: 'daily-journal',
     name: 'Daily journal',
-    icon: '🌿',
+    icon: 'leaf',
     description: 'A short morning plan and evening note',
     title: '{date}',
     tags: ['journal'],

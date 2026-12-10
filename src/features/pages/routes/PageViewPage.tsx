@@ -1,7 +1,8 @@
+import PageIcon from '@/features/pages/components/PageIcon'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { BlockNoteEditor } from '@blocknote/core'
-import { ChevronRight, Download, FilePlus2, FileText, Trash2, X } from 'lucide-react'
+import { ChevronRight, Download, FilePlus2, Trash2, X } from 'lucide-react'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useToast } from '@/hooks/useToast'
@@ -194,7 +195,7 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
               <li key={p.id} className="flex items-center gap-1">
                 <ChevronRight size={12} aria-hidden="true" />
                 <Link to={`/dashboard/pages/${p.id}`} className="max-w-[160px] truncate rounded px-1 hover:bg-hover hover:text-ink">
-                  {p.icon ? `${p.icon} ` : ''}
+                  {p.icon && <PageIcon icon={p.icon} size={12} className="mr-1 align-[-1px]" />}
                   {pageTitle(p)}
                 </Link>
               </li>
@@ -322,7 +323,7 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
                   className="flex min-h-[36px] items-center gap-2 rounded px-2 text-sm text-ink hover:bg-hover"
                 >
                   <span aria-hidden="true" className="w-5 text-center">
-                    {child.icon ?? <FileText size={15} className="inline text-muted" />}
+                    <PageIcon icon={child.icon} size={15} />
                   </span>
                   <span className="truncate underline decoration-line underline-offset-4">{pageTitle(child)}</span>
                 </Link>
