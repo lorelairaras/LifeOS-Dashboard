@@ -25,6 +25,7 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { isSupabaseConfigured } from '@/lib/supabase'
+import { clearDemoData } from '@/lib/demoStore'
 import DemoBadge from '@/components/DemoBadge'
 import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
 import { PagesProvider } from '@/features/pages/PagesProvider'
@@ -394,8 +395,7 @@ function DataLossNotice() {
       role="status"
     >
       <p className="text-xs text-sec">
-        <strong className="font-medium text-ink">Demo:</strong> This is a demo with example data. Changes are not
-        saved.{' '}
+        <strong className="font-medium text-ink">No account:</strong> your work is saved in this browser only. Back up or start blank in Settings.{' '}
         <a
           href="https://github.com/lorelairaras/LifeOS-Dashboard/blob/main/docs/deployment/personal-setup-guide_v0.1.0.md"
           target="_blank"
@@ -404,6 +404,17 @@ function DataLossNotice() {
         >
           Set up your own dashboard
         </a>
+        {' '}
+        <button
+          type="button"
+          onClick={() => {
+            clearDemoData()
+            window.location.reload()
+          }}
+          className="text-accent underline underline-offset-2 hover:text-accent-hover"
+        >
+          Reset demo data
+        </button>
       </p>
       <button
         type="button"

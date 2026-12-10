@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import { fromDb, toDb, toDbUpdate } from '@/lib/supabaseHelpers'
 import { useAuth } from '@/hooks/useAuth'
 import { DEMO_JOBS } from '@/data/mockData'
+import { readDemoList } from '@/lib/demoStore'
+import { useDemoSave } from '@/hooks/useDemoSave'
 
 export type JobInput = {
   company: string
@@ -44,14 +46,18 @@ export function useJobs() {
   const { user } = useAuth()
   const [jobs, dispatch] = useReducer(jobsReducer, [])
   const [loading, setLoading] = useState(true)
+  // True only once demo rows are in state; guards the browser save (see useDemoSave).
+  const [demoReady, setDemoReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!isSupabaseConfigured || !user) {
-      dispatch({ type: 'SET', payload: DEMO_JOBS })
+      dispatch({ type: 'SET', payload: readDemoList('jobs', DEMO_JOBS) })
+      setDemoReady(true)
       setLoading(false)
       return
     }
+    setDemoReady(false)
     setLoading(true)
     supabase
       .from('job_applications')
@@ -69,6 +75,8 @@ export function useJobs() {
         setLoading(false)
       })
   }, [user])
+
+  useDemoSave('jobs', jobs, demoReady && (!isSupabaseConfigured || !user))
 
   const addJob = useCallback(
     async (input: JobInput) => {

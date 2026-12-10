@@ -4,6 +4,8 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 import { fromDb, toDb, toDbUpdate } from '@/lib/supabaseHelpers'
 import { useAuth } from '@/hooks/useAuth'
 import { DEMO_TASKS } from '@/data/mockData'
+import { readDemoList } from '@/lib/demoStore'
+import { useDemoSave } from '@/hooks/useDemoSave'
 
 export type TaskInput = {
   title: string
@@ -42,14 +44,18 @@ export function useTasks() {
   const { user } = useAuth()
   const [tasks, dispatch] = useReducer(tasksReducer, [])
   const [loading, setLoading] = useState(true)
+  // True only once demo rows are in state; guards the browser save (see useDemoSave).
+  const [demoReady, setDemoReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!isSupabaseConfigured || !user) {
-      dispatch({ type: 'SET', payload: DEMO_TASKS })
+      dispatch({ type: 'SET', payload: readDemoList('tasks', DEMO_TASKS) })
+      setDemoReady(true)
       setLoading(false)
       return
     }
+    setDemoReady(false)
     setLoading(true)
     supabase
       .from('tasks')
@@ -64,6 +70,8 @@ export function useTasks() {
         setLoading(false)
       })
   }, [user])
+
+  useDemoSave('tasks', tasks, demoReady && (!isSupabaseConfigured || !user))
 
   const addTask = useCallback(
     async (input: TaskInput) => {

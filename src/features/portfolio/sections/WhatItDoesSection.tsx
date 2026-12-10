@@ -27,7 +27,7 @@ const spotlights: Spotlight[] = [
   {
     id: 'tasks',
     title: 'Plan the week on a board',
-    body: 'Every list works as a table or a board. Switch views with one key and tick things off where you see them.',
+    body: 'Every list works as a table or a board. Switch views in one click and tick things off where you see them.',
     facts: ['Table and board views', 'Due dates that flag today', 'Priorities and status tags'],
     route: 'tasks',
     linkLabel: 'Open Tasks',
@@ -36,7 +36,7 @@ const spotlights: Spotlight[] = [
   {
     id: 'jobs',
     title: 'Keep a job search moving',
-    body: 'Track each application from saved to offer, with the follow-ups that are overdue pulled to the top.',
+    body: 'Track each application from saved to offer, with overdue follow-ups flagged so nothing slips.',
     facts: ['Pipeline by stage', 'Follow-up reminders', 'Notes per application'],
     route: 'jobs',
     linkLabel: 'Open Job Tracker',
@@ -50,7 +50,7 @@ export default function WhatItDoesSection() {
     <LandingSection
       id="what"
       title="What it does"
-      lede="Seven tools share one sidebar, one search and one look. These three carry most of the day."
+      lede="Seven tools share one sidebar and one look, with Ctrl+K to jump anywhere. These three carry most of the day."
     >
       <div className="flex flex-col gap-20 sm:gap-28">
         {spotlights.map((s, i) => (

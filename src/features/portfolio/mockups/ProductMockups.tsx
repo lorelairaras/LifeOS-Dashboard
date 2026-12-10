@@ -263,8 +263,8 @@ export function PipelineMockup() {
       <div className="px-5 py-5">
         <div className="grid grid-cols-3 gap-2.5">
           {pipeline.map((p) => (
-            <div key={p.stage} className="rounded-panel border border-line bg-card p-3">
-              <Tag tone={p.tone}>{p.stage}</Tag>
+            <div key={p.stage} className="min-w-0 overflow-hidden rounded-panel border border-line bg-card p-2.5 sm:p-3">
+              <span className="block truncate"><Tag tone={p.tone}>{p.stage}</Tag></span>
               <div className="mt-2 font-display text-[28px] font-semibold leading-none text-ink">{p.count}</div>
               <div className="mt-2 space-y-0.5 text-[11px] text-sec">
                 {p.companies.map((c) => (

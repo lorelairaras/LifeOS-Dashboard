@@ -44,7 +44,7 @@ export const caseStudies: CaseStudy[] = [
       'Documented over 30 artefacts before writing a single line of code - requirements, architecture, data models, and QA plans.',
       'TypeScript strict mode with zero lint warnings from day one.',
       'A Notion-style block editor with nested pages, loaded only when a page opens so the landing stays light.',
-      'More than 130 Playwright tests on desktop and a Pixel 5 profile, run before every release to main.',
+      'About 140 Playwright checks on desktop and a phone profile, plus typecheck, lint and unit tests in CI on every push.',
     ],
     githubUrl: 'https://github.com/lorelairaras/LifeOS-Dashboard',
     liveDemoUrl: 'https://lorelairaras.github.io/LifeOS-Dashboard/',
