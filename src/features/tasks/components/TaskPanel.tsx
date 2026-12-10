@@ -1,5 +1,6 @@
 import SidePanel from '@/components/SidePanel'
 import { useToast } from '@/hooks/useToast'
+import { useFrozenRow } from '@/hooks/useFrozenRow'
 import { revertIfUnchanged } from '@/lib/editUndo'
 import type { Task } from '@/types'
 import { useTasks, type TaskInput } from '../hooks/useTasks'
@@ -10,6 +11,8 @@ export default function TaskPanel({ id, onClose }: { id: string | null; onClose:
   const { tasks, updateTask } = useTasks()
   const toast = useToast()
   const row = id ? tasks.find((r) => r.id === id) : undefined
+  // The form starts from a copy that holds still while the user types (see useFrozenRow).
+  const { frozen, formKey, refresh } = useFrozenRow(id, row)
 
   const save = (data: TaskInput) => {
     if (!row) return
@@ -19,7 +22,10 @@ export default function TaskPanel({ id, onClose }: { id: string | null; onClose:
       message: 'Changes saved',
       action: {
         label: 'Undo',
-        onClick: () => updateTask(before.id, revertIfUnchanged(before, data)),
+        onClick: () => {
+          updateTask(before.id, revertIfUnchanged(before, data))
+          refresh() // show the restored values if this record is still open
+        },
       },
     })
   }
@@ -31,8 +37,8 @@ export default function TaskPanel({ id, onClose }: { id: string | null; onClose:
       onClose={onClose}
       recordKey={id ?? undefined}
     >
-      {row ? (
-        <TaskForm key={row.id} initialTask={row} onSubmit={save} onCancel={onClose} />
+      {row && frozen ? (
+        <TaskForm key={formKey} initialTask={frozen} onSubmit={save} onCancel={onClose} />
       ) : (
         <p className="text-sm text-sec">This item no longer exists.</p>
       )}

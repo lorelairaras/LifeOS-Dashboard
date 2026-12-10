@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
 interface SidePanelProps {
@@ -10,24 +10,44 @@ interface SidePanelProps {
   children: React.ReactNode
 }
 
+const WIDE = '(min-width: 1024px)'
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE)
+    const on = () => setWide(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return wide
+}
+
 /**
- * A panel on the right that shows one record beside the page (LIFE-PANEL-001).
- * Wide screens: 440 px, no overlay and no focus trap, so the page stays usable.
- * Below 768 px it fills the screen. Escape inside the panel and the Close button close it.
+ * Shows one record beside the page (LIFE-PANEL-001).
+ * From 1024 px: a 440 px column on the right. It is not modal; the dashboard's main area makes
+ * room for it (`html[data-panel-open]`), so nothing on the page is hidden behind it.
+ * Below 1024 px: full screen and modal, with focus kept inside (WCAG 2.4.3, 2.4.11).
+ * Escape inside it and the Close button close it.
  */
 export default function SidePanel({ open, title, onClose, recordKey, children }: SidePanelProps) {
   const headingId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const wide = useWide()
 
-  // Capture what had focus at the moment the panel opens, during render: children may move
-  // focus during commit, before any effect runs.
+  // What to return focus to on close, captured during render: children may move focus during
+  // commit. Re-captured when the record switches from outside the panel (clicking another row).
   const openerRef = useRef<HTMLElement | null>(null)
-  const wasOpen = useRef(false)
-  if (open !== wasOpen.current) {
-    wasOpen.current = open
-    if (open && document.activeElement instanceof HTMLElement) {
-      openerRef.current = document.activeElement
+  const seen = useRef<{ open: boolean; key?: string }>({ open: false })
+  if (open !== seen.current.open || (open && recordKey !== seen.current.key)) {
+    const active = document.activeElement
+    if (open && active instanceof HTMLElement && !panelRef.current?.contains(active)) {
+      openerRef.current = active
     }
+    seen.current = { open, key: recordKey }
   }
 
   useEffect(() => {
@@ -41,20 +61,45 @@ export default function SidePanel({ open, title, onClose, recordKey, children }:
     }
   }, [open])
 
+  // Wide screens: tell the layout to make room.
+  useEffect(() => {
+    if (!open || !wide) return
+    document.documentElement.setAttribute('data-panel-open', '')
+    return () => document.documentElement.removeAttribute('data-panel-open')
+  }, [open, wide])
+
   if (!open) return null
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      onClose()
+      return
+    }
+    // Narrow screens: the panel covers the page, so Tab cycles inside it.
+    if (e.key !== 'Tab' || wide || !panelRef.current) return
+    const items = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE))
+    if (!items.length) return
+    const first = items[0]
+    const last = items[items.length - 1]
+    const active = document.activeElement
+    if (e.shiftKey && (active === first || active === headingRef.current)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault()
+      first.focus()
+    }
+  }
 
   return (
     <div
+      ref={panelRef}
       role="dialog"
-      aria-modal="false"
+      aria-modal={wide ? 'false' : 'true'}
       aria-labelledby={headingId}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation()
-          onClose()
-        }
-      }}
-      className="fixed inset-0 z-[45] flex flex-col bg-card md:inset-y-0 md:left-auto md:right-0 md:w-[440px] md:border-l md:border-line md:shadow-xl"
+      onKeyDown={onKeyDown}
+      className="fixed inset-0 z-[45] flex flex-col bg-card lg:inset-y-0 lg:left-auto lg:right-0 lg:w-[440px] lg:border-l lg:border-line lg:shadow-xl"
     >
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
         <h2

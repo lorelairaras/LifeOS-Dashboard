@@ -68,12 +68,18 @@ export default function CalendarPage() {
   const rawDate = params.get('date')
   const date = isIsoDate(rawDate) ? rawDate : today
   const toast = useToast()
-  const taskPanel = usePanelParam('task')
-  const jobPanel = usePanelParam('job')
+  // One panel at a time: `?open=task:<id>` or `?open=job:<id>`.
+  const panel = usePanelParam()
   const openers = useMemo(
-    () => ({ task: taskPanel.open, job: jobPanel.open }),
-    [taskPanel.open, jobPanel.open]
+    () => ({
+      task: (id: string) => panel.open(`task:${id}`),
+      job: (id: string) => panel.open(`job:${id}`),
+    }),
+    [panel]
   )
+  const [openKind, openRecord] = (panel.openId ?? '').split(':')
+  const openTaskId = openKind === 'task' && openRecord ? openRecord : null
+  const openJobId = openKind === 'job' && openRecord ? openRecord : null
 
   // After a control that disappears or disables itself (a month cell, Today), focus moves to the
   // panel so keyboard and screen-reader users do not land back at the top of the page.
@@ -86,7 +92,13 @@ export default function CalendarPage() {
   }, [focusPanel, view, date])
 
   const go = (next: { view?: View; date?: string }, moveFocus = false) => {
-    setParams({ view: next.view ?? view, date: next.date ?? date })
+    // Keeps other parameters, so an open side panel stays open while you move around.
+    setParams((prev) => {
+      const p = new URLSearchParams(prev)
+      p.set('view', next.view ?? view)
+      p.set('date', next.date ?? date)
+      return p
+    })
     if (moveFocus) setFocusPanel(true)
   }
 
@@ -237,8 +249,8 @@ export default function CalendarPage() {
           )}
         </div>
 
-        <TaskPanel id={taskPanel.openId} onClose={taskPanel.close} />
-        <JobPanel id={jobPanel.openId} onClose={jobPanel.close} />
+        <TaskPanel id={openTaskId} onClose={panel.close} />
+        <JobPanel id={openJobId} onClose={panel.close} />
       </div>
     </PanelOpeners.Provider>
   )

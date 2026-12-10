@@ -336,7 +336,8 @@ function DashboardShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-14"
+          // An open side panel (LIFE-PANEL-001) takes 440 px on the right; the page makes room for it.
+          className="flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-14 lg:[html[data-panel-open]_&]:pr-[488px]"
         >
           <Suspense
             fallback={

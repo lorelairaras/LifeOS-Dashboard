@@ -117,7 +117,14 @@ export default function TasksPage() {
       setEditingTask(null)
       setNewStatus(undefined)
       setFormOpen(true)
-      setParams({}, { replace: true })
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          next.delete('new')
+          return next
+        },
+        { replace: true }
+      )
     }
   }, [params, setParams])
 
