@@ -6,6 +6,7 @@ const mod = isMac ? '⌘' : 'Ctrl'
 const SHORTCUTS: { keys: string[]; does: string }[] = [
   { keys: [mod, 'K'], does: 'Search pages and modules, or run an action such as New page or New task' },
   { keys: [mod, '/'], does: 'Show these shortcuts' },
+  { keys: [isMac ? '⌥' : 'Alt', 'C'], does: 'Quick capture: write down a task, note or idea' },
   { keys: [mod, 'Z'], does: 'Undo the last delete, move or tick while its message is showing' },
   { keys: ['Esc'], does: 'Close a dialog, menu or search' },
   { keys: ['↑', '↓', 'Enter'], does: 'Move through search results and open one' },

@@ -4,6 +4,7 @@ import { descendantIds } from './pageTree'
 export type PageAction =
   | { type: 'SET'; payload: Page[] }
   | { type: 'ADD'; payload: Page }
+  | { type: 'ADD_MANY'; payload: Page[] }
   | { type: 'UPDATE'; payload: { id: string; changes: Partial<Page> } }
   /** Removes the page and every page below it (mirrors ON DELETE CASCADE). */
   | { type: 'DELETE'; payload: string }
@@ -14,6 +15,8 @@ export function pagesReducer(state: Page[], action: PageAction): Page[] {
       return action.payload
     case 'ADD':
       return [...state, action.payload]
+    case 'ADD_MANY':
+      return [...state, ...action.payload]
     case 'UPDATE':
       return state.map((p) => (p.id === action.payload.id ? { ...p, ...action.payload.changes } : p))
     case 'DELETE': {

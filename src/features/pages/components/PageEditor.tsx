@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Block, BlockNoteEditor, PartialBlock } from '@blocknote/core'
 import { useCreateBlockNote } from '@blocknote/react'
+import { useNavigate } from 'react-router-dom'
 import { BlockNoteView } from '@blocknote/ariakit'
 import '@blocknote/ariakit/style.css'
 import '../editorTheme.css'
@@ -26,7 +27,9 @@ interface PageEditorProps {
 export default function PageEditor({ page, onSave, onReady, onFirstEdit }: PageEditorProps) {
   const { theme } = useTheme()
   const initialContent =
-    Array.isArray(page.content) && page.content.length > 0 ? (page.content as PartialBlock[]) : undefined
+    Array.isArray(page.content) && page.content.length > 0
+      ? (page.content as PartialBlock[])
+      : undefined
 
   const editor = useCreateBlockNote({ initialContent })
 
@@ -73,23 +76,48 @@ export default function PageEditor({ page, onSave, onReady, onFirstEdit }: PageE
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor])
 
+  // A plain click on a link to another LifeOS page opens it here, like Notion (imported notes
+  // link to each other). Ctrl/Cmd/Shift-click and web links keep the browser's own behaviour.
+  const navigate = useNavigate()
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const prefix = `${import.meta.env.BASE_URL}dashboard/pages/`
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const a = (e.target as HTMLElement | null)?.closest('a[href]')
+      const href = a?.getAttribute('href')
+      if (!href) return
+      const url = new URL(href, window.location.href)
+      if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix)) return
+      e.preventDefault()
+      e.stopPropagation()
+      navigate(url.pathname.slice(import.meta.env.BASE_URL.length - 1))
+    }
+    el.addEventListener('click', onClick, true)
+    return () => el.removeEventListener('click', onClick, true)
+  }, [navigate])
+
   return (
-    <BlockNoteView
-      editor={editor}
-      theme={theme}
-      data-testid="page-editor"
-      onChange={() => {
-        if (converting.current) return
-        if (!edited.current) {
-          edited.current = true
-          onFirstEdit?.()
-        }
-        if (timer.current) clearTimeout(timer.current)
-        timer.current = setTimeout(() => {
-          timer.current = null
-          onSaveRef.current(editor.document)
-        }, SAVE_DELAY_MS)
-      }}
-    />
+    <div ref={wrap}>
+      <BlockNoteView
+        editor={editor}
+        theme={theme}
+        data-testid="page-editor"
+        onChange={() => {
+          if (converting.current) return
+          if (!edited.current) {
+            edited.current = true
+            onFirstEdit?.()
+          }
+          if (timer.current) clearTimeout(timer.current)
+          timer.current = setTimeout(() => {
+            timer.current = null
+            onSaveRef.current(editor.document)
+          }, SAVE_DELAY_MS)
+        }}
+      />
+    </div>
   )
 }

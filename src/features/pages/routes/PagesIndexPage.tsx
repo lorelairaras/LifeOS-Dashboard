@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FileText, Files, Plus, Search, Trash2 } from 'lucide-react'
+import { FileText, Files, FolderInput, Plus, Search, Trash2 } from 'lucide-react'
+import ImportFolderDialog from '@/features/pages/components/ImportFolderDialog'
 import PageHeader from '@/components/PageHeader'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
@@ -24,6 +25,7 @@ export default function PagesIndexPage() {
   const { pages, loading, error, createPage, deletePage, restorePages } = usePages()
   const toast = useToast()
   const [query, setQuery] = useState('')
+  const [importing, setImporting] = useState(false)
   const [tag, setTag] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Page | null>(null)
 
@@ -69,6 +71,10 @@ export default function PagesIndexPage() {
             className="h-9 w-full rounded border border-line bg-card pl-8 pr-3 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
         </div>
+        <Button variant="secondary" onClick={() => setImporting(true)}>
+          <FolderInput size={15} aria-hidden="true" />
+          Import folder
+        </Button>
         <Button onClick={newPage}>
           <Plus size={15} aria-hidden="true" />
           New page
@@ -193,6 +199,7 @@ export default function PagesIndexPage() {
           setDeleting(null)
         }}
       />
+      <ImportFolderDialog isOpen={importing} onClose={() => setImporting(false)} />
     </div>
   )
 }

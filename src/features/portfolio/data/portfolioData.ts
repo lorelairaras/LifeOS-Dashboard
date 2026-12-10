@@ -40,12 +40,7 @@ export const caseStudies: CaseStudy[] = [
     problem: 'Most developer portfolios go stale quickly because they serve only a passive showcase purpose. A portfolio with no daily utility gets no daily maintenance.',
     solution: 'Combine the public portfolio with a private productivity dashboard so the system earns daily use and stays current.',
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Playwright', 'GitHub Pages'],
-    highlights: [
-      'Documented over 30 artefacts before writing a single line of code - requirements, architecture, data models, and QA plans.',
-      'TypeScript strict mode with zero lint warnings from day one.',
-      'A Notion-style block editor with nested pages, loaded only when a page opens so the landing stays light.',
-      'About 140 Playwright checks on desktop and a phone profile, plus typecheck, lint and unit tests in CI on every push.',
-    ],
+    highlights: [],
     githubUrl: 'https://github.com/lorelairaras/LifeOS-Dashboard',
     liveDemoUrl: 'https://lorelairaras.github.io/LifeOS-Dashboard/',
     featured: true,

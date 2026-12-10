@@ -12,7 +12,11 @@ export default function CaseStudiesSection() {
     >
       <div className="flex flex-col gap-16">
         {caseStudies.map((cs) => (
-          <article key={cs.id} aria-labelledby={`cs-${cs.id}`} className="grid gap-10 lg:grid-cols-12">
+          <article
+            key={cs.id}
+            aria-labelledby={`cs-${cs.id}`}
+            className="grid gap-10 lg:grid-cols-12"
+          >
             <div className="lg:col-span-5">
               <h3 id={`cs-${cs.id}`} className="font-display text-2xl font-medium text-ink">
                 {cs.title}
@@ -55,16 +59,28 @@ export default function CaseStudiesSection() {
             </div>
 
             <div className="lg:col-span-7">
-              <ol className="border-t border-line" role="list" aria-label="What went into it">
-                {cs.highlights.map((h) => (
-                  <li key={h} className="border-b border-line py-4 text-[15px] leading-relaxed text-ink">
-                    {h}
-                  </li>
-                ))}
-              </ol>
-              <ul className="mt-5 flex flex-wrap gap-1.5" role="list" aria-label={`${cs.title} tech stack`}>
+              {cs.highlights.length > 0 && (
+                <ol className="border-t border-line" role="list" aria-label="What went into it">
+                  {cs.highlights.map((h) => (
+                    <li
+                      key={h}
+                      className="border-b border-line py-4 text-[15px] leading-relaxed text-ink"
+                    >
+                      {h}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <ul
+                className="mt-5 flex flex-wrap gap-1.5"
+                role="list"
+                aria-label={`${cs.title} tech stack`}
+              >
                 {cs.techStack.map((tech) => (
-                  <li key={tech} className="rounded bg-card px-2 py-0.5 text-xs text-sec ring-1 ring-line">
+                  <li
+                    key={tech}
+                    className="rounded bg-card px-2 py-0.5 text-xs text-sec ring-1 ring-line"
+                  >
                     {tech}
                   </li>
                 ))}
