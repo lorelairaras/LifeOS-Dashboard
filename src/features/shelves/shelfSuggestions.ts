@@ -24,7 +24,11 @@ export function unitOf(config: ShelfConfig, item: ShelfItem): string | undefined
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Suggestions for `today` (local YYYY-MM-DD). */
-export function suggestFromShelf(config: ShelfConfig, items: ShelfItem[], today: string): ShelfSuggestion[] {
+export function suggestFromShelf(
+  config: ShelfConfig,
+  items: ShelfItem[],
+  today: string
+): ShelfSuggestion[] {
   const out: ShelfSuggestion[] = []
   const used = new Set<string>()
   const push = (item: ShelfItem, rule: ShelfRule, reason: string) => {
@@ -36,7 +40,10 @@ export function suggestFromShelf(config: ShelfConfig, items: ShelfItem[], today:
 
   // S1 Continue: series in progress that are not finished, most recently touched first.
   items
-    .filter((i) => i.status === 'active' && unitOf(config, i) && (i.total === null || i.progress < i.total))
+    .filter(
+      (i) =>
+        i.status === 'active' && unitOf(config, i) && (i.total === null || i.progress < i.total)
+    )
     .sort((a, b) => since(a) - since(b))
     .slice(0, MAX_CONTINUE)
     .forEach((i) => {
@@ -47,8 +54,14 @@ export function suggestFromShelf(config: ShelfConfig, items: ShelfItem[], today:
     })
 
   // S2 Up next: the oldest items on the want list.
-  const wants = items.filter((i) => i.status === 'want').sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-  wants.slice(0, MAX_WANT).forEach((i) => push(i, 'want', `On your ${config.wantListName} list since ${shortDate(i.createdAt)}`))
+  const wants = items
+    .filter((i) => i.status === 'want')
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  wants
+    .slice(0, MAX_WANT)
+    .forEach((i) =>
+      push(i, 'want', `On your ${config.wantListName} list since ${shortDate(i.createdAt)}`)
+    )
 
   // S3 Your genre: a wanted item in a genre averaging 4+ over two or more rated items.
   const byGenre = new Map<string, ShelfItem[]>()
@@ -59,7 +72,11 @@ export function suggestFromShelf(config: ShelfConfig, items: ShelfItem[], today:
   }
   const genres = [...byGenre.entries()]
     .filter(([, list]) => list.length >= 2)
-    .map(([g, list]) => ({ g, avg: list.reduce((s, i) => s + (i.rating ?? 0), 0) / list.length, name: list[0].genre.trim() }))
+    .map(([g, list]) => ({
+      g,
+      avg: list.reduce((s, i) => s + (i.rating ?? 0), 0) / list.length,
+      name: list[0].genre.trim(),
+    }))
     .filter((x) => x.avg >= 4)
     .sort((a, b) => b.avg - a.avg)
   for (const { g, avg, name } of genres) {
@@ -69,9 +86,21 @@ export function suggestFromShelf(config: ShelfConfig, items: ShelfItem[], today:
 
   // S4 Revisit: rated 4–5 and not touched for two months; longest gap first.
   items
-    .filter((i) => (i.status === 'done' || i.status === 'active') && (i.rating ?? 0) >= 4 && i.lastTouched && since(i) >= REVISIT_DAYS)
+    .filter(
+      (i) =>
+        (i.status === 'done' || i.status === 'active' || i.status === 'paused') &&
+        (i.rating ?? 0) >= 4 &&
+        i.lastTouched &&
+        since(i) >= REVISIT_DAYS
+    )
     .sort((a, b) => since(b) - since(a))
-    .forEach((i) => push(i, 'revisit', `You rated it ${i.rating}/5; last ${config.touchedVerb} ${agoText(since(i))}`))
+    .forEach((i) =>
+      push(
+        i,
+        'revisit',
+        `You rated it ${i.rating}/5; last ${config.touchedVerb} ${agoText(since(i))}`
+      )
+    )
 
   return out
 }

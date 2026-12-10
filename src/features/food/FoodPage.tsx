@@ -32,7 +32,8 @@ function meta(e: FoodEntry): string {
 /** LIFE-FOOD-001: food you love, what to try next, and a light meal log. All on this device. */
 export default function FoodPage() {
   const toast = useToast()
-  const { entries, meals, error, addEntry, updateEntry, deleteEntry, logMeal, deleteMeal } = useFood()
+  const { entries, meals, error, addEntry, updateEntry, deleteEntry, logMeal, deleteMeal } =
+    useFood()
   const today = localIsoDate()
 
   const [tab, setTab] = useState<Tab>('next')
@@ -44,13 +45,19 @@ export default function FoodPage() {
   const [deleting, setDeleting] = useState<FoodEntry | null>(null)
 
   const suggestions = useMemo(() => suggestFood(entries, meals, today), [entries, meals, today])
-  const cuisines = useMemo(() => [...new Set(entries.map((e) => e.cuisine.trim()).filter(Boolean))].sort(), [entries])
+  const cuisines = useMemo(
+    () => [...new Set(entries.map((e) => e.cuisine.trim()).filter(Boolean))].sort(),
+    [entries]
+  )
 
   const list = useMemo(() => {
-    const rows = entries.filter((e) => (kind === 'all' || e.kind === kind) && (status === 'all' || e.status === status))
+    const rows = entries.filter(
+      (e) => (kind === 'all' || e.kind === kind) && (status === 'all' || e.status === status)
+    )
     const by: Record<Sort, (a: FoodEntry, b: FoodEntry) => number> = {
       rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || a.name.localeCompare(b.name),
-      recent: (a, b) => (b.lastHad ?? '').localeCompare(a.lastHad ?? '') || a.name.localeCompare(b.name),
+      recent: (a, b) =>
+        (b.lastHad ?? '').localeCompare(a.lastHad ?? '') || a.name.localeCompare(b.name),
       name: (a, b) => a.name.localeCompare(b.name),
     }
     return rows.sort(by[sort])
@@ -71,7 +78,10 @@ export default function FoodPage() {
       toast({ message: `Saved ${data.name}` })
     } else {
       addEntry(data)
-      toast({ message: data.status === 'want' ? `Added ${data.name} to want to try` : `Added ${data.name}` })
+      toast({
+        message:
+          data.status === 'want' ? `Added ${data.name} to want to try` : `Added ${data.name}`,
+      })
     }
     setEditing(null)
   }
@@ -96,11 +106,18 @@ export default function FoodPage() {
         icon={UtensilsCrossed}
         title="Food"
         description="What you love, what to try next, and what you ate."
-        action={{ label: 'Add food', onClick: () => setEditing('new'), icon: <Plus size={16} aria-hidden="true" /> }}
+        action={{
+          label: 'Add food',
+          onClick: () => setEditing('new'),
+          icon: <Plus size={16} aria-hidden="true" />,
+        }}
       />
 
       {error && (
-        <div role="alert" className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error">
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error"
+        >
           {error}
         </div>
       )}
@@ -122,14 +139,15 @@ export default function FoodPage() {
       </Tabs>
 
       {tab === 'next' && (
-        <section {...tabPanelProps(TABS_ID, 'next')} aria-label="Next up" className="outline-none">
+        <section {...tabPanelProps(TABS_ID, 'next')} className="outline-none">
           {suggestions.length === 0 ? (
             <div className="rounded-panel border border-dashed border-line px-6 py-10">
               <Sparkles size={28} className="mb-3 text-muted" aria-hidden="true" />
               <h2 className="text-base font-medium text-ink">No suggestions yet</h2>
               <p className="mt-1 max-w-prose text-sm text-sec">
-                Suggestions come from your own list: things you want to try, favourites you haven't had in three weeks, cuisines you rate
-                highly, and food groups your week is short of. Add a few dishes and rate them to get started.
+                Suggestions come from your own list: things you want to try, favourites you haven't
+                had in three weeks, cuisines you rate highly, and food groups your week is short of.
+                Add a few dishes and rate them to get started.
               </p>
               <Button className="mt-4" onClick={() => setEditing('new')}>
                 Add food
@@ -138,7 +156,10 @@ export default function FoodPage() {
           ) : (
             <ol className="grid gap-3 sm:grid-cols-2" aria-label="Suggestions">
               {suggestions.map((s) => (
-                <li key={s.entry.id} className="flex flex-col rounded-panel border border-line bg-card p-4">
+                <li
+                  key={s.entry.id}
+                  className="flex flex-col rounded-panel border border-line bg-card p-4"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="truncate text-[15px] font-medium text-ink">{s.entry.name}</h2>
@@ -148,10 +169,19 @@ export default function FoodPage() {
                   </div>
                   <p className="mt-3 flex-1 text-sm text-sec">{s.reason}</p>
                   <div className="mt-3 flex gap-2">
-                    <Button size="sm" onClick={() => setLogging({ foodId: s.entry.id })} aria-label={`Log ${s.entry.name} as a meal`}>
+                    <Button
+                      size="sm"
+                      onClick={() => setLogging({ foodId: s.entry.id })}
+                      aria-label={`Log ${s.entry.name} as a meal`}
+                    >
                       Log it
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setEditing(s.entry)} aria-label={`Edit ${s.entry.name}`}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setEditing(s.entry)}
+                      aria-label={`Edit ${s.entry.name}`}
+                    >
                       Edit
                     </Button>
                   </div>
@@ -163,7 +193,7 @@ export default function FoodPage() {
       )}
 
       {tab === 'list' && (
-        <section {...tabPanelProps(TABS_ID, 'list')} aria-label="Favourites" className="outline-none">
+        <section {...tabPanelProps(TABS_ID, 'list')} className="outline-none">
           <div className="mb-3 flex flex-wrap gap-2">
             <div className="w-40">
               <Select
@@ -205,10 +235,15 @@ export default function FoodPage() {
           </div>
           {list.length === 0 ? (
             <p className="rounded-panel border border-dashed border-line px-6 py-10 text-sm text-sec">
-              {entries.length === 0 ? 'Nothing here yet. Add a dish, restaurant or recipe you love or want to try.' : 'Nothing matches these filters.'}
+              {entries.length === 0
+                ? 'Nothing here yet. Add a dish, restaurant or recipe you love or want to try.'
+                : 'Nothing matches these filters.'}
             </p>
           ) : (
-            <ul className="divide-y divide-line rounded-panel border border-line bg-card" aria-label="Food list">
+            <ul
+              className="divide-y divide-line rounded-panel border border-line bg-card"
+              aria-label="Food list"
+            >
               {list.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                   <div className="min-w-0 flex-1">
@@ -222,15 +257,27 @@ export default function FoodPage() {
                       <>
                         <RatingStars value={e.rating} />
                         <span className="w-28 text-right">
-                          {e.lastHad ? `Had ${agoText(daysBetween(e.lastHad, today))}` : 'Not logged yet'}
+                          {e.lastHad
+                            ? `Had ${agoText(daysBetween(e.lastHad, today))}`
+                            : 'Not logged yet'}
                         </span>
                       </>
                     )}
                     <div className="flex">
-                      <button type="button" onClick={() => setEditing(e)} className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink" aria-label={`Edit ${e.name}`}>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(e)}
+                        className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink"
+                        aria-label={`Edit ${e.name}`}
+                      >
                         <Pencil size={15} aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => setDeleting(e)} className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink" aria-label={`Delete ${e.name}`}>
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(e)}
+                        className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink"
+                        aria-label={`Delete ${e.name}`}
+                      >
                         <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </div>
@@ -243,10 +290,12 @@ export default function FoodPage() {
       )}
 
       {tab === 'log' && (
-        <section {...tabPanelProps(TABS_ID, 'log')} aria-label="Meal log" className="space-y-6 outline-none">
+        <section {...tabPanelProps(TABS_ID, 'log')} className="space-y-6 outline-none">
           <div className="overflow-x-auto rounded-panel border border-line bg-card p-4">
             <table className="w-full min-w-[320px] text-sm">
-              <caption className="mb-2 text-left text-sm font-medium text-ink">Food groups this week</caption>
+              <caption className="mb-2 text-left text-sm font-medium text-ink">
+                Food groups this week
+              </caption>
               <thead>
                 <tr>
                   <th scope="col" className="w-24 text-left text-xs font-normal text-muted">
@@ -286,24 +335,40 @@ export default function FoodPage() {
           </div>
 
           {mealDays.length === 0 ? (
-            <p className="rounded-panel border border-dashed border-line px-6 py-10 text-sm text-sec">No meals in the last two weeks. Log one to start your week view.</p>
+            <p className="rounded-panel border border-dashed border-line px-6 py-10 text-sm text-sec">
+              No meals in the last two weeks. Log one to start your week view.
+            </p>
           ) : (
             mealDays.map((d) => (
               <div key={d}>
-                <h2 className="mb-2 text-sm font-medium text-ink">{d === today ? 'Today' : agoText(daysBetween(d, today)) === 'yesterday' ? 'Yesterday' : d}</h2>
-                <ul className="divide-y divide-line rounded-panel border border-line bg-card" aria-label={`Meals on ${d}`}>
+                <h2 className="mb-2 text-sm font-medium text-ink">
+                  {d === today
+                    ? 'Today'
+                    : agoText(daysBetween(d, today)) === 'yesterday'
+                      ? 'Yesterday'
+                      : d}
+                </h2>
+                <ul
+                  className="divide-y divide-line rounded-panel border border-line bg-card"
+                  aria-label={`Meals on ${d}`}
+                >
                   {recentMeals
                     .filter((m) => m.date === d)
                     .map((m) => (
                       <li key={m.id} className="flex items-center gap-3 px-4 py-2.5">
                         <span className="w-20 shrink-0 text-xs text-muted">{cap(m.meal)}</span>
                         <span className="min-w-0 flex-1 truncate text-sm text-ink">{m.what}</span>
-                        <span className="hidden truncate text-xs text-muted sm:inline">{m.groups.map(cap).join(', ')}</span>
+                        <span className="hidden truncate text-xs text-muted sm:inline">
+                          {m.groups.map(cap).join(', ')}
+                        </span>
                         <button
                           type="button"
                           onClick={() => {
                             const undo = deleteMeal(m.id)
-                            toast({ message: `Removed ${m.what}`, action: { label: 'Undo', onClick: undo } })
+                            toast({
+                              message: `Removed ${m.what}`,
+                              action: { label: 'Undo', onClick: undo },
+                            })
                           }}
                           className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink"
                           aria-label={`Remove ${m.what} on ${m.date}`}
@@ -319,14 +384,36 @@ export default function FoodPage() {
         </section>
       )}
 
-      <Modal isOpen={editing !== null} onClose={() => setEditing(null)} title={editing && editing !== 'new' ? 'Edit food' : 'Add food'} maxWidth="max-w-xl">
+      <Modal
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing && editing !== 'new' ? 'Edit food' : 'Add food'}
+        maxWidth="max-w-xl"
+      >
         {editing !== null && (
-          <FoodForm initial={editing === 'new' ? undefined : editing} cuisines={cuisines} onSubmit={saveEntry} onCancel={() => setEditing(null)} />
+          <FoodForm
+            initial={editing === 'new' ? undefined : editing}
+            cuisines={cuisines}
+            onSubmit={saveEntry}
+            onCancel={() => setEditing(null)}
+          />
         )}
       </Modal>
 
-      <Modal isOpen={logging !== null} onClose={() => setLogging(null)} title="Log a meal" maxWidth="max-w-xl">
-        {logging !== null && <MealForm entries={entries} foodId={logging.foodId} onSubmit={saveMeal} onCancel={() => setLogging(null)} />}
+      <Modal
+        isOpen={logging !== null}
+        onClose={() => setLogging(null)}
+        title="Log a meal"
+        maxWidth="max-w-xl"
+      >
+        {logging !== null && (
+          <MealForm
+            entries={entries}
+            foodId={logging.foodId}
+            onSubmit={saveMeal}
+            onCancel={() => setLogging(null)}
+          />
+        )}
       </Modal>
 
       <ConfirmDialog

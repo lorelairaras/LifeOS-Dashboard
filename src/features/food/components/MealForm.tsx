@@ -4,7 +4,14 @@ import FormField from '@/components/FormField'
 import Input from '@/components/Input'
 import Select from '@/components/Select'
 import { localIsoDate } from '@/features/habits/utils/dates'
-import { FOOD_GROUPS, MEAL_TIMES, type FoodEntry, type FoodGroup, type MealInput, type MealTime } from '../foodTypes'
+import {
+  FOOD_GROUPS,
+  MEAL_TIMES,
+  type FoodEntry,
+  type FoodGroup,
+  type MealInput,
+  type MealTime,
+} from '../foodTypes'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -32,7 +39,9 @@ export default function MealForm({ entries, foodId, onSubmit, onCancel }: MealFo
   const [what, setWhat] = useState(linkedAtStart?.name ?? '')
   const [link, setLink] = useState(foodId ?? '')
   const [groups, setGroups] = useState<FoodGroup[]>(
-    (linkedAtStart?.tags ?? []).filter((t): t is FoodGroup => (FOOD_GROUPS as readonly string[]).includes(t))
+    (linkedAtStart?.tags ?? []).filter((t): t is FoodGroup =>
+      (FOOD_GROUPS as readonly string[]).includes(t)
+    )
   )
   const [error, setError] = useState<string | undefined>()
 
@@ -56,15 +65,33 @@ export default function MealForm({ entries, foodId, onSubmit, onCancel }: MealFo
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <FormField label="What you ate" htmlFor="meal-what" error={error} required>
-        <Input id="meal-what" value={what} onChange={(e) => setWhat(e.target.value)} error={error} autoFocus placeholder="Chicken rice" />
+        <Input
+          id="meal-what"
+          value={what}
+          onChange={(e) => setWhat(e.target.value)}
+          error={error}
+          autoFocus
+          placeholder="Chicken rice"
+        />
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Date" htmlFor="meal-date">
-          <Input id="meal-date" type="date" value={date} max={localIsoDate()} onChange={(e) => setDate(e.target.value || localIsoDate())} />
+          <Input
+            id="meal-date"
+            type="date"
+            value={date}
+            max={localIsoDate()}
+            onChange={(e) => setDate(e.target.value || localIsoDate())}
+          />
         </FormField>
         <FormField label="Meal" htmlFor="meal-time">
-          <Select id="meal-time" value={meal} onChange={(e) => setMeal(e.target.value as MealTime)} options={MEAL_TIMES.map((m) => ({ value: m, label: cap(m) }))} />
+          <Select
+            id="meal-time"
+            value={meal}
+            onChange={(e) => setMeal(e.target.value as MealTime)}
+            options={MEAL_TIMES.map((m) => ({ value: m, label: cap(m) }))}
+          />
         </FormField>
       </div>
 
@@ -73,7 +100,10 @@ export default function MealForm({ entries, foodId, onSubmit, onCancel }: MealFo
           id="meal-link"
           value={link}
           onChange={(e) => onLink(e.target.value)}
-          options={[{ value: '', label: 'Not on the list' }, ...sorted.map((e) => ({ value: e.id, label: e.name }))]}
+          options={[
+            { value: '', label: 'Not on the list' },
+            ...sorted.map((e) => ({ value: e.id, label: e.name })),
+          ]}
         />
       </FormField>
 
@@ -92,7 +122,9 @@ export default function MealForm({ entries, foodId, onSubmit, onCancel }: MealFo
                 <input
                   type="checkbox"
                   checked={on}
-                  onChange={() => setGroups((prev) => (on ? prev.filter((x) => x !== g) : [...prev, g]))}
+                  onChange={() =>
+                    setGroups((prev) => (on ? prev.filter((x) => x !== g) : [...prev, g]))
+                  }
                   className="sr-only"
                 />
                 {cap(g)}

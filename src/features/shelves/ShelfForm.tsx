@@ -16,7 +16,8 @@ interface ShelfFormProps {
   onCancel: () => void
 }
 
-const wholeOrNull = (s: string) => (s.trim() === '' ? null : Math.max(0, Math.floor(Number(s)) || 0))
+const wholeOrNull = (s: string) =>
+  s.trim() === '' ? null : Math.max(0, Math.floor(Number(s)) || 0)
 
 /** Add or edit one item on a shelf (music, or watch and read). */
 export default function ShelfForm({ config, initial, genres, onSubmit, onCancel }: ShelfFormProps) {
@@ -42,7 +43,8 @@ export default function ShelfForm({ config, initial, genres, onSubmit, onCancel 
       setError('Give it a title.')
       return
     }
-    const totalN = unit ? wholeOrNull(total) : null
+    // A total of 0 means "not known yet", the same as an empty field.
+    const totalN = unit ? wholeOrNull(total) || null : null
     let progressN = unit ? (wholeOrNull(progress) ?? 0) : 0
     if (totalN !== null) progressN = Math.min(progressN, totalN)
     onSubmit({
@@ -57,19 +59,37 @@ export default function ShelfForm({ config, initial, genres, onSubmit, onCancel 
       lastTouched: initial?.lastTouched ?? null,
       where: where.trim(),
       notes: notes.trim(),
-      tags: [...new Set(tags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean))],
+      tags: [
+        ...new Set(
+          tags
+            .split(',')
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean)
+        ),
+      ],
     })
   }
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <FormField label="Title" htmlFor={`${id}-title`} error={error} required>
-        <Input id={`${id}-title`} value={title} onChange={(e) => setTitle(e.target.value)} error={error} autoFocus />
+        <Input
+          id={`${id}-title`}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          error={error}
+          autoFocus
+        />
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Kind" htmlFor={`${id}-kind`}>
-          <Select id={`${id}-kind`} value={kind} onChange={(e) => setKind(e.target.value)} options={config.kinds.map((k) => ({ value: k.id, label: k.label }))} />
+          <Select
+            id={`${id}-kind`}
+            value={kind}
+            onChange={(e) => setKind(e.target.value)}
+            options={config.kinds.map((k) => ({ value: k.id, label: k.label }))}
+          />
         </FormField>
         <FormField label="Status" htmlFor={`${id}-status`}>
           <Select
@@ -80,10 +100,19 @@ export default function ShelfForm({ config, initial, genres, onSubmit, onCancel 
           />
         </FormField>
         <FormField label={config.creatorLabel} htmlFor={`${id}-creator`}>
-          <Input id={`${id}-creator`} value={creator} onChange={(e) => setCreator(e.target.value)} />
+          <Input
+            id={`${id}-creator`}
+            value={creator}
+            onChange={(e) => setCreator(e.target.value)}
+          />
         </FormField>
         <FormField label={config.genreLabel} htmlFor={`${id}-genre`}>
-          <Input id={`${id}-genre`} value={genre} onChange={(e) => setGenre(e.target.value)} list={`${id}-genres`} />
+          <Input
+            id={`${id}-genre`}
+            value={genre}
+            onChange={(e) => setGenre(e.target.value)}
+            list={`${id}-genres`}
+          />
           <datalist id={`${id}-genres`}>
             {genres.map((g) => (
               <option key={g} value={g} />
@@ -92,8 +121,18 @@ export default function ShelfForm({ config, initial, genres, onSubmit, onCancel 
         </FormField>
         {unit && (
           <>
-            <FormField label={`${unit.charAt(0).toUpperCase() + unit.slice(1)}s done`} htmlFor={`${id}-progress`}>
-              <Input id={`${id}-progress`} type="number" inputMode="numeric" min={0} value={progress} onChange={(e) => setProgress(e.target.value)} />
+            <FormField
+              label={`${unit.charAt(0).toUpperCase() + unit.slice(1)}s done`}
+              htmlFor={`${id}-progress`}
+            >
+              <Input
+                id={`${id}-progress`}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={progress}
+                onChange={(e) => setProgress(e.target.value)}
+              />
             </FormField>
             <FormField label={`Total ${unit}s`} htmlFor={`${id}-total`}>
               <Input
@@ -110,18 +149,35 @@ export default function ShelfForm({ config, initial, genres, onSubmit, onCancel 
         )}
       </div>
 
-      {status !== 'want' && <RatingInput name={`${id}-rating`} value={rating} onChange={setRating} />}
+      {status !== 'want' && (
+        <RatingInput name={`${id}-rating`} value={rating} onChange={setRating} />
+      )}
 
       <FormField label="Where" htmlFor={`${id}-where`}>
-        <Input id={`${id}-where`} value={where} onChange={(e) => setWhere(e.target.value)} placeholder={config.wherePlaceholder} />
+        <Input
+          id={`${id}-where`}
+          value={where}
+          onChange={(e) => setWhere(e.target.value)}
+          placeholder={config.wherePlaceholder}
+        />
       </FormField>
 
       <FormField label="Tags" htmlFor={`${id}-tags`}>
-        <Input id={`${id}-tags`} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Separate with commas" />
+        <Input
+          id={`${id}-tags`}
+          value={tags}
+          onChange={(e) => setTags(e.target.value)}
+          placeholder="Separate with commas"
+        />
       </FormField>
 
       <FormField label="Notes" htmlFor={`${id}-notes`}>
-        <Textarea id={`${id}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+        <Textarea
+          id={`${id}-notes`}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={3}
+        />
       </FormField>
 
       <div className="flex justify-end gap-2 pt-2">

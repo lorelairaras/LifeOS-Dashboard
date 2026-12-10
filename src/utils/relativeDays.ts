@@ -16,8 +16,20 @@ export function agoText(days: number): string {
   return `${Math.floor(days / 30)} months ago`
 }
 
-/** "3 Nov" for a date or ISO timestamp. */
+/**
+ * "3 Nov" for a date or ISO timestamp. A plain date is shown as written; a timestamp (stored in
+ * UTC) is shown on the reader's local calendar day.
+ */
 export function shortDate(iso: string): string {
+  if (iso.length > 10) {
+    const t = new Date(iso)
+    if (!Number.isNaN(t.getTime()))
+      return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  }
   const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
 }

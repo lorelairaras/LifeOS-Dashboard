@@ -116,3 +116,46 @@ test.describe('Shelves', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('Undo order and meal removal', () => {
+  test('TC-SH-E04: undoing an older +1 after a newer one changes nothing; newest Undo steps back once', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/watch')
+    const card = page
+      .getByRole('list', { name: 'Suggestions' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Starlit Harbour' })
+    const plus = card.getByRole('button', { name: '+1 episode: Starlit Harbour' })
+    await plus.click()
+    await expect(card.getByText(/Episode 8 of 12 is next/)).toBeVisible()
+    await plus.click()
+    await expect(card.getByText(/Episode 9 of 12 is next/)).toBeVisible()
+    const toasts = page.getByRole('status').getByRole('button', { name: 'Undo' })
+    await toasts.first().click() // the older step
+    await expect(card.getByText(/Episode 9 of 12 is next/)).toBeVisible()
+    await toasts.last().click() // the newest step
+    await expect(card.getByText(/Episode 8 of 12 is next/)).toBeVisible()
+  })
+
+  test('TC-FD-E03: removing a linked meal takes it off the dish; Undo puts both back', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/food')
+    const counts = () =>
+      page.evaluate(() => {
+        const all = JSON.parse(localStorage.getItem('lifeos-demo-food-v1') ?? '[]') as {
+          id: string
+          timesHad: number
+        }[]
+        return all.find((e) => e.id === 'demo-food-4')?.timesHad
+      })
+    await page.getByRole('tab', { name: 'Meal log' }).click()
+    await page.getByRole('button', { name: /^Remove Shakshuka on / }).click()
+    await expect(page.getByRole('status').getByText('Removed Shakshuka')).toBeVisible()
+    await expect.poll(counts).toBe(1)
+    await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByRole('button', { name: /^Remove Shakshuka on / })).toBeVisible()
+    await expect.poll(counts).toBe(2)
+  })
+})

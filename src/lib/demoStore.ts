@@ -40,8 +40,10 @@ const SHELF_RULE: RowRule = {
   enums: { status: { allowed: ['want', 'active', 'done', 'paused', 'dropped'], fallback: 'want' } },
   check: (r) => {
     if (!wholeNumber(r.progress)) r.progress = 0
-    if (!wholeNumber(r.total)) r.total = null
-    if (!(Number.isInteger(r.rating) && (r.rating as number) >= 1 && (r.rating as number) <= 5)) r.rating = null
+    if (!wholeNumber(r.total) || r.total === 0) r.total = null
+    if (typeof r.total === 'number' && (r.progress as number) > r.total) r.progress = r.total
+    if (!(Number.isInteger(r.rating) && (r.rating as number) >= 1 && (r.rating as number) <= 5))
+      r.rating = null
     if (!(typeof r.lastTouched === 'string' && DATE.test(r.lastTouched))) r.lastTouched = null
     return true
   },

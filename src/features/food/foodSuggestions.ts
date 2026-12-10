@@ -21,7 +21,8 @@ const BALANCE_MIN_DAYS = 3
 
 export { agoText, daysBetween } from '@/utils/relativeDays'
 
-const byRating = (a: FoodEntry, b: FoodEntry) => (b.rating ?? 0) - (a.rating ?? 0) || a.name.localeCompare(b.name)
+const byRating = (a: FoodEntry, b: FoodEntry) =>
+  (b.rating ?? 0) - (a.rating ?? 0) || a.name.localeCompare(b.name)
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** Suggestions for `today` (local YYYY-MM-DD). */
@@ -44,12 +45,23 @@ export function suggestFood(entries: FoodEntry[], meals: Meal[], today: string):
   // R2 Missed favourite: rated 4–5, not had for three weeks; longest gap first.
   const gap = (e: FoodEntry) => (e.lastHad ? daysBetween(e.lastHad, today) : Infinity)
   entries
-    .filter((e) => e.status === 'tried' && (e.rating ?? 0) >= 4 && e.lastHad && gap(e) >= FAVOURITE_GAP_DAYS)
+    .filter(
+      (e) =>
+        e.status === 'tried' && (e.rating ?? 0) >= 4 && e.lastHad && gap(e) >= FAVOURITE_GAP_DAYS
+    )
     .sort((a, b) => gap(b) - gap(a))
-    .forEach((e) => push(e, 'favourite', `You rated it ${e.rating}/5 and last had it ${agoText(gap(e))}`))
+    .forEach((e) =>
+      push(e, 'favourite', `You rated it ${e.rating}/5 and last had it ${agoText(gap(e))}`)
+    )
 
   // R3 Favourite cuisine: average 4+ over two or more rated entries, nothing of it in two weeks.
   const cuisines = new Map<string, FoodEntry[]>()
+  // "Nothing of it in two weeks" counts every entry of the cuisine, rated or not.
+  const recentCuisines = new Set(
+    entries
+      .filter((e) => e.lastHad && daysBetween(e.lastHad, today) < CUISINE_GAP_DAYS)
+      .map((e) => e.cuisine.trim().toLowerCase())
+  )
   for (const e of entries) {
     const key = e.cuisine.trim().toLowerCase()
     if (!key || e.status !== 'tried' || e.rating === null) continue
@@ -58,11 +70,18 @@ export function suggestFood(entries: FoodEntry[], meals: Meal[], today: string):
   const cuisineRows = [...cuisines.values()]
     .filter((list) => list.length >= 2)
     .map((list) => ({ list, avg: list.reduce((s, e) => s + (e.rating ?? 0), 0) / list.length }))
-    .filter(({ list, avg }) => avg >= 4 && list.every((e) => !e.lastHad || daysBetween(e.lastHad, today) >= CUISINE_GAP_DAYS))
+    .filter(
+      ({ list, avg }) => avg >= 4 && !recentCuisines.has(list[0].cuisine.trim().toLowerCase())
+    )
     .sort((a, b) => b.avg - a.avg)
   for (const { list, avg } of cuisineRows) {
     const pick = [...list].sort(byRating).find((e) => !used.has(e.id))
-    if (pick) push(pick, 'cuisine', `You rate ${pick.cuisine.trim()} ${Math.round(avg * 10) / 10} on average and haven't had it in 2 weeks`)
+    if (pick)
+      push(
+        pick,
+        'cuisine',
+        `You rate ${pick.cuisine.trim()} ${Math.round(avg * 10) / 10} on average and haven't had it in 2 weeks`
+      )
   }
 
   // R4 Balance: a food group on fewer than 3 of the last 7 days, once any meal is logged that week.

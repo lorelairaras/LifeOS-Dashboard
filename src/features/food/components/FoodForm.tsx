@@ -5,9 +5,19 @@ import Input from '@/components/Input'
 import Select from '@/components/Select'
 import Textarea from '@/components/Textarea'
 import RatingInput from '@/components/RatingInput'
-import { FOOD_KINDS, type FoodEntry, type FoodInput, type FoodKind, type FoodStatus } from '../foodTypes'
+import {
+  FOOD_KINDS,
+  type FoodEntry,
+  type FoodInput,
+  type FoodKind,
+  type FoodStatus,
+} from '../foodTypes'
 
-const KIND_LABEL: Record<FoodKind, string> = { dish: 'Dish', restaurant: 'Restaurant', recipe: 'Recipe' }
+const KIND_LABEL: Record<FoodKind, string> = {
+  dish: 'Dish',
+  restaurant: 'Restaurant',
+  recipe: 'Recipe',
+}
 
 interface FoodFormProps {
   initial?: FoodEntry
@@ -45,14 +55,28 @@ export default function FoodForm({ initial, cuisines, onSubmit, onCancel }: Food
       lastHad: initial?.lastHad ?? null,
       where: where.trim(),
       notes: notes.trim(),
-      tags: [...new Set(tags.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean))],
+      tags: [
+        ...new Set(
+          tags
+            .split(',')
+            .map((t) => t.trim().toLowerCase())
+            .filter(Boolean)
+        ),
+      ],
     })
   }
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       <FormField label="Name" htmlFor="food-name" error={error} required>
-        <Input id="food-name" value={name} onChange={(e) => setName(e.target.value)} error={error} autoFocus placeholder="Khao soi" />
+        <Input
+          id="food-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={error}
+          autoFocus
+          placeholder="Khao soi"
+        />
       </FormField>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -65,7 +89,13 @@ export default function FoodForm({ initial, cuisines, onSubmit, onCancel }: Food
           />
         </FormField>
         <FormField label="Cuisine" htmlFor="food-cuisine">
-          <Input id="food-cuisine" value={cuisine} onChange={(e) => setCuisine(e.target.value)} list="food-cuisines" placeholder="Thai" />
+          <Input
+            id="food-cuisine"
+            value={cuisine}
+            onChange={(e) => setCuisine(e.target.value)}
+            list="food-cuisines"
+            placeholder="Thai"
+          />
           <datalist id="food-cuisines">
             {cuisines.map((c) => (
               <option key={c} value={c} />
@@ -81,10 +111,18 @@ export default function FoodForm({ initial, cuisines, onSubmit, onCancel }: Food
             <label
               key={s}
               className={`cursor-pointer rounded-full border px-3 py-1 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-sage ${
-                status === s ? 'border-sage bg-mist text-ink' : 'border-line text-sec hover:bg-hover'
+                status === s
+                  ? 'border-sage bg-mist text-ink'
+                  : 'border-line text-sec hover:bg-hover'
               }`}
             >
-              <input type="radio" name="food-status" checked={status === s} onChange={() => setStatus(s)} className="sr-only" />
+              <input
+                type="radio"
+                name="food-status"
+                checked={status === s}
+                onChange={() => setStatus(s)}
+                className="sr-only"
+              />
               {s === 'tried' ? 'Tried it' : 'Want to try'}
             </label>
           ))}
@@ -103,14 +141,26 @@ export default function FoodForm({ initial, cuisines, onSubmit, onCancel }: Food
       </FormField>
 
       <FormField label="Tags" htmlFor="food-tags">
-        <Input id="food-tags" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="vegetables, spicy" aria-describedby="food-tags-hint" />
+        <Input
+          id="food-tags"
+          value={tags}
+          onChange={(e) => setTags(e.target.value)}
+          placeholder="vegetables, spicy"
+          aria-describedby="food-tags-hint"
+        />
         <p id="food-tags-hint" className="text-xs text-muted">
-          Separate with commas. Add vegetables, fruit or protein to get it suggested when your week is short of them.
+          Separate with commas. Add vegetables, fruit or protein to get it suggested when your week
+          is short of them.
         </p>
       </FormField>
 
       <FormField label="Notes" htmlFor="food-notes">
-        <Textarea id="food-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
+        <Textarea
+          id="food-notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={3}
+        />
       </FormField>
 
       <div className="flex justify-end gap-2 pt-2">

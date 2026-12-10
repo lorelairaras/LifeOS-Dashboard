@@ -20,11 +20,23 @@ interface TabsProps<T extends string> {
 }
 
 /** Underlined tabs with arrow-key movement. Pair each panel with `tabPanelProps` (tabs.utils). */
-export default function Tabs<T extends string>({ tabs, value, onChange, label, idBase, children }: TabsProps<T>) {
+export default function Tabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+  label,
+  idBase,
+  children,
+}: TabsProps<T>) {
   const ids = tabs.map((t) => t.id)
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line">
-      <div role="tablist" aria-label={label} className="-mb-px flex gap-1 overflow-x-auto" onKeyDown={rovingKeyHandler(ids, value, onChange)}>
+      <div
+        role="tablist"
+        aria-label={label}
+        className="-mb-px flex gap-1 overflow-x-auto"
+        onKeyDown={rovingKeyHandler(ids, value, onChange)}
+      >
         {tabs.map((t) => {
           const active = t.id === value
           return (
@@ -34,15 +46,20 @@ export default function Tabs<T extends string>({ tabs, value, onChange, label, i
               type="button"
               role="tab"
               aria-selected={active}
-              aria-controls={`${idBase}-panel-${t.id}`}
+              // Only the active panel is rendered, so only the active tab points at one.
+              aria-controls={active ? `${idBase}-panel-${t.id}` : undefined}
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(t.id)}
               className={`flex min-h-[40px] shrink-0 items-center gap-1.5 border-b-2 px-2 text-sm transition-colors ${
-                active ? 'border-ink font-medium text-ink' : 'border-transparent text-muted hover:text-ink'
+                active
+                  ? 'border-ink font-medium text-ink'
+                  : 'border-transparent text-muted hover:text-ink'
               }`}
             >
               {t.label}
-              {t.badge !== undefined && <span className="tabular-nums text-xs text-muted">{t.badge}</span>}
+              {t.badge !== undefined && (
+                <span className="tabular-nums text-xs text-muted">{t.badge}</span>
+              )}
             </button>
           )
         })}

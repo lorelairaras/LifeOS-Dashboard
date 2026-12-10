@@ -34,9 +34,27 @@ describe('suggestFromShelf', () => {
   })
 
   it('TC-SH-002: continue unfinished series, most recent first, at most two', () => {
-    const a = it_({ title: 'A', status: 'active', progress: 6, total: 12, lastTouched: '2026-12-07' })
-    const b = it_({ title: 'B', kind: 'manhwa', status: 'active', progress: 87, lastTouched: '2026-12-09' })
-    const c = it_({ title: 'C', status: 'active', progress: 1, total: 12, lastTouched: '2026-11-01' })
+    const a = it_({
+      title: 'A',
+      status: 'active',
+      progress: 6,
+      total: 12,
+      lastTouched: '2026-12-07',
+    })
+    const b = it_({
+      title: 'B',
+      kind: 'manhwa',
+      status: 'active',
+      progress: 87,
+      lastTouched: '2026-12-09',
+    })
+    const c = it_({
+      title: 'C',
+      status: 'active',
+      progress: 1,
+      total: 12,
+      lastTouched: '2026-11-01',
+    })
     const done = it_({ title: 'D', status: 'active', progress: 12, total: 12 })
     const film = it_({ title: 'F', kind: 'film', status: 'active' })
     const s = suggestFromShelf(WATCH, [a, b, c, done, film], TODAY)
@@ -54,10 +72,21 @@ describe('suggestFromShelf', () => {
   })
 
   it('TC-SH-004: a wanted item in a genre you rate 4+ is suggested beyond the first two', () => {
-    const wants = [1, 2, 3].map((i) => it_({ title: `W${i}`, status: 'want', rating: null, genre: i === 3 ? 'Fantasy' : '', createdAt: `2026-0${i}-01T00:00:00Z` }))
+    const wants = [1, 2, 3].map((i) =>
+      it_({
+        title: `W${i}`,
+        status: 'want',
+        rating: null,
+        genre: i === 3 ? 'Fantasy' : '',
+        createdAt: `2026-0${i}-01T00:00:00Z`,
+      })
+    )
     const rated = [it_({ genre: 'fantasy', rating: 5 }), it_({ genre: 'Fantasy', rating: 4 })]
     const s = suggestFromShelf(WATCH, [...wants, ...rated], TODAY)
-    expect(s.find((x) => x.rule === 'genre')).toMatchObject({ item: { title: 'W3' }, reason: 'You rate fantasy 4.5 on average' })
+    expect(s.find((x) => x.rule === 'genre')).toMatchObject({
+      item: { title: 'W3' },
+      reason: 'You rate fantasy 4.5 on average',
+    })
   })
 
   it('TC-SH-005: favourites not touched for 60+ days come back, longest gap first', () => {
@@ -66,11 +95,24 @@ describe('suggestFromShelf', () => {
     const meh = it_({ title: 'M', rating: 3, lastTouched: '2026-01-01' })
     const s = suggestFromShelf(MUSIC, [recent, old, meh], TODAY)
     expect(s).toHaveLength(1)
-    expect(s[0]).toMatchObject({ rule: 'revisit', reason: 'You rated it 5/5; last listened to 3 months ago' })
+    expect(s[0]).toMatchObject({
+      rule: 'revisit',
+      reason: 'You rated it 5/5; last listened to 3 months ago',
+    })
   })
 
   it('TC-SH-006: five at most, each item once', () => {
-    const many = Array.from({ length: 8 }, (_, i) => it_({ status: 'active', progress: 1, total: 5, rating: 5, lastTouched: '2026-01-01', genre: 'x', createdAt: `2026-01-0${i + 1}T00:00:00Z` }))
+    const many = Array.from({ length: 8 }, (_, i) =>
+      it_({
+        status: 'active',
+        progress: 1,
+        total: 5,
+        rating: 5,
+        lastTouched: '2026-01-01',
+        genre: 'x',
+        createdAt: `2026-01-0${i + 1}T00:00:00Z`,
+      })
+    )
     const s = suggestFromShelf(WATCH, many, TODAY)
     expect(s).toHaveLength(5)
     expect(new Set(s.map((x) => x.item.id)).size).toBe(5)

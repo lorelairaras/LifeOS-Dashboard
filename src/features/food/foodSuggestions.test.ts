@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { agoText, daysBetween, suggestFood } from './foodSuggestions'
+import { shortDate } from '@/utils/relativeDays'
 import type { FoodEntry, Meal } from './foodTypes'
 
 // Synthetic fixtures (LIFE-FOOD-001).
@@ -26,7 +27,16 @@ function food(p: Partial<FoodEntry>): FoodEntry {
 }
 function meal(date: string, groups: Meal['groups']): Meal {
   n++
-  return { id: `m${n}`, createdAt: '', updatedAt: '', date, meal: 'lunch', what: 'x', foodId: null, groups }
+  return {
+    id: `m${n}`,
+    createdAt: '',
+    updatedAt: '',
+    date,
+    meal: 'lunch',
+    what: 'x',
+    foodId: null,
+    groups,
+  }
 }
 
 describe('suggestFood (LIFE-FOOD-001)', () => {
@@ -69,9 +79,28 @@ describe('suggestFood (LIFE-FOOD-001)', () => {
     expect(suggestFood([t1, t2], [], TODAY).some((x) => x.rule === 'cuisine')).toBe(false)
   })
 
+  it('TC-FD-010: an unrated dish of the cuisine had recently also blocks the cuisine rule', () => {
+    const t1 = food({ cuisine: 'Thai', rating: 5, lastHad: '2026-11-01' })
+    const t2 = food({ cuisine: 'Thai', rating: 4, lastHad: '2026-11-02' })
+    const unrated = food({ cuisine: 'thai', rating: null, lastHad: '2026-12-09' })
+    expect(suggestFood([t1, t2, unrated], [], TODAY).some((x) => x.rule === 'cuisine')).toBe(false)
+  })
+
+  it('TC-FD-011: shortDate shows a timestamp on its local calendar day', () => {
+    const iso = '2026-12-09T23:30:00.000Z'
+    const local = new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    expect(shortDate(iso)).toBe(local)
+    expect(shortDate('2026-11-03')).toBe('3 Nov')
+  })
+
   it('TC-FD-006: balance suggests a tagged entry when a group shows on under 3 of 7 days', () => {
     const salad = food({ name: 'Salad', tags: ['Vegetables'], rating: 4 })
-    const meals = [meal('2026-12-09', ['vegetables', 'fruit', 'protein']), meal('2026-12-08', ['fruit', 'protein']), meal('2026-12-07', ['fruit', 'protein']), meal('2026-12-01', ['vegetables'])]
+    const meals = [
+      meal('2026-12-09', ['vegetables', 'fruit', 'protein']),
+      meal('2026-12-08', ['fruit', 'protein']),
+      meal('2026-12-07', ['fruit', 'protein']),
+      meal('2026-12-01', ['vegetables']),
+    ]
     const s = suggestFood([salad], meals, TODAY)
     expect(s).toHaveLength(1)
     expect(s[0]).toMatchObject({ rule: 'balance', reason: 'Vegetables on 1 of the last 7 days' })
@@ -83,8 +112,17 @@ describe('suggestFood (LIFE-FOOD-001)', () => {
   })
 
   it('TC-FD-008: an entry appears once and the list stops at five', () => {
-    const wants = [1, 2, 3].map((i) => food({ status: 'want', rating: null, tags: ['vegetables'], createdAt: `2026-0${i}-01T00:00:00Z` }))
-    const favs = [1, 2, 3, 4].map((i) => food({ rating: 5, lastHad: `2026-0${i}-01`, tags: ['vegetables'] }))
+    const wants = [1, 2, 3].map((i) =>
+      food({
+        status: 'want',
+        rating: null,
+        tags: ['vegetables'],
+        createdAt: `2026-0${i}-01T00:00:00Z`,
+      })
+    )
+    const favs = [1, 2, 3, 4].map((i) =>
+      food({ rating: 5, lastHad: `2026-0${i}-01`, tags: ['vegetables'] })
+    )
     const s = suggestFood([...wants, ...favs], [meal(TODAY, [])], TODAY)
     expect(s).toHaveLength(5)
     expect(new Set(s.map((x) => x.entry.id)).size).toBe(5)

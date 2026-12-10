@@ -25,9 +25,21 @@ const isWebLink = (s: string) => /^https?:\/\/\S+$/i.test(s.trim())
  * One page for a personal shelf: Music (LIFE-MUSIC-001) or Watch & Read (LIFE-WATCH-001).
  * "Next up" comes from the owner's own list on this device; nothing is looked up online.
  */
-export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon: React.ElementType }) {
+export default function ShelfPage({
+  config,
+  icon,
+}: {
+  config: ShelfConfig
+  icon: React.ElementType
+}) {
   const toast = useToast()
-  const { rows: items, error, add, update, remove } = useLocalCollection<ShelfItem>(config.name, config.seed)
+  const {
+    rows: items,
+    error,
+    add,
+    update,
+    remove,
+  } = useLocalCollection<ShelfItem>(config.name, config.seed)
   const today = localIsoDate()
   const tabsId = `shelf-${config.name}`
 
@@ -39,12 +51,19 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
   const [deleting, setDeleting] = useState<ShelfItem | null>(null)
 
   const suggestions = useMemo(() => suggestFromShelf(config, items, today), [config, items, today])
-  const genres = useMemo(() => [...new Set(items.map((i) => i.genre.trim()).filter(Boolean))].sort(), [items])
+  const genres = useMemo(
+    () => [...new Set(items.map((i) => i.genre.trim()).filter(Boolean))].sort(),
+    [items]
+  )
   const statusLabel = (s: ShelfStatus) => config.statuses.find((x) => x.id === s)?.label ?? s
   const kindLabel = (k: string) => config.kinds.find((x) => x.id === k)?.label ?? k
 
   const library = useMemo(() => {
-    const rows = items.filter((i) => (statusFilter === 'all' || i.status === statusFilter) && (kindFilter === 'all' || i.kind === kindFilter))
+    const rows = items.filter(
+      (i) =>
+        (statusFilter === 'all' || i.status === statusFilter) &&
+        (kindFilter === 'all' || i.kind === kindFilter)
+    )
     const by: Record<Sort, (a: ShelfItem, b: ShelfItem) => number> = {
       recent: (a, b) => (b.lastTouched ?? b.createdAt).localeCompare(a.lastTouched ?? a.createdAt),
       rating: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || a.title.localeCompare(b.title),
@@ -58,24 +77,46 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
   const progressText = (i: ShelfItem) => {
     const unit = unitOf(config, i)
     if (!unit) return null
-    return i.total ? `${i.progress} / ${i.total} ${unit}s` : `${i.progress} ${unit}s`
+    return i.total !== null ? `${i.progress} / ${i.total} ${unit}s` : `${i.progress} ${unit}s`
   }
 
-  /** +1 episode or chapter (or "listened today" for kinds without a unit). Undo restores the row. */
+  /**
+   * +1 episode or chapter (or "listened today" for kinds without a unit). Undo reverses this one
+   * step, and only while the item still shows its result: undoing an older step after newer
+   * ones changes nothing, so several open toasts can never rewind progress out of order.
+   */
   const step = (i: ShelfItem) => {
-    const before: Partial<ShelfInput> = { progress: i.progress, status: i.status, lastTouched: i.lastTouched }
+    const before = { progress: i.progress, status: i.status, lastTouched: i.lastTouched }
     const unit = unitOf(config, i)
+    let after: typeof before
     let message: string
     if (unit) {
-      const progress = i.total ? Math.min(i.progress + 1, i.total) : i.progress + 1
+      const progress = i.total !== null ? Math.min(i.progress + 1, i.total) : i.progress + 1
       const finished = i.total !== null && progress >= i.total
-      update(i.id, { progress, lastTouched: today, status: finished ? 'done' : 'active' })
-      message = finished ? `Finished ${i.title}. Rate it from the library.` : `${i.title}: ${unit} ${progress} done`
+      after = { progress, lastTouched: today, status: finished ? 'done' : 'active' }
+      message = finished
+        ? `Finished ${i.title}. Rate it from the library.`
+        : `${i.title}: ${unit} ${progress} done`
     } else {
-      update(i.id, { lastTouched: today, status: i.status === 'want' ? 'done' : i.status })
+      after = {
+        progress: i.progress,
+        lastTouched: today,
+        status: i.status === 'want' ? 'done' : i.status,
+      }
       message = `${i.title}: ${config.touchedVerb} today`
     }
-    toast({ message, action: { label: 'Undo', onClick: () => update(i.id, before) } })
+    update(i.id, after)
+    const unchanged = (cur: ShelfItem) =>
+      cur.progress === after.progress &&
+      cur.status === after.status &&
+      cur.lastTouched === after.lastTouched
+    toast({
+      message,
+      action: {
+        label: 'Undo',
+        onClick: () => update(i.id, (cur) => (unchanged(cur) ? before : null)),
+      },
+    })
   }
 
   const stepLabel = (i: ShelfItem) => {
@@ -104,7 +145,12 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
 
   const where = (i: ShelfItem) =>
     !i.where ? null : isWebLink(i.where) ? (
-      <a href={i.where.trim()} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-2 hover:underline">
+      <a
+        href={i.where.trim()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-accent underline-offset-2 hover:underline"
+      >
         Open link
       </a>
     ) : (
@@ -117,11 +163,18 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
         icon={icon}
         title={config.title}
         description={config.description}
-        action={{ label: 'Add', onClick: () => setEditing('new'), icon: <Plus size={16} aria-hidden="true" /> }}
+        action={{
+          label: 'Add',
+          onClick: () => setEditing('new'),
+          icon: <Plus size={16} aria-hidden="true" />,
+        }}
       />
 
       {error && (
-        <div role="alert" className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error">
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error"
+        >
           {error}
         </div>
       )}
@@ -138,7 +191,7 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
       />
 
       {tab === 'next' && (
-        <section {...tabPanelProps(tabsId, 'next')} aria-label="Next up" className="outline-none">
+        <section {...tabPanelProps(tabsId, 'next')} className="outline-none">
           {suggestions.length === 0 ? (
             <div className="rounded-panel border border-dashed border-line px-6 py-10">
               <Sparkles size={28} className="mb-3 text-muted" aria-hidden="true" />
@@ -151,7 +204,10 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
           ) : (
             <ol className="grid gap-3 sm:grid-cols-2" aria-label="Suggestions">
               {suggestions.map(({ item: i, reason }) => (
-                <li key={i.id} className="flex flex-col rounded-panel border border-line bg-card p-4">
+                <li
+                  key={i.id}
+                  className="flex flex-col rounded-panel border border-line bg-card p-4"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="truncate text-[15px] font-medium text-ink">{i.title}</h2>
@@ -161,10 +217,19 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
                   </div>
                   <p className="mt-3 flex-1 text-sm text-sec">{reason}</p>
                   <div className="mt-3 flex items-center gap-2">
-                    <Button size="sm" onClick={() => step(i)} aria-label={`${stepLabel(i)}: ${i.title}`}>
+                    <Button
+                      size="sm"
+                      onClick={() => step(i)}
+                      aria-label={`${stepLabel(i)}: ${i.title}`}
+                    >
                       {stepLabel(i)}
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => setEditing(i)} aria-label={`Edit ${i.title}`}>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setEditing(i)}
+                      aria-label={`Edit ${i.title}`}
+                    >
                       Edit
                     </Button>
                     <span className="ml-auto text-xs text-muted">{where(i)}</span>
@@ -177,14 +242,21 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
       )}
 
       {tab === 'library' && (
-        <section {...tabPanelProps(tabsId, 'library')} aria-label="Library" className="outline-none">
+        <section
+          {...tabPanelProps(tabsId, 'library')}
+          aria-label="Library"
+          className="outline-none"
+        >
           <div className="mb-3 flex flex-wrap gap-2">
             <div className="w-48">
               <Select
                 aria-label="Status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as ShelfStatus | 'all')}
-                options={[{ value: 'all', label: 'Every status' }, ...config.statuses.map((s) => ({ value: s.id, label: s.label }))]}
+                options={[
+                  { value: 'all', label: 'Every status' },
+                  ...config.statuses.map((s) => ({ value: s.id, label: s.label })),
+                ]}
               />
             </div>
             <div className="w-40">
@@ -192,7 +264,10 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
                 aria-label="Kind"
                 value={kindFilter}
                 onChange={(e) => setKindFilter(e.target.value)}
-                options={[{ value: 'all', label: 'Every kind' }, ...config.kinds.map((k) => ({ value: k.id, label: k.label }))]}
+                options={[
+                  { value: 'all', label: 'Every kind' },
+                  ...config.kinds.map((k) => ({ value: k.id, label: k.label })),
+                ]}
               />
             </div>
             <div className="w-44">
@@ -214,7 +289,10 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
               {items.length === 0 ? config.emptyHint : 'Nothing matches these filters.'}
             </p>
           ) : (
-            <ul className="divide-y divide-line rounded-panel border border-line bg-card" aria-label={`${config.title} library`}>
+            <ul
+              className="divide-y divide-line rounded-panel border border-line bg-card"
+              aria-label={`${config.title} library`}
+            >
               {library.map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3">
                   <div className="min-w-0 flex-1">
@@ -222,20 +300,41 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
                     <p className="truncate text-xs text-muted">{meta(i)}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-sec">
-                    <span className="rounded-full bg-mist px-2 py-0.5 text-ink">{statusLabel(i.status)}</span>
+                    <span className="rounded-full bg-mist px-2 py-0.5 text-ink">
+                      {statusLabel(i.status)}
+                    </span>
                     {progressText(i) && <span className="tabular-nums">{progressText(i)}</span>}
                     {i.status !== 'want' && <RatingStars value={i.rating} />}
-                    {i.lastTouched && <span className="hidden md:inline">{agoText(daysBetween(i.lastTouched, today))}</span>}
+                    {i.lastTouched && (
+                      <span className="hidden md:inline">
+                        {agoText(daysBetween(i.lastTouched, today))}
+                      </span>
+                    )}
                     {i.status !== 'dropped' && (
-                      <Button size="sm" variant="secondary" onClick={() => step(i)} aria-label={`${stepLabel(i)}: ${i.title}`}>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => step(i)}
+                        aria-label={`${stepLabel(i)}: ${i.title}`}
+                      >
                         {stepLabel(i)}
                       </Button>
                     )}
                     <div className="flex">
-                      <button type="button" onClick={() => setEditing(i)} className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink" aria-label={`Edit ${i.title}`}>
+                      <button
+                        type="button"
+                        onClick={() => setEditing(i)}
+                        className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink"
+                        aria-label={`Edit ${i.title}`}
+                      >
                         <Pencil size={15} aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => setDeleting(i)} className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink" aria-label={`Delete ${i.title}`}>
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(i)}
+                        className="rounded p-1.5 text-muted hover:bg-hover hover:text-ink"
+                        aria-label={`Delete ${i.title}`}
+                      >
                         <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </div>
@@ -247,9 +346,20 @@ export default function ShelfPage({ config, icon }: { config: ShelfConfig; icon:
         </section>
       )}
 
-      <Modal isOpen={editing !== null} onClose={() => setEditing(null)} title={editing && editing !== 'new' ? `Edit ${editing.title}` : `Add to ${config.title}`} maxWidth="max-w-xl">
+      <Modal
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+        title={editing && editing !== 'new' ? `Edit ${editing.title}` : `Add to ${config.title}`}
+        maxWidth="max-w-xl"
+      >
         {editing !== null && (
-          <ShelfForm config={config} initial={editing === 'new' ? undefined : editing} genres={genres} onSubmit={save} onCancel={() => setEditing(null)} />
+          <ShelfForm
+            config={config}
+            initial={editing === 'new' ? undefined : editing}
+            genres={genres}
+            onSubmit={save}
+            onCancel={() => setEditing(null)}
+          />
         )}
       </Modal>
 
