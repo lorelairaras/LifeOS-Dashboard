@@ -56,7 +56,11 @@ export default function PromptsPage() {
     if (editingPrompt) {
       updatePrompt(editingPrompt.id, data)
     } else {
-      addPrompt(data)
+      const row = addPrompt(data)
+      toast({
+        message: `Prompt added: ${row.title}`,
+        action: { label: 'Undo', onClick: () => deletePrompt(row.id) },
+      })
     }
     handleFormClose()
   }

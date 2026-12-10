@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState, useEffect } from 'react'
 import type { Task, TaskStatus, TaskPriority, TaskCategory } from '@/types'
 import type { TaskInput } from '@/features/tasks/hooks/useTasks'
@@ -55,7 +56,12 @@ interface TaskFormProps {
   onCancel: () => void
 }
 
-export default function TaskForm({ initialTask, defaultStatus, onSubmit, onCancel }: TaskFormProps) {
+export default function TaskForm({
+  initialTask,
+  defaultStatus,
+  onSubmit,
+  onCancel,
+}: TaskFormProps) {
   const blankForm: FormState = { ...DEFAULT_FORM, status: defaultStatus ?? DEFAULT_FORM.status }
   const [form, setForm] = useState<FormState>(
     initialTask
@@ -99,6 +105,7 @@ export default function TaskForm({ initialTask, defaultStatus, onSubmit, onCance
     e.preventDefault()
     if (!form.title.trim()) {
       setErrors({ title: 'Title is required.' })
+      focusFirstInvalid(e.currentTarget)
       return
     }
     onSubmit({

@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { readDemoList, writeDemoList } from '@/lib/demoStore'
+import { newId } from '@/lib/storageCheck'
 
 /** Fields every saved row has; the collection sets them, callers never do. */
 export interface StoredRow {
@@ -93,7 +94,7 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
       // The spread adds exactly the StoredRow fields that Omit removed, so this is a T.
       const row = {
         ...input,
-        id: crypto.randomUUID(),
+        id: newId(),
         createdAt: now,
         updatedAt: now,
       } as unknown as T

@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState, useEffect } from 'react'
 import type { Prompt, PromptCategory } from '@/types'
 import type { PromptInput } from '@/features/prompts/hooks/usePrompts'
@@ -30,11 +31,7 @@ interface PromptFormProps {
   onCancel: () => void
 }
 
-export default function PromptForm({
-  initialPrompt,
-  onSubmit,
-  onCancel,
-}: PromptFormProps) {
+export default function PromptForm({ initialPrompt, onSubmit, onCancel }: PromptFormProps) {
   const [form, setForm] = useState<FormState>(
     initialPrompt
       ? {
@@ -75,6 +72,7 @@ export default function PromptForm({
     if (!form.body.trim()) newErrors.body = 'Prompt body is required.'
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
+      focusFirstInvalid(e.currentTarget)
       return
     }
     onSubmit({

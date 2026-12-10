@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState } from 'react'
 import Button from '@/components/Button'
 import FormField from '@/components/FormField'
@@ -43,6 +44,7 @@ export default function FoodForm({ initial, cuisines, onSubmit, onCancel }: Food
     e.preventDefault()
     if (!name.trim()) {
       setError('Give it a name.')
+      focusFirstInvalid(e.currentTarget)
       return
     }
     onSubmit({

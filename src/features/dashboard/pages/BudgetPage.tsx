@@ -45,7 +45,11 @@ export default function BudgetPage() {
     if (editingEntry) {
       updateEntry(editingEntry.id, data)
     } else {
-      addEntry(data)
+      const row = addEntry(data)
+      toast({
+        message: `Entry added: ${row.title}`,
+        action: { label: 'Undo', onClick: () => deleteEntry(row.id) },
+      })
     }
     handleFormClose()
   }

@@ -105,7 +105,11 @@ export default function ProjectsDashboardPage() {
     if (editingProject) {
       updateProject(editingProject.id, data)
     } else {
-      addProject(data)
+      const row = addProject(data)
+      toast({
+        message: `Project added: ${row.name}`,
+        action: { label: 'Undo', onClick: () => deleteProject(row.id) },
+      })
     }
     handleFormClose()
   }

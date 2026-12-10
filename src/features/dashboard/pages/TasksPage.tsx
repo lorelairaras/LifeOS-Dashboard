@@ -142,7 +142,13 @@ export default function TasksPage() {
   }
   const submitForm = (data: TaskInput) => {
     if (editingTask) updateTask(editingTask.id, data)
-    else addTask(data)
+    else {
+      const row = addTask(data)
+      toast({
+        message: `Task added: ${row.title}`,
+        action: { label: 'Undo', onClick: () => deleteTask(row.id) },
+      })
+    }
     closeForm()
   }
   const confirmDelete = () => {

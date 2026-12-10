@@ -95,7 +95,13 @@ export default function JobsPage() {
   }
   const submitForm = (data: JobInput) => {
     if (editingJob) updateJob(editingJob.id, data)
-    else addJob(data)
+    else {
+      const row = addJob(data)
+      toast({
+        message: `Application added: ${row.company}`,
+        action: { label: 'Undo', onClick: () => deleteJob(row.id) },
+      })
+    }
     closeForm()
   }
   const confirmDelete = () => {
