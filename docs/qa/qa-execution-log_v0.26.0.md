@@ -86,6 +86,14 @@ then re-verified by the gates (typecheck 0, lint 0, vitest 112/112, build PASS, 
 | 11 | Mobile drawer lacks Esc/focus trap | Pre-existing on main; logged, not fixed in this slice |
 | 12 | Settings hex values duplicated palette | Fixed: reads `palette.ts`; inline style kept with a reason comment |
 
+### Unused file removal (owner approved, 2026-12-10)
+
+Removed with `git rm` (recoverable from history) after confirming no imports outside themselves:
+`src/components/AmbientBats.tsx`, `src/hooks/useMotionEffects.ts`,
+`src/features/tasks/components/TaskCard.tsx`, `src/features/jobs/components/JobCard.tsx`,
+`src/features/jobs/components/JobFilters.tsx`.
+Gates after removal: typecheck 0, lint 0, vitest 112/112, build PASS, Playwright 118/118.
+
 ### New test cases (review round)
 
 | ID | What it checks |
@@ -100,4 +108,4 @@ then re-verified by the gates (typecheck 0, lint 0, vitest 112/112, build PASS, 
 
 | Version | Date | Change |
 |---|---|---|
-| v0.26.0 | 2026-12-10 | Phase 26: Notion-style workspace UI slice 1 — gates, e2e history, visual checks, new test cases. |
+| v0.26.0 | 2026-12-10 | Phase 26: Notion-style workspace UI slice 1 — gates, e2e history, visual checks, independent review, unused file removal, new test cases. |
