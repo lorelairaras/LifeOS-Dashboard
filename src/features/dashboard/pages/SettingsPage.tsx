@@ -5,6 +5,7 @@ import { useTheme } from '@/hooks/useTheme'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 import { palette, type ThemeName } from '@/styles/palette'
 import { useAuth } from '@/hooks/useAuth'
+import { useHiddenModules } from '@/hooks/useHiddenModules'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { clearDemoData, exportDemoData, importDemoData, startBlankWorkspace } from '@/lib/demoStore'
 import ConfirmDialog from '@/components/ConfirmDialog'
@@ -75,6 +76,8 @@ export default function SettingsPage() {
           })}
         </div>
       </section>
+
+      <SidebarSection />
 
       {localOnly && <LocalDataSection />}
     </div>
@@ -219,6 +222,52 @@ function LocalDataSection() {
         onCancel={() => setPending(null)}
         onConfirm={confirmPending}
       />
+    </section>
+  )
+}
+
+// Modules the sidebar can hide (Home, Today, Pages and Settings always stay).
+const TOGGLEABLE_MODULES = [
+  { path: '/dashboard/tasks', label: 'Tasks' },
+  { path: '/dashboard/prompts', label: 'Prompts' },
+  { path: '/dashboard/projects', label: 'Projects' },
+  { path: '/dashboard/budget', label: 'Budget' },
+  { path: '/dashboard/jobs', label: 'Job Tracker' },
+  { path: '/dashboard/review', label: 'Weekly Review' },
+  { path: '/dashboard/habits', label: 'Habits' },
+  { path: '/dashboard/oracle', label: 'AI Assistant' },
+]
+
+/** Show or hide modules in the sidebar, so it only lists what this person uses. */
+function SidebarSection() {
+  const { hidden, setHidden } = useHiddenModules()
+  return (
+    <section aria-labelledby="settings-sidebar" className="mb-10">
+      <h2 id="settings-sidebar" className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+        Sidebar
+      </h2>
+      <p className="mb-3 max-w-lg text-sm text-sec">
+        Choose what shows in the sidebar. Hidden modules keep their data and still open from Ctrl+K.
+      </p>
+      <fieldset>
+        <legend className="sr-only">Modules shown in the sidebar</legend>
+        <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+          {TOGGLEABLE_MODULES.map((m) => {
+            const shown = !hidden.includes(m.path)
+            return (
+              <label key={m.path} className="flex min-h-[40px] cursor-pointer items-center gap-3 border-b border-line text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={shown}
+                  onChange={(e) => setHidden(m.path, !e.target.checked)}
+                  className="h-4 w-4 accent-accent"
+                />
+                {m.label}
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
     </section>
   )
 }

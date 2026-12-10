@@ -4,9 +4,12 @@ import type { BlockNoteEditor } from '@blocknote/core'
 import { ChevronRight, Download, FilePlus2, FileText, Trash2, X } from 'lucide-react'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import IconPicker from '../components/IconPicker'
-import { usePages } from '../pagesContext'
-import { ancestors, childrenOf, descendantIds, exportFileName, pageTitle } from '../pageTree'
+import IconPicker from '@/features/pages/components/IconPicker'
+import TemplatePicker from '@/features/pages/components/TemplatePicker'
+import { templateTitle, type PageTemplate } from '@/features/pages/templates'
+import type { PartialBlock } from '@blocknote/core'
+import { usePages } from '@/features/pages/pagesContext'
+import { ancestors, childrenOf, descendantIds, exportFileName, pageTitle } from '@/features/pages/pageTree'
 import type { Page } from '@/types'
 
 const PageEditor = lazy(() => import('../components/PageEditor'))
@@ -146,6 +149,24 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
 
   const subCount = descendantIds(pages, page.id).length
 
+  // A brand-new page (no title, nothing written) offers templates, like Notion.
+  // Hidden as soon as the user types, so the page never jumps under their cursor.
+  const [touched, setTouched] = useState(false)
+  const isBlank = !touched && !title && Array.isArray(page.content) && page.content.length === 0 && !page.contentMd
+  const applyTemplate = (t: PageTemplate) => {
+    const next = templateTitle(t)
+    setTitle(next)
+    void onUpdate(page.id, { title: next, icon: page.icon ?? t.icon, tags: [...new Set([...page.tags, ...t.tags])] })
+    const editor = editorRef.current
+    // Replacing the blocks fires the editor's change event, which saves the content.
+    if (editor) editor.replaceBlocks(editor.document, t.content() as PartialBlock[])
+    // Editor still loading: store the content; it reads the page when it mounts.
+    else void onUpdate(page.id, { content: t.content() })
+    // The picker disappears; put the cursor where writing continues.
+    if (editor) editor.focus()
+    else document.getElementById('page-title-input')?.focus()
+  }
+
   return (
     <article className="mx-auto max-w-[860px] pb-24" aria-label={pageTitle({ title })}>
       {/* Top bar: where you are, and page actions */}
@@ -246,6 +267,18 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
         </div>
       </header>
 
+      {isBlank && (
+        <div className="mt-5 px-[var(--page-gutter)]">
+          {/* Cards on wider screens; a compact row on phones keeps the editor in view. */}
+          <div className="hidden sm:block">
+            <TemplatePicker variant="grid" heading="Start from a template, or just type below" onPick={applyTemplate} />
+          </div>
+          <div className="sm:hidden">
+            <TemplatePicker variant="chips" heading="Start from a template:" onPick={applyTemplate} />
+          </div>
+        </div>
+      )}
+
       <div className="mt-6 border-t border-line pt-4">
         <Suspense
           fallback={
@@ -254,7 +287,12 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
             </p>
           }
         >
-          <PageEditor page={page} onSave={saveContent} onReady={(ed) => (editorRef.current = ed)} />
+          <PageEditor
+            page={page}
+            onSave={saveContent}
+            onReady={(ed) => (editorRef.current = ed)}
+            onFirstEdit={() => setTouched(true)}
+          />
         </Suspense>
       </div>
 

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
-import { Outlet, NavLink, Link, useLocation } from 'react-router-dom'
+import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   CheckSquare,
@@ -18,6 +18,8 @@ import {
   Flame,
   Files,
   FileText,
+  FilePlus2,
+  ListPlus,
   Brain,
   Search,
   ChevronRight,
@@ -25,11 +27,13 @@ import {
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
 import { isSupabaseConfigured } from '@/lib/supabase'
+import { useHiddenModules } from '@/hooks/useHiddenModules'
 import DemoBadge from '@/components/DemoBadge'
 import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
 import { PagesProvider } from '@/features/pages/PagesProvider'
 import { usePages } from '@/features/pages/pagesContext'
 import { pagePlainText, pageTitle } from '@/features/pages/pageTree'
+import { PAGE_TEMPLATES, templateTitle } from '@/features/pages/templates'
 import PageTree from '@/features/pages/components/PageTree'
 import { OPEN_PALETTE_EVENT } from '@/components/commandPaletteEvents'
 
@@ -117,19 +121,53 @@ export default function DashboardLayout() {
 }
 
 function DashboardShell() {
-  const { pages } = usePages()
-  // Pages are searchable from the palette alongside the built-in commands.
+  const { pages, createPage } = usePages()
+  const navigate = useNavigate()
+  // Quick actions, listed first in Ctrl+K.
+  const actionItems = useMemo<PaletteItem[]>(
+    () => [
+      {
+        id: 'new-page',
+        label: 'New page',
+        sublabel: 'Start a blank page',
+        icon: FilePlus2,
+        path: '/dashboard/pages',
+        run: () => navigate(`/dashboard/pages/${createPage().id}`),
+      },
+      {
+        id: 'new-task',
+        label: 'New task',
+        sublabel: 'Add something to do',
+        icon: ListPlus,
+        path: '/dashboard/tasks?new=1',
+      },
+    ],
+    [createPage, navigate]
+  )
+  // Pages and templates are searchable from the palette alongside the built-in commands.
   const pageItems = useMemo<PaletteItem[]>(
-    () =>
-      pages.map((p) => ({
+    () => [
+      ...PAGE_TEMPLATES.map((t) => ({
+        id: `template-${t.id}`,
+        label: `New page from template: ${t.name}`,
+        sublabel: t.description,
+        keywords: 'template new',
+        icon: FilePlus2,
+        path: '/dashboard/pages',
+        run: () =>
+          navigate(
+            `/dashboard/pages/${createPage({ title: templateTitle(t), icon: t.icon, tags: t.tags, content: t.content() }).id}`
+          ),
+      })),
+      ...pages.map((p) => ({
         id: `page-${p.id}`,
         label: pageTitle(p),
         sublabel: p.tags.length ? `Page · ${p.tags.join(', ')}` : 'Page',
         keywords: pagePlainText(p),
         icon: FileText,
         path: `/dashboard/pages/${p.id}`,
-      })),
-    [pages]
+      }))],
+    [pages, createPage, navigate]
   )
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -235,7 +273,7 @@ function DashboardShell() {
         </main>
       </div>
 
-      {paletteOpen && <CommandPalette onClose={closePalette} extraItems={pageItems} />}
+      {paletteOpen && <CommandPalette onClose={closePalette} actions={actionItems} extraItems={pageItems} />}
     </div>
   )
 }
@@ -244,6 +282,10 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
   const { signOut, user } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed)
+  const { hidden } = useHiddenModules()
+  const visibleGroups = navGroups
+    .map((g) => ({ ...g, items: g.items.filter((i) => !hidden.includes(i.to)) }))
+    .filter((g) => g.items.length > 0)
 
   const toggleGroup = (id: string) =>
     setCollapsed((prev) => {
@@ -311,7 +353,7 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
           )}
         </div>
 
-        {navGroups.map((group) => {
+        {visibleGroups.map((group) => {
           const isCollapsed = Boolean(collapsed[group.id])
           const listId = `nav-group-${group.id}`
           return (
@@ -396,18 +438,18 @@ function DataLossNotice() {
     >
       <p className="text-xs text-sec">
         <strong className="font-medium text-ink">No account:</strong> your work is saved in this browser only.{' '}
+        <Link to="/dashboard/settings" className="text-accent underline underline-offset-2 hover:text-accent-hover">
+          Back up your data
+        </Link>
+        {' or '}
         <a
           href="https://github.com/lorelairaras/LifeOS-Dashboard/blob/main/docs/deployment/personal-setup-guide_v0.1.0.md"
           target="_blank"
           rel="noopener noreferrer"
           className="text-accent underline underline-offset-2 hover:text-accent-hover"
         >
-          Set up your own dashboard
+          sync it with your own account
         </a>
-        {' '}
-        <Link to="/dashboard/settings" className="text-accent underline underline-offset-2 hover:text-accent-hover">
-          Back up or reset
-        </Link>
       </p>
       <button
         type="button"

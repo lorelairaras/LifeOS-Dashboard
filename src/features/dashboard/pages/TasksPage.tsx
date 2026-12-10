@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Plus, CheckSquare, CheckCircle2, Circle, Pencil, Trash2 } from 'lucide-react'
 import type { Task, TaskStatus, TaskPriority } from '@/types'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
@@ -81,6 +82,17 @@ export default function TasksPage() {
     setEditingTask(task)
     setFormOpen(true)
   }
+  // "New task" from Ctrl+K (or any link with ?new=1) opens the form straight away.
+  const [params, setParams] = useSearchParams()
+  useEffect(() => {
+    if (params.get('new') === '1') {
+      setEditingTask(null)
+      setNewStatus(undefined)
+      setFormOpen(true)
+      setParams({}, { replace: true })
+    }
+  }, [params, setParams])
+
   const closeForm = () => {
     setFormOpen(false)
     setEditingTask(null)

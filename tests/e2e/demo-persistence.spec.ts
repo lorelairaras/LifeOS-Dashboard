@@ -35,7 +35,7 @@ test.describe('Demo persistence', () => {
     await page.getByRole('button', { name: 'Delete page Books to read this year' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
     await expect(page.getByRole('main').getByRole('link', { name: 'Books to read this year' })).toHaveCount(0)
-    await page.getByRole('link', { name: 'Back up or reset' }).click()
+    await page.getByRole('link', { name: 'Back up your data' }).click()
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Reset', exact: true }).click()
     await page.goto('/dashboard/pages')

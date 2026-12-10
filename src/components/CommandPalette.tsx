@@ -23,6 +23,8 @@ export interface PaletteItem {
   sublabel: string
   /** Extra text that search matches but does not show (e.g. a page's body). */
   keywords?: string
+  /** Runs instead of navigating (for actions such as "New page"). */
+  run?: () => void
   icon: React.ElementType
   path: string
 }
@@ -47,28 +49,30 @@ interface CommandPaletteProps {
   onClose: () => void
   /** Extra results from the app, such as pages, listed after the built-in commands. */
   extraItems?: PaletteItem[]
+  /** Actions listed first, with or without a query (e.g. "New page"). */
+  actions?: PaletteItem[]
 }
 
-export default function CommandPalette({ onClose, extraItems = [] }: CommandPaletteProps) {
+export default function CommandPalette({ onClose, extraItems = [], actions = [] }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
 
   const q = query.trim().toLowerCase()
-  const all = [...COMMANDS, ...extraItems]
+  const matches = (c: PaletteItem) =>
+    c.label.toLowerCase().includes(q) ||
+    c.sublabel.toLowerCase().includes(q) ||
+    Boolean(c.keywords?.toLowerCase().includes(q))
+  const all = [...actions, ...COMMANDS, ...extraItems]
   const filtered = q
-    ? all.filter(
-        (c) =>
-          c.label.toLowerCase().includes(q) ||
-          c.sublabel.toLowerCase().includes(q) ||
-          Boolean(c.keywords?.toLowerCase().includes(q)),
-      )
-    : COMMANDS
+    ? all.filter(matches)
+    : [...actions, ...COMMANDS]
 
   const go = useCallback(
-    (path: string) => {
-      navigate(path)
+    (item: PaletteItem) => {
       onClose()
+      if (item.run) item.run()
+      else navigate(item.path)
     },
     [navigate, onClose],
   )
@@ -111,7 +115,7 @@ export default function CommandPalette({ onClose, extraItems = [] }: CommandPale
       setActive((i) => Math.max(i - 1, 0))
     } else if (e.key === 'Enter' && filtered[active]) {
       e.preventDefault()
-      go(filtered[active].path)
+      go(filtered[active])
     }
   }
 
@@ -138,7 +142,7 @@ export default function CommandPalette({ onClose, extraItems = [] }: CommandPale
             aria-expanded={filtered.length > 0}
             aria-controls="command-results"
             aria-activedescendant={filtered[active] ? `cmd-${filtered[active].id}` : undefined}
-            placeholder="Search pages…"
+            placeholder="Search or run a command…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -146,13 +150,13 @@ export default function CommandPalette({ onClose, extraItems = [] }: CommandPale
             }}
             onKeyDown={onInputKey}
             className="flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted outline-none"
-            aria-label="Search pages"
+            aria-label="Search and commands"
           />
           <kbd className="shrink-0 rounded border border-line px-1.5 text-[11px] text-muted">Esc</kbd>
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {filtered.length === 1 ? '1 page' : `${filtered.length} pages`}
+          {filtered.length === 1 ? '1 result' : `${filtered.length} results`}
         </p>
         {filtered.length === 0 && (
           <p className="px-3 py-8 text-center text-sm text-sec">
@@ -162,7 +166,7 @@ export default function CommandPalette({ onClose, extraItems = [] }: CommandPale
         <ul
           id="command-results"
           role="listbox"
-          aria-label="Pages"
+          aria-label="Results"
           className={filtered.length === 0 ? 'hidden' : 'max-h-80 overflow-y-auto p-1.5'}
         >
           {filtered.map((cmd, i) => (
@@ -172,7 +176,7 @@ export default function CommandPalette({ onClose, extraItems = [] }: CommandPale
                 role="option"
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
-                onClick={() => go(cmd.path)}
+                onClick={() => go(cmd)}
                 className={`flex cursor-pointer items-center gap-3 rounded px-3 py-2 ${
                   i === active ? 'bg-hover' : ''
                 }`}

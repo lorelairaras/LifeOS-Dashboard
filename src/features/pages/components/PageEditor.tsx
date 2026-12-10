@@ -15,13 +15,15 @@ interface PageEditorProps {
   onSave: (content: Block[]) => void
   /** Hands the editor to the parent, e.g. for Markdown export. */
   onReady?: (editor: BlockNoteEditor) => void
+  /** Called on the first change the user makes (not on load or conversion). */
+  onFirstEdit?: () => void
 }
 
 /**
  * The block editor for one page. Mount it with `key={page.id}`: it reads the page
  * only on mount, then owns the document until unmount (pending saves are flushed).
  */
-export default function PageEditor({ page, onSave, onReady }: PageEditorProps) {
+export default function PageEditor({ page, onSave, onReady, onFirstEdit }: PageEditorProps) {
   const { theme } = useTheme()
   const initialContent =
     Array.isArray(page.content) && page.content.length > 0 ? (page.content as PartialBlock[]) : undefined
@@ -43,6 +45,7 @@ export default function PageEditor({ page, onSave, onReady }: PageEditorProps) {
   // Pages migrated from plain-text notes: show their text as blocks. This is not an edit,
   // so it is not saved; content_md stays the source until the user really changes something.
   const converting = useRef(false)
+  const edited = useRef(false)
   useEffect(() => {
     if (!page.content && page.contentMd) {
       const blocks = editor.tryParseMarkdownToBlocks(page.contentMd)
@@ -77,6 +80,10 @@ export default function PageEditor({ page, onSave, onReady }: PageEditorProps) {
       data-testid="page-editor"
       onChange={() => {
         if (converting.current) return
+        if (!edited.current) {
+          edited.current = true
+          onFirstEdit?.()
+        }
         if (timer.current) clearTimeout(timer.current)
         timer.current = setTimeout(() => {
           timer.current = null

@@ -133,7 +133,7 @@ export function useHabits() {
       setError(null)
       const existing = state.checks.find((c) => c.habitId === habitId && c.date === date)
       if (existing) {
-        if (!isSupabaseConfigured) {
+        if (!isSupabaseConfigured || !user) {
           dispatch({ type: 'DELETE_CHECK', payload: existing.id })
           return
         }
