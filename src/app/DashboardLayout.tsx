@@ -1,4 +1,4 @@
-import { useState, useEffect, Suspense } from 'react'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import { Outlet, NavLink, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -13,359 +13,326 @@ import {
   ExternalLink,
   LogOut,
   Sun,
+  Moon,
   CalendarCheck,
   Flame,
   BookMarked,
   Brain,
+  Search,
+  ChevronRight,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { useTheme } from '@/hooks/useTheme'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import DemoBadge from '@/components/DemoBadge'
-import AmbientBats from '@/components/AmbientBats'
-import { useMotionEffects } from '@/hooks/useMotionEffects'
+import CommandPalette from '@/components/CommandPalette'
+import { OPEN_PALETTE_EVENT } from '@/components/commandPaletteEvents'
 
 type NavItemConfig = {
   to: string
   label: string
-  sublabel: string
   icon: React.ElementType
   end: boolean
-  activeClass: string
   soon?: boolean
 }
 
-const navGroups: { label: string; items: NavItemConfig[] }[] = [
+type NavGroup = { id: string; label: string; items: NavItemConfig[] }
+
+const topItems: NavItemConfig[] = [
+  { to: '/dashboard', label: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/dashboard/today', label: 'Today', icon: Sun, end: false },
+]
+
+const navGroups: NavGroup[] = [
   {
-    label: 'OVERVIEW',
+    id: 'work',
+    label: 'Work',
     items: [
-      {
-        to: '/dashboard',
-        label: 'Home',
-        sublabel: 'Daily overview',
-        icon: LayoutDashboard,
-        end: true,
-        activeClass: 'bg-ro-pink/10 text-ro-pink',
-      },
-      {
-        to: '/dashboard/today',
-        label: 'Today',
-        sublabel: 'Plan your day',
-        icon: Sun,
-        end: false,
-        activeClass: 'bg-ro-pink/10 text-ro-pink',
-      },
+      { to: '/dashboard/tasks', label: 'Tasks', icon: CheckSquare, end: false },
+      { to: '/dashboard/prompts', label: 'Prompts', icon: Sparkles, end: false },
+      { to: '/dashboard/projects', label: 'Projects', icon: FolderKanban, end: false },
     ],
   },
   {
-    label: 'WORK',
+    id: 'life',
+    label: 'Life',
     items: [
-      {
-        to: '/dashboard/tasks',
-        label: 'Tasks',
-        sublabel: 'Track what needs doing',
-        icon: CheckSquare,
-        end: false,
-        activeClass: 'bg-ro-pink/10 text-ro-pink',
-      },
-      {
-        to: '/dashboard/prompts',
-        label: 'Prompts',
-        sublabel: 'Your AI prompt library',
-        icon: Sparkles,
-        end: false,
-        activeClass: 'bg-ro-oracle/10 text-ro-oracle',
-      },
-      {
-        to: '/dashboard/projects',
-        label: 'Projects',
-        sublabel: 'Document your work',
-        icon: FolderKanban,
-        end: false,
-        activeClass: 'bg-ro-success/10 text-ro-success',
-      },
+      { to: '/dashboard/budget', label: 'Budget', icon: Wallet, end: false },
+      { to: '/dashboard/jobs', label: 'Job Tracker', icon: Briefcase, end: false },
     ],
   },
   {
-    label: 'LIFE',
+    id: 'reflect',
+    label: 'Reflect',
     items: [
-      {
-        to: '/dashboard/budget',
-        label: 'Budget',
-        sublabel: 'Income & expenses',
-        icon: Wallet,
-        end: false,
-        activeClass: 'bg-ro-gold/10 text-ro-gold',
-      },
-      {
-        to: '/dashboard/jobs',
-        label: 'Job Tracker',
-        sublabel: 'Applications & follow-ups',
-        icon: Briefcase,
-        end: false,
-        activeClass: 'bg-ro-bloom/10 text-ro-bloom',
-      },
+      { to: '/dashboard/review', label: 'Weekly Review', icon: CalendarCheck, end: false },
+      { to: '/dashboard/habits', label: 'Habits', icon: Flame, end: false },
     ],
   },
   {
-    label: 'REFLECT',
+    id: 'more',
+    label: 'More',
     items: [
-      {
-        to: '/dashboard/review',
-        label: 'Weekly Review',
-        sublabel: 'Look back, plan ahead',
-        icon: CalendarCheck,
-        end: false,
-        activeClass: 'bg-ro-bloom/10 text-ro-bloom',
-      },
-      {
-        to: '/dashboard/habits',
-        label: 'Habits',
-        sublabel: 'Daily streaks',
-        icon: Flame,
-        end: false,
-        activeClass: 'bg-ro-gold/10 text-ro-gold',
-      },
-    ],
-  },
-  {
-    label: 'MORE',
-    items: [
-      {
-        to: '/dashboard/oracle',
-        label: 'AI Assistant',
-        sublabel: 'Coming soon',
-        icon: Brain,
-        end: false,
-        activeClass: 'bg-ro-oracle/10 text-ro-oracle',
-        soon: true,
-      },
-      {
-        to: '/dashboard/vault',
-        label: 'Notes',
-        sublabel: 'Your knowledge base',
-        icon: BookMarked,
-        end: false,
-        activeClass: 'bg-ro-sec/10 text-ro-sec',
-      },
+      { to: '/dashboard/vault', label: 'Notes', icon: BookMarked, end: false },
+      { to: '/dashboard/oracle', label: 'AI Assistant', icon: Brain, end: false, soon: true },
     ],
   },
 ]
 
-function NavItem({
-  to,
-  label,
-  icon: Icon,
-  end,
-  activeClass,
-  soon,
-  onClick,
-}: NavItemConfig & { onClick?: () => void }) {
+const COLLAPSE_KEY = 'lifeos-sidebar-collapsed'
+
+const rowClass = (active: boolean) =>
+  `flex min-h-[32px] items-center gap-2.5 rounded px-2 py-1 text-sm transition-colors ${
+    active ? 'bg-hover font-medium text-ink' : 'text-sec hover:bg-hover hover:text-ink'
+  }`
+
+function NavItem({ to, label, icon: Icon, end, soon, onClick }: NavItemConfig & { onClick?: () => void }) {
   return (
-    <NavLink
-      to={to}
-      end={end}
-      onClick={onClick}
-      className={({ isActive }) =>
-        `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-          isActive ? activeClass : 'text-ro-sec hover:bg-ro-card hover:text-ro-pri'
-        }`
-      }
-    >
-      <Icon size={14} aria-hidden="true" />
+    <NavLink to={to} end={end} onClick={onClick} className={({ isActive }) => rowClass(isActive)}>
+      <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-muted" />
       <span className="flex-1 truncate">{label}</span>
-      {soon && (
-        <span className="rounded-full border border-ro-pink/20 bg-ro-pink/8 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-widest text-ro-pink/60">
-          soon
-        </span>
-      )}
+      {soon && <span className="text-xs text-muted">Soon</span>}
     </NavLink>
   )
 }
 
+function readCollapsed(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? '{}') as Record<string, boolean>
+  } catch {
+    return {}
+  }
+}
+
 export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const location = useLocation()
-  const { enabled: motionOn } = useMotionEffects()
 
   useEffect(() => {
     setSidebarOpen(false)
   }, [location.pathname])
 
+  // ⌘K / Ctrl+K opens search from any dashboard page; other components fire OPEN_PALETTE_EVENT.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        // Never open search over another dialog (a form): Esc would close both and lose the draft.
+        const otherDialog = document.querySelector('[aria-modal="true"]:not([data-palette])')
+        if (otherDialog) return
+        e.preventDefault()
+        setPaletteOpen((prev) => !prev)
+      }
+    }
+    const onOpen = () => setPaletteOpen(true)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener(OPEN_PALETTE_EVENT, onOpen)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener(OPEN_PALETTE_EVENT, onOpen)
+    }
+  }, [])
+
+  const openPalette = useCallback(() => {
+    setSidebarOpen(false)
+    setPaletteOpen(true)
+  }, [])
+  const closePalette = useCallback(() => setPaletteOpen(false), [])
+
   return (
-    <div className="flex min-h-screen bg-ro-void">
+    <div className="flex min-h-screen bg-paper text-ink">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-ro-pink/10 bg-ro-surface md:flex">
-        <SidebarContent />
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-sidebar md:flex">
+        <SidebarContent onSearch={openPalette} />
       </aside>
 
-      {/* Mobile sidebar overlay */}
+      {/* Mobile sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-ro-void/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink/30"
             aria-hidden="true"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative flex h-full w-64 flex-col border-r border-ro-pink/10 bg-ro-surface shadow-2xl">
-            <div className="flex items-center justify-between border-b border-ro-pink/10 px-4 py-4">
-              <span className="font-display text-base font-semibold text-ro-pri">LifeOS</span>
-              <button
-                type="button"
-                aria-label="Close navigation menu"
-                onClick={() => setSidebarOpen(false)}
-                className="rounded-md p-1 text-ro-sec transition-colors hover:text-ro-pri"
-              >
-                <X size={17} aria-hidden="true" />
-              </button>
-            </div>
-            <SidebarContent onNavClick={() => setSidebarOpen(false)} />
+          <aside
+            aria-label="Navigation"
+            className="relative flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-xl"
+          >
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={() => setSidebarOpen(false)}
+              className="absolute right-2 top-2.5 flex h-11 w-11 items-center justify-center rounded text-sec hover:bg-hover hover:text-ink"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+            <SidebarContent onNavClick={() => setSidebarOpen(false)} onSearch={openPalette} />
           </aside>
         </div>
       )}
 
-      {/* Main content */}
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Ambient bat flock — decorative background layer, behind all content */}
-        {motionOn && <AmbientBats className="z-0 opacity-80" />}
-
-        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top bar */}
-        <header className="flex items-center gap-3 border-b border-ro-pink/10 bg-ro-surface px-4 py-3 md:hidden">
+        <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-line bg-paper/95 px-2 py-1.5 backdrop-blur md:hidden">
           <button
             type="button"
             aria-label="Open navigation menu"
             aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen(true)}
-            className="rounded-md p-1 text-ro-sec transition-colors hover:text-ro-pri"
+            className="flex h-11 w-11 items-center justify-center rounded text-sec hover:bg-hover hover:text-ink"
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-          <span className="font-display font-semibold text-ro-pri">LifeOS</span>
-          {!isSupabaseConfigured && (
-            <span className="ml-auto">
-              <DemoBadge />
-            </span>
-          )}
+          <span className="font-display text-lg font-semibold">LifeOS</span>
+          <button
+            type="button"
+            aria-label="Search"
+            onClick={openPalette}
+            className="ml-auto flex h-11 w-11 items-center justify-center rounded text-sec hover:bg-hover hover:text-ink"
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
         </header>
 
-        {/* Demo mode notice bar */}
-        <DataLossNotice key={location.pathname} />
+        <DataLossNotice />
 
-        {/* Page content */}
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-14">
           <Suspense
             fallback={
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex items-center justify-center py-20"
-              >
-                <span className="text-sm text-ro-sec">Loading…</span>
+              <div role="status" aria-live="polite" className="py-20 text-sm text-muted">
+                Loading…
               </div>
             }
           >
             <Outlet />
           </Suspense>
         </main>
-        </div>
       </div>
+
+      {paletteOpen && <CommandPalette onClose={closePalette} />}
     </div>
   )
 }
 
-function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
+function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onSearch: () => void }) {
   const { signOut, user } = useAuth()
+  const { theme, toggleTheme } = useTheme()
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed)
+
+  const toggleGroup = (id: string) =>
+    setCollapsed((prev) => {
+      const next = { ...prev, [id]: !prev[id] }
+      try {
+        localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next))
+      } catch {
+        // Ignore blocked storage — the toggle still works for this visit.
+      }
+      return next
+    })
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto p-3">
-      {/* Brand */}
-      <div className="mb-4 px-3 pt-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-ro-pink/15 text-ro-pink">
-            <span className="font-mono text-[10px] font-bold tracking-tighter">LO</span>
-          </div>
-          <span className="font-display text-base font-semibold text-ro-pri">LifeOS</span>
-          {!isSupabaseConfigured && <DemoBadge />}
-        </div>
+    <div className="flex min-h-0 flex-1 flex-col px-2 py-3">
+      {/* Workspace header */}
+      <div className="mb-2 flex items-center gap-2 px-2 py-1">
+        <span
+          aria-hidden="true"
+          className="flex h-6 w-6 items-center justify-center rounded bg-sage font-display text-sm font-semibold text-on-accent"
+        >
+          L
+        </span>
+        <span className="truncate text-sm font-semibold">Rory&apos;s LifeOS</span>
+        {!isSupabaseConfigured && (
+          <span className="ml-1">
+            <DemoBadge />
+          </span>
+        )}
       </div>
 
-      {/* Profile card */}
-      <div className="mb-5 rounded-xl border border-ro-pink/15 bg-ro-card px-3 py-3 flex items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ro-pink/15 text-ro-pink ring-1 ring-ro-pink/30">
-          <span className="font-mono text-xs font-semibold">RR</span>
-        </div>
-        <div className="min-w-0">
-          <p className="font-display truncate text-sm font-semibold text-ro-pri">Rory</p>
-          <p className="truncate text-[11px] text-ro-sec">
-            <span className="text-ro-pink/70">✦</span> LifeOS
-          </p>
-        </div>
-      </div>
+      <button type="button" onClick={onSearch} className={`${rowClass(false)} w-full text-left`}>
+        <Search size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+        <span className="flex-1">Search</span>
+        <kbd className="hidden rounded border border-line px-1 text-[11px] text-muted md:inline">⌘K</kbd>
+      </button>
 
-      {/* Grouped navigation */}
-      <nav aria-label="Dashboard navigation">
-        <div className="flex flex-col gap-5">
-          {navGroups.map((group) => (
-            <div key={group.label}>
-              <p className="mb-1.5 px-3 text-[9px] font-bold uppercase tracking-[0.12em] text-ro-pink/40">
-                {group.label}
-              </p>
-              <ul className="flex flex-col gap-0.5" role="list">
-                {group.items.map((item) => (
-                  <li key={item.to}>
-                    <NavItem {...item} onClick={onNavClick} />
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <nav aria-label="Dashboard navigation" className="mt-1 min-h-0 flex-1 overflow-y-auto">
+        <ul className="flex flex-col gap-px" role="list">
+          {topItems.map((item) => (
+            <li key={item.to}>
+              <NavItem {...item} onClick={onNavClick} />
+            </li>
           ))}
-        </div>
+        </ul>
+
+        {navGroups.map((group) => {
+          const isCollapsed = Boolean(collapsed[group.id])
+          const listId = `nav-group-${group.id}`
+          return (
+            <div key={group.id} className="mt-4">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={!isCollapsed}
+                aria-controls={listId}
+                className="group flex min-h-[28px] w-full items-center gap-1 rounded px-2 text-xs font-medium text-muted hover:bg-hover hover:text-sec"
+              >
+                <ChevronRight
+                  size={12}
+                  aria-hidden="true"
+                  className={`transition-transform ${isCollapsed ? '' : 'rotate-90'}`}
+                />
+                {group.label}
+              </button>
+              {!isCollapsed && (
+                <ul id={listId} className="mt-0.5 flex flex-col gap-px" role="list">
+                  {group.items.map((item) => (
+                    <li key={item.to}>
+                      <NavItem {...item} onClick={onNavClick} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )
+        })}
       </nav>
 
-      {/* Bottom items */}
-      <div className="mt-auto pt-4">
-        <div className="border-t border-ro-pink/10 pt-3">
-          <ul className="flex flex-col gap-0.5" role="list">
-            <li>
-              <NavLink
-                to="/dashboard/settings"
-                onClick={onNavClick}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-ro-card text-ro-pri'
-                      : 'text-ro-sec hover:bg-ro-card hover:text-ro-pri'
-                  }`
-                }
-              >
-                <Settings size={14} aria-hidden="true" />
-                Settings
-              </NavLink>
-            </li>
-            <li>
-              <a
-                href={import.meta.env.BASE_URL}
-                className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ro-sec transition-colors hover:bg-ro-card hover:text-ro-pri"
-              >
-                <ExternalLink size={14} aria-hidden="true" />
-                View Portfolio
-              </a>
-            </li>
-            {isSupabaseConfigured && user && (
-              <li>
-                <button
-                  type="button"
-                  onClick={() => signOut()}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-ro-sec transition-colors hover:bg-ro-card hover:text-ro-danger"
-                >
-                  <LogOut size={14} aria-hidden="true" />
-                  Sign out
-                </button>
-              </li>
+      <ul className="mt-2 flex flex-col gap-px border-t border-line pt-2" role="list">
+        <li>
+          <NavLink to="/dashboard/settings" onClick={onNavClick} className={({ isActive }) => rowClass(isActive)}>
+            <Settings size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            Settings
+          </NavLink>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className={`${rowClass(false)} w-full text-left`}
+          >
+            {theme === 'dark' ? (
+              <Sun size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            ) : (
+              <Moon size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
             )}
-          </ul>
-        </div>
-      </div>
+            {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          </button>
+        </li>
+        <li>
+          <a href={import.meta.env.BASE_URL} className={rowClass(false)}>
+            <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+            View portfolio
+          </a>
+        </li>
+        {isSupabaseConfigured && user && (
+          <li>
+            <button type="button" onClick={() => signOut()} className={`${rowClass(false)} w-full text-left`}>
+              <LogOut size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+              Sign out
+            </button>
+          </li>
+        )}
+      </ul>
     </div>
   )
 }
@@ -376,16 +343,17 @@ function DataLossNotice() {
   return (
     <div
       data-testid="data-loss-notice"
-      className="flex items-center justify-between gap-3 border-b border-ro-gold/20 bg-ro-gold/5 px-4 py-2 sm:px-6"
+      className="flex items-center justify-between gap-3 border-b border-line bg-sidebar px-4 py-1.5 sm:px-8 lg:px-14"
       role="status"
     >
-      <p className="text-xs text-ro-gold">
-        <strong>Demo:</strong> This is a demo with example data. Changes are not saved.{' '}
+      <p className="text-xs text-sec">
+        <strong className="font-medium text-ink">Demo:</strong> This is a demo with example data. Changes are not
+        saved.{' '}
         <a
           href="https://github.com/lorelairaras/LifeOS-Dashboard/blob/main/docs/deployment/personal-setup-guide_v0.1.0.md"
           target="_blank"
           rel="noopener noreferrer"
-          className="underline underline-offset-2 hover:text-ro-pri"
+          className="text-accent underline underline-offset-2 hover:text-accent-hover"
         >
           Set up your own dashboard
         </a>
@@ -394,9 +362,9 @@ function DataLossNotice() {
         type="button"
         aria-label="Dismiss demo mode notice"
         onClick={() => setDismissed(true)}
-        className="shrink-0 text-ro-gold/60 transition-colors hover:text-ro-gold"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-ink"
       >
-        <X size={12} aria-hidden="true" />
+        <X size={14} aria-hidden="true" />
       </button>
     </div>
   )

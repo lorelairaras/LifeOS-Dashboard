@@ -11,7 +11,7 @@ export default function ProgressRing({
   size = 80,
   stroke = 6,
   colorClass = 'text-ro-pink',
-  trackClass = 'text-ro-pink/15',
+  trackClass = 'text-ro-pink',
 }: ProgressRingProps) {
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius

@@ -7,7 +7,7 @@ export default function ServicesSection() {
     <section id="services" aria-labelledby="services-heading" className="py-16 sm:py-24 ro-grid-bg">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-center gap-3">
-          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink/50">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink">
             Services
           </span>
           <span className="h-px flex-1 bg-ro-pink/10" aria-hidden="true" />
@@ -31,7 +31,7 @@ export default function ServicesSection() {
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ro-pink/20 bg-ro-pink/10 text-ro-pink">
                         <service.icon size={18} aria-hidden="true" />
                       </span>
-                      <span className="rounded-full border border-ro-pink/15 bg-ro-card px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-ro-pink/70">
+                      <span className="rounded-full border border-ro-pink/15 bg-ro-card px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-ro-pink">
                         {service.tag}
                       </span>
                     </div>

@@ -19,7 +19,7 @@ function FilterPills<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className="mb-1.5 text-xs font-medium uppercase tracking-wider text-text-muted">
+      <legend className="mb-1.5 text-xs font-medium text-text-muted">
         {label}
       </legend>
       <div className="flex flex-wrap gap-1.5">
@@ -29,10 +29,10 @@ function FilterPills<T extends string>({
             type="button"
             aria-pressed={value === opt.value}
             onClick={() => onChange(opt.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded px-2.5 py-1 text-[13px] transition-colors ${
               value === opt.value
-                ? 'bg-accent text-white'
-                : 'bg-surface-700 text-text-secondary hover:bg-surface-600 hover:text-text-primary'
+                ? 'bg-mist font-medium text-accent'
+                : 'text-sec hover:bg-hover hover:text-ink'
             }`}
           >
             {opt.label}

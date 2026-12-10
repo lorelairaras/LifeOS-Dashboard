@@ -26,7 +26,7 @@ export default function PortfolioPage() {
             href="https://github.com/lorelairaras/LifeOS-Dashboard"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-ro-pink/70 underline-offset-2 transition-colors hover:text-ro-pink hover:underline"
+            className="text-ro-pink underline-offset-2 transition-colors hover:text-ro-pink hover:underline"
           >
             View Source on GitHub
           </a>

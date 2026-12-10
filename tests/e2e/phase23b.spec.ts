@@ -123,7 +123,7 @@ test.describe('Notes page', () => {
 
   test('TC-KV-004: tag filter narrows the list', async ({ page }) => {
     await page.getByRole('button', { name: 'career', exact: true }).click()
-    await expect(page.getByText('Interview prep — BA questions')).toBeVisible()
+    await expect(page.getByText('Interview prep - BA questions')).toBeVisible()
     await expect(page.getByText('System design notes')).not.toBeVisible()
   })
 

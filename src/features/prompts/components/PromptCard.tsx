@@ -26,7 +26,7 @@ export default function PromptCard({
   onImprove,
 }: PromptCardProps) {
   return (
-    <article className="flex flex-col rounded-xl bg-surface-800 p-5 shadow-sm">
+    <article className="flex flex-col rounded-panel bg-surface-800 p-5 shadow-sm">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">

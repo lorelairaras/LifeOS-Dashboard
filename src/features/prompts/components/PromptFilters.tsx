@@ -20,7 +20,7 @@ export default function PromptFilters({
 }: PromptFiltersProps) {
   return (
     <fieldset>
-      <legend className="mb-2 text-xs font-medium uppercase tracking-wider text-text-muted">
+      <legend className="mb-2 text-xs font-medium text-text-muted">
         Category
       </legend>
       <div className="flex flex-wrap gap-1.5">
@@ -30,10 +30,10 @@ export default function PromptFilters({
             type="button"
             aria-pressed={categoryFilter === opt.value}
             onClick={() => onCategoryChange(opt.value)}
-            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded px-2.5 py-1 text-[13px] transition-colors ${
               categoryFilter === opt.value
-                ? 'bg-accent text-white'
-                : 'bg-surface-700 text-text-secondary hover:bg-surface-600 hover:text-text-primary'
+                ? 'bg-mist font-medium text-accent'
+                : 'text-sec hover:bg-hover hover:text-ink'
             }`}
           >
             {opt.label}

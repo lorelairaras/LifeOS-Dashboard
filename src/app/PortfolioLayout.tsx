@@ -76,7 +76,7 @@ export default function PortfolioLayout() {
 
           {/* Desktop - Enter Dashboard CTA */}
           <div className="hidden items-center gap-4 md:flex">
-            <span className="font-mono text-[10px] text-ro-pink/40 tracking-widest uppercase">
+            <span className="font-mono text-[10px] text-ro-pink tracking-widest uppercase">
               System Online
             </span>
             <a
@@ -122,7 +122,7 @@ export default function PortfolioLayout() {
               <li className="pt-2">
                 <a
                   href={`${import.meta.env.BASE_URL}dashboard`}
-                  className="block rounded-lg bg-ro-pink px-3 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-ro-deep"
+                  className="block rounded-lg bg-ro-pink px-3 py-2 text-center text-sm font-medium text-on-accent transition-colors hover:bg-ro-deep"
                 >
                   Enter Dashboard &rarr;
                 </a>
@@ -149,7 +149,7 @@ export default function PortfolioLayout() {
                 title={label}
                 className={`group relative flex h-10 w-10 flex-col items-center justify-center rounded-lg transition-all duration-200 ${
                   isActive
-                    ? 'bg-ro-pink/15 text-ro-pink shadow-[0_0_12px_rgba(255,79,163,0.2)]'
+                    ? 'bg-ro-pink/15 text-ro-pink'
                     : 'text-ro-muted hover:bg-ro-card hover:text-ro-sec'
                 }`}
               >

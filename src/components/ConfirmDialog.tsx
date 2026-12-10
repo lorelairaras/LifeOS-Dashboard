@@ -88,7 +88,7 @@ export default function ConfirmDialog({
         aria-labelledby="confirm-title"
         aria-describedby="confirm-message"
         onKeyDown={handleTabKey}
-        className="relative w-full max-w-sm rounded-xl bg-surface-800 p-5 shadow-2xl"
+        className="relative w-full max-w-sm rounded-panel bg-surface-800 p-5 shadow-2xl"
       >
         <h2 id="confirm-title" className="text-base font-semibold text-text-primary">
           {title}

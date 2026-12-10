@@ -55,7 +55,7 @@ export default function ChatWidget() {
         aria-expanded={open}
         aria-controls="chat-panel"
         aria-label={open ? 'Close chat' : 'Open chat'}
-        className="fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ro-pink text-white shadow-lg shadow-ro-pink/30 transition-colors hover:bg-ro-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ro-pink"
+        className="fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ro-pink text-on-accent shadow-lg shadow-ro-pink/30 transition-colors hover:bg-ro-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ro-pink"
       >
         {open ? <X size={20} aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}
       </button>
@@ -66,13 +66,13 @@ export default function ChatWidget() {
           id="chat-panel"
           role="dialog"
           aria-label="LifeOS demo assistant"
-          className="fixed bottom-20 right-5 z-50 flex h-[28rem] w-[20rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-ro-pink/20 bg-ro-card shadow-2xl"
+          className="fixed bottom-20 right-5 z-50 flex h-[28rem] w-[20rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-panel border border-ro-pink/20 bg-ro-card shadow-2xl"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-ro-pink/10 bg-ro-surface px-4 py-3">
             <div>
               <p className="text-sm font-semibold text-ro-pri">LifeOS Assistant</p>
-              <p className="font-mono text-[9px] uppercase tracking-widest text-ro-muted">Scripted demo</p>
+              <p className="text-xs text-ro-muted">Scripted demo</p>
             </div>
             <button
               type="button"
@@ -91,8 +91,8 @@ export default function ChatWidget() {
                 <p
                   className={
                     m.role === 'user'
-                      ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-ro-pink/20 px-3 py-2 text-xs leading-relaxed text-ro-pri'
-                      : 'max-w-[85%] rounded-2xl rounded-bl-sm border border-ro-pink/10 bg-ro-surface px-3 py-2 text-xs leading-relaxed text-ro-sec'
+                      ? 'max-w-[85%] rounded-panel rounded-br-sm bg-ro-pink/20 px-3 py-2 text-xs leading-relaxed text-ro-pri'
+                      : 'max-w-[85%] rounded-panel rounded-bl-sm border border-ro-pink/10 bg-ro-surface px-3 py-2 text-xs leading-relaxed text-ro-sec'
                   }
                 >
                   {m.text}
@@ -108,7 +108,7 @@ export default function ChatWidget() {
                     key={q}
                     type="button"
                     onClick={() => send(q)}
-                    className="rounded-full border border-ro-pink/25 bg-ro-surface px-2.5 py-1 text-[11px] text-ro-sec transition-colors hover:border-ro-pink/40 hover:text-ro-pri"
+                    className="rounded-full border border-ro-pink/25 bg-ro-surface px-2.5 py-1 text-xs text-ro-sec transition-colors hover:border-ro-pink/40 hover:text-ro-pri"
                   >
                     {q}
                   </button>

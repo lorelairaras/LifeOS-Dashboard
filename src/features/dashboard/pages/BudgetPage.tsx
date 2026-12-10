@@ -54,8 +54,9 @@ export default function BudgetPage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-[1100px]">
       <PageHeader
+        icon={Wallet}
         title="Budget"
         description="Track income and expenses. See where your money goes."
         action={{
@@ -99,7 +100,7 @@ export default function BudgetPage() {
           icon={<Wallet size={40} />}
         />
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-surface-700 py-12 text-center">
+        <div className="rounded-panel border-2 border-dashed border-surface-700 py-12 text-center">
           <p className="text-sm text-text-secondary">No entries match the current filter.</p>
           <button
             type="button"

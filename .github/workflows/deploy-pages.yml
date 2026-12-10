@@ -50,8 +50,8 @@ jobs:
       - name: Build (base /LifeOS-Dashboard/)
         run: npm run build:ghpages
 
-      - name: SPA fallback for client-side routes
-        run: cp dist/index.html dist/404.html
+      - name: Route entry points (deep links return 200) + 404 fallback
+        run: node scripts/spa-routes.mjs dist
 
       - uses: actions/configure-pages@v5
 

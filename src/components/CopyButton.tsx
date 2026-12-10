@@ -55,7 +55,7 @@ export default function CopyButton({
       className={`${cls} ${
         copied
           ? 'bg-success/10 text-success'
-          : 'bg-surface-700 text-text-secondary hover:bg-accent hover:text-white'
+          : 'bg-surface-700 text-text-secondary hover:bg-accent hover:text-on-accent'
       }`}
     >
       {copied ? (
