@@ -1,0 +1,117 @@
+import { test, expect, type Page } from '@playwright/test'
+
+// ============================================================
+// TC-WK-E — Calendar (LIFE-WEEK-001). Uses the synthetic example data, whose dates are
+// relative to the real today, so the tests find "today" by its label.
+// ============================================================
+
+const todayColumn = (page: Page) => page.getByRole('region', { name: /, today$/ })
+
+test.describe('Calendar', () => {
+  test('TC-WK-E01: add a task for today, tick it done, Undo; it shows in Tasks', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/calendar')
+    const day = todayColumn(page)
+    await day.getByRole('textbox', { name: /^Add a task for / }).fill('Book dentist')
+    await day.getByRole('textbox', { name: /^Add a task for / }).press('Enter')
+    await expect(page.getByRole('status').getByText(/^Added Book dentist for /)).toBeVisible()
+
+    const box = day.getByRole('checkbox', { name: 'Done: Book dentist' })
+    await expect(box).not.toBeChecked()
+    await box.check()
+    await expect(box).toBeChecked()
+    await page.getByRole('status').getByRole('button', { name: 'Undo' }).last().click()
+    await expect(box).not.toBeChecked()
+
+    await page.goto('/dashboard/tasks')
+    await expect(page.getByText('Book dentist')).toBeVisible()
+  })
+
+  test('TC-WK-E02: week navigation; habits tick today but not on future days', async ({ page }) => {
+    await page.goto('/dashboard/calendar?view=week')
+    const label = page.getByRole('heading', { level: 2 })
+    const thisWeek = await label.textContent()
+    await expect(page.getByRole('button', { name: 'Today' })).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Next week' }).click()
+    await expect(label).not.toHaveText(thisWeek ?? '')
+    await expect(todayColumn(page)).toHaveCount(0)
+    // Every day next week is in the future: habit buttons are read-only.
+    const firstHabit = page
+      .getByRole('group', { name: 'Habits' })
+      .first()
+      .getByRole('button')
+      .first()
+    await expect(firstHabit).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Today' }).click()
+    await expect(label).toHaveText(thisWeek ?? '')
+    const habit = todayColumn(page)
+      .getByRole('group', { name: 'Habits' })
+      .getByRole('button')
+      .first()
+    const before = await habit.getAttribute('aria-pressed')
+    await habit.click()
+    await expect(habit).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true')
+  })
+
+  test('TC-WK-E03: reachable from the sidebar and Ctrl+K; the old week address redirects', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/dashboard')
+    await page.locator('aside').getByRole('link', { name: 'Calendar', exact: true }).click()
+    await expect(page).toHaveURL(/\/dashboard\/calendar$/)
+    await expect(page.getByTestId('calendar-summary')).toContainText('habit check-ins')
+
+    await page.goto('/dashboard')
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+    await page.keyboard.press('Control+k')
+    const search = page.getByRole('dialog', { name: 'Search' })
+    await search.getByRole('combobox').fill('Calendar')
+    await search.getByRole('option', { name: /^Calendar\b/ }).click()
+    await expect(page).toHaveURL(/\/dashboard\/calendar$/)
+
+    await page.goto('/dashboard/week')
+    await expect(page).toHaveURL(/\/dashboard\/calendar\?view=week$/)
+    await expect(page.getByRole('tab', { name: 'Week' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('TC-WK-E04: month view; a day opens the day view; Back returns to the month', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/calendar')
+    await page.getByRole('tab', { name: 'Month' }).click()
+    await expect(page).toHaveURL(/view=month/)
+    const days = page.getByRole('list', { name: 'Days' }).getByRole('button')
+    // Whole weeks: 28 to 42 cells.
+    expect((await days.count()) % 7).toBe(0)
+    const monthTitle = await page.getByRole('heading', { level: 2 }).textContent()
+
+    const today = page.getByRole('button', { name: /, today: / })
+    await expect(today).toHaveCount(1)
+    await today.click()
+    await expect(page).toHaveURL(/view=day/)
+    await expect(page.getByRole('tab', { name: 'Day' })).toHaveAttribute('aria-selected', 'true')
+    await expect(todayColumn(page)).toBeVisible()
+
+    await page.goBack()
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(monthTitle ?? '')
+
+    await page.getByRole('button', { name: 'Next month' }).click()
+    await expect(page.getByRole('heading', { level: 2 })).not.toHaveText(monthTitle ?? '')
+    await expect(page.getByRole('button', { name: /, today: / })).toHaveCount(0)
+  })
+
+  test('TC-WK-E05: day view steps one day; a bad date in the address falls back to today', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/calendar?view=day&date=2026-02-30')
+    await expect(todayColumn(page)).toBeVisible()
+    await page.getByRole('button', { name: 'Next day' }).click()
+    await expect(todayColumn(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Previous day' }).click()
+    await expect(todayColumn(page)).toBeVisible()
+  })
+})

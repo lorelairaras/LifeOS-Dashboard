@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { HabitCheck, JobApplication, Task } from '@/types'
 import {
   addDays,
+  addMonths,
+  buildDays,
   buildWeek,
+  isIsoDate,
+  monthGridDates,
+  monthLabel,
   weekDates,
   weekLabel,
   weekStart,
@@ -136,5 +141,43 @@ describe('buildWeek', () => {
     const jobs = [job({ followUpDate: '2026-12-11' })]
     const s = buildWeek({ ...empty, tasks, jobs }, MON, TODAY).summary
     expect(s).toMatchObject({ tasksDone: 2, tasksDue: 3, followUps: 1, checkInsPossible: 0 })
+  })
+})
+
+describe('month and day views', () => {
+  it('TC-WK-009: month grids are whole Monday-to-Sunday weeks covering the month', () => {
+    const dec = monthGridDates('2026-12-10') // 1 Dec 2026 is a Tuesday, 31 Dec a Thursday
+    expect(dec[0]).toBe('2026-11-30')
+    expect(dec[dec.length - 1]).toBe('2027-01-03')
+    expect(dec).toHaveLength(35)
+    const feb = monthGridDates('2027-02-14') // 1 Feb 2027 is a Monday, 28 Feb a Sunday
+    expect([feb[0], feb[feb.length - 1], feb.length]).toEqual(['2027-02-01', '2027-02-28', 28])
+    expect(monthGridDates('2026-08-01')).toHaveLength(42) // Saturday start, 31 days: six rows
+    expect(monthLabel('2026-12-31')).toBe('December 2026')
+  })
+
+  it('TC-WK-010: month steps land on the first day, across year ends and short months', () => {
+    expect(addMonths('2026-12-31', 1)).toBe('2027-01-01')
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-01')
+    expect(addMonths('2026-01-15', -1)).toBe('2025-12-01')
+  })
+
+  it('TC-WK-011: only real dates are accepted from the address', () => {
+    expect(isIsoDate('2026-12-10')).toBe(true)
+    expect(isIsoDate('2026-02-30')).toBe(false)
+    expect(isIsoDate('2026-1-5')).toBe(false)
+    expect(isIsoDate('')).toBe(false)
+    expect(isIsoDate(null)).toBe(false)
+  })
+
+  it('TC-WK-012: a single day: overdue is anything unfinished before it, when it is today', () => {
+    const tasks = [
+      task({ title: 'Yesterday', dueDate: '2026-12-09' }),
+      task({ title: 'Today', dueDate: '2026-12-10' }),
+    ]
+    const day = buildDays({ ...empty, tasks }, ['2026-12-10'], TODAY)
+    expect(day.days[0].tasks.map((t) => t.title)).toEqual(['Today'])
+    expect(day.overdue.map((t) => t.title)).toEqual(['Yesterday'])
+    expect(buildDays({ ...empty, tasks }, ['2026-12-11'], TODAY).overdue).toEqual([])
   })
 })

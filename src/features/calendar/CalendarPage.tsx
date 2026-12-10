@@ -1,0 +1,482 @@
+import { useMemo, useState } from 'react'
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Briefcase,
+  Utensils,
+  TriangleAlert,
+  Check,
+} from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import PageHeader from '@/components/PageHeader'
+import Button from '@/components/Button'
+import Tabs from '@/components/Tabs'
+import { tabPanelProps } from '@/components/tabs.utils'
+import { useToast } from '@/hooks/useToast'
+import { useTasks } from '@/features/tasks/hooks/useTasks'
+import { useJobs } from '@/features/jobs/hooks/useJobs'
+import { useHabits } from '@/features/habits/hooks/useHabits'
+import { useFood } from '@/features/food/useFood'
+import { localIsoDate } from '@/features/habits/utils/dates'
+import type { Task } from '@/types'
+import {
+  addDays,
+  addMonths,
+  buildDays,
+  dayHeading,
+  isIsoDate,
+  longDate,
+  monthGridDates,
+  monthLabel,
+  monthStart,
+  weekDates,
+  weekLabel,
+  weekStart,
+  type PlannerDay,
+  type PlannerInput,
+  type PlannerWeek,
+} from './weekPlanner'
+
+type View = 'month' | 'week' | 'day'
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'month', label: 'Month' },
+  { id: 'week', label: 'Week' },
+  { id: 'day', label: 'Day' },
+]
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const UNIT: Record<View, string> = { month: 'month', week: 'week', day: 'day' }
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/**
+ * Calendar (LIFE-WEEK-001 v0.2): month, week and day views built from Tasks, Job Tracker,
+ * Habits and Food. The view and date live in the address (?view=&date=) so a month cell can
+ * open its day and Back works.
+ */
+export default function CalendarPage() {
+  const today = localIsoDate()
+  const [params, setParams] = useSearchParams()
+  const rawView = params.get('view')
+  const view: View = rawView === 'month' || rawView === 'day' ? rawView : 'week'
+  const rawDate = params.get('date')
+  const date = isIsoDate(rawDate) ? rawDate : today
+  const toast = useToast()
+
+  const go = (next: { view?: View; date?: string }) =>
+    setParams({ view: next.view ?? view, date: next.date ?? date })
+
+  const { tasks, addTask, updateTask, deleteTask } = useTasks()
+  const { jobs } = useJobs()
+  const { habits, checks, toggleCheck } = useHabits()
+  const { meals } = useFood()
+  const input: PlannerInput = useMemo(
+    () => ({ tasks, jobs, habits, checks, meals }),
+    [tasks, jobs, habits, checks, meals]
+  )
+
+  // The dates on screen, and the dates the summary counts (a month grid shows padding days).
+  const { shown, counted, label } = useMemo(() => {
+    if (view === 'month') {
+      const first = monthStart(date)
+      const next = addMonths(first, 1)
+      const grid = monthGridDates(date)
+      return {
+        shown: grid,
+        counted: grid.filter((d) => d >= first && d < next),
+        label: monthLabel(date),
+      }
+    }
+    if (view === 'day') return { shown: [date], counted: [date], label: longDate(date) }
+    const week = weekDates(weekStart(date))
+    return { shown: week, counted: week, label: weekLabel(week[0]) }
+  }, [view, date])
+
+  const grid = useMemo(() => buildDays(input, shown, today), [input, shown, today])
+  const range = useMemo(() => buildDays(input, counted, today), [input, counted, today])
+  const s = range.summary
+
+  const step = (dir: 1 | -1) => {
+    if (view === 'month') go({ date: addMonths(date, dir) })
+    else go({ date: addDays(date, view === 'week' ? 7 * dir : dir) })
+  }
+  const showsToday = counted.includes(today)
+
+  /** Done ⇄ to-do. Undo only reverses this tick while the task still shows its result. */
+  const toggleTask = (t: Task) => {
+    const before = t.status
+    const after = t.status === 'done' ? 'todo' : 'done'
+    updateTask(t.id, { status: after })
+    toast({
+      message: after === 'done' ? `Done: ${t.title}` : `Back to to-do: ${t.title}`,
+      action: {
+        label: 'Undo',
+        onClick: () =>
+          updateTask(t.id, (cur) => (cur.status === after ? { status: before } : null)),
+      },
+    })
+  }
+
+  const quickAdd = (day: string, title: string) => {
+    const added = addTask({
+      title,
+      status: 'todo',
+      priority: 'medium',
+      category: 'general',
+      dueDate: day,
+    })
+    toast({
+      message: `Added ${title} for ${dayHeading(day)}`,
+      action: { label: 'Undo', onClick: () => deleteTask(added.id) },
+    })
+  }
+
+  const dayProps = (day: PlannerDay) => ({
+    day,
+    habits,
+    onToggleTask: toggleTask,
+    onToggleHabit: (id: string) => toggleCheck(id, day.date),
+    onAdd: (title: string) => quickAdd(day.date, title),
+  })
+
+  return (
+    <div className="mx-auto max-w-[1280px]">
+      <PageHeader
+        icon={CalendarDays}
+        title="Calendar"
+        description="Your month, week and day from Tasks, Job Tracker, Habits and Food."
+      />
+
+      <Tabs
+        tabs={VIEWS}
+        value={view}
+        onChange={(v) => go({ view: v })}
+        label="Calendar view"
+        idBase="cal"
+      >
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          aria-label={`Previous ${UNIT[view]}`}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-sec hover:bg-hover hover:text-ink"
+        >
+          <ChevronLeft size={16} aria-hidden="true" />
+        </button>
+        <Button variant="secondary" onClick={() => go({ date: today })} disabled={showsToday}>
+          Today
+        </Button>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          aria-label={`Next ${UNIT[view]}`}
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-sec hover:bg-hover hover:text-ink"
+        >
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      </Tabs>
+
+      <div {...tabPanelProps('cal', view)} className="outline-none">
+        <h2 className="mb-1 text-base font-semibold text-ink" aria-live="polite">
+          {label}
+        </h2>
+        <p className="mb-4 text-sm text-sec" data-testid="calendar-summary">
+          {s.tasksDone} of {plural(s.tasksDue, 'task')} done · {s.checkIns} of {s.checkInsPossible}{' '}
+          habit check-ins · {plural(s.followUps, 'follow-up')} · {plural(s.meals, 'meal')} logged
+        </p>
+
+        <Overdue week={range} onToggle={toggleTask} />
+
+        {view === 'month' && (
+          <MonthGrid
+            days={grid.days}
+            month={monthStart(date).slice(0, 7)}
+            onOpen={(d) => go({ view: 'day', date: d })}
+          />
+        )}
+        {view === 'week' && (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+            {grid.days.map((day) => (
+              <DayColumn key={day.date} {...dayProps(day)} />
+            ))}
+          </div>
+        )}
+        {view === 'day' && (
+          <div className="max-w-2xl">
+            <DayColumn {...dayProps(grid.days[0])} large />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Overdue({ week, onToggle }: { week: PlannerWeek; onToggle: (t: Task) => void }) {
+  if (!week.overdue.length) return null
+  return (
+    <section
+      aria-label="Overdue"
+      className="mb-4 rounded-panel border border-bad/30 bg-bad/5 px-4 py-3"
+    >
+      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-bad">
+        <TriangleAlert size={15} aria-hidden="true" />
+        Overdue from earlier
+      </h3>
+      <ul className="space-y-1">
+        {week.overdue.map((t) => (
+          <TaskRow
+            key={t.id}
+            task={t}
+            onToggle={onToggle}
+            note={dayHeading(t.dueDate!.slice(0, 10))}
+          />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** Month at a glance: whole weeks, Monday first. Each day opens the day view. */
+function MonthGrid({
+  days,
+  month,
+  onOpen,
+}: {
+  days: PlannerDay[]
+  month: string
+  onOpen: (date: string) => void
+}) {
+  return (
+    <div className="overflow-hidden rounded-panel border border-line bg-card">
+      <div className="grid grid-cols-7 border-b border-line" aria-hidden="true">
+        {WEEKDAYS.map((w) => (
+          <div
+            key={w}
+            className="px-1 py-1.5 text-center text-xs font-medium text-muted sm:px-2 sm:text-left"
+          >
+            <span className="sm:hidden">{w.slice(0, 2)}</span>
+            <span className="hidden sm:inline">{w}</span>
+          </div>
+        ))}
+      </div>
+      <ol className="grid grid-cols-7" aria-label="Days">
+        {days.map((day) => {
+          const inMonth = day.date.startsWith(month)
+          const open = day.tasks.filter((t) => t.status !== 'done').length
+          const items = [
+            ...day.tasks.map((t) => ({ id: t.id, text: t.title, done: t.status === 'done' })),
+            ...day.followUps.map((j) => ({
+              id: j.id,
+              text: `Follow up: ${j.company}`,
+              done: false,
+            })),
+          ]
+          const parts = [
+            day.tasks.length && plural(day.tasks.length, 'task'),
+            day.followUps.length && plural(day.followUps.length, 'follow-up'),
+            day.checked.size && plural(day.checked.size, 'habit check-in'),
+            day.meals.length && plural(day.meals.length, 'meal'),
+          ].filter(Boolean)
+          const name = `${longDate(day.date)}${day.isToday ? ', today' : ''}: ${
+            parts.length ? parts.join(', ') : 'nothing planned'
+          }`
+          return (
+            <li
+              key={day.date}
+              className="min-w-0 border-b border-r border-line [&:nth-child(7n)]:border-r-0"
+            >
+              <button
+                type="button"
+                onClick={() => onOpen(day.date)}
+                aria-label={name}
+                className={`flex h-full min-h-[56px] w-full flex-col items-stretch gap-0.5 p-1 text-left hover:bg-hover sm:min-h-[104px] sm:p-1.5 ${
+                  inMonth ? '' : 'bg-paper/60'
+                }`}
+              >
+                <span
+                  className={`flex h-6 w-6 items-center justify-center self-center rounded-full text-xs tabular-nums sm:self-start ${
+                    day.isToday
+                      ? 'bg-accent font-semibold text-on-accent'
+                      : inMonth
+                        ? 'text-ink'
+                        : 'text-muted'
+                  }`}
+                >
+                  {Number(day.date.slice(8))}
+                </span>
+                {/* Phones: one dot per kind of entry. Wider: the first entries by name. */}
+                <span className="flex justify-center gap-0.5 sm:hidden" aria-hidden="true">
+                  {open > 0 && <i className="h-1.5 w-1.5 rounded-full bg-accent" />}
+                  {day.followUps.length > 0 && <i className="h-1.5 w-1.5 rounded-full bg-dusk" />}
+                  {day.meals.length > 0 && <i className="h-1.5 w-1.5 rounded-full bg-muted" />}
+                </span>
+                <span className="hidden min-w-0 flex-col gap-0.5 sm:flex" aria-hidden="true">
+                  {items.slice(0, 3).map((it) => (
+                    <span
+                      key={it.id}
+                      className={`truncate rounded bg-mist px-1 text-[11px] leading-4 ${
+                        it.done ? 'text-muted line-through' : 'text-ink'
+                      }`}
+                    >
+                      {it.text}
+                    </span>
+                  ))}
+                  {items.length > 3 && (
+                    <span className="px-1 text-[11px] text-muted">+{items.length - 3} more</span>
+                  )}
+                  {day.meals.length > 0 && (
+                    <span className="flex items-center gap-1 px-1 text-[11px] text-muted">
+                      <Utensils size={10} />
+                      {day.meals.length}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </div>
+  )
+}
+
+function TaskRow({
+  task,
+  onToggle,
+  note,
+}: {
+  task: Task
+  onToggle: (t: Task) => void
+  note?: string
+}) {
+  const done = task.status === 'done'
+  return (
+    <li className="flex items-start gap-2 text-sm">
+      <input
+        type="checkbox"
+        checked={done}
+        onChange={() => onToggle(task)}
+        aria-label={`Done: ${task.title}`}
+        className="mt-0.5 h-4 w-4 shrink-0 accent-[rgb(var(--c-accent))]"
+      />
+      <span className={`min-w-0 break-words ${done ? 'text-muted line-through' : 'text-ink'}`}>
+        {task.title}
+        {note && <span className="ml-1.5 text-xs text-muted">({note})</span>}
+      </span>
+    </li>
+  )
+}
+
+function DayColumn({
+  day,
+  habits,
+  onToggleTask,
+  onToggleHabit,
+  onAdd,
+  large = false,
+}: {
+  day: PlannerDay
+  habits: { id: string; name: string }[]
+  onToggleTask: (t: Task) => void
+  onToggleHabit: (habitId: string) => void
+  onAdd: (title: string) => void
+  large?: boolean
+}) {
+  const [draft, setDraft] = useState('')
+  const heading = dayHeading(day.date)
+  const empty = !day.tasks.length && !day.followUps.length && !day.meals.length
+
+  return (
+    <section
+      aria-label={day.isToday ? `${heading}, today` : heading}
+      className={`flex min-w-0 flex-col rounded-panel border bg-card ${large ? 'p-5' : 'p-3'} ${
+        day.isToday ? 'border-accent' : 'border-line'
+      }`}
+    >
+      <h3 className="mb-2 flex items-baseline justify-between gap-2 text-sm font-semibold text-ink">
+        {heading}
+        {day.isToday && <span className="text-xs font-medium text-accent">Today</span>}
+      </h3>
+
+      {day.tasks.length > 0 && (
+        <ul className="mb-2 space-y-1" aria-label="Tasks due">
+          {day.tasks.map((t) => (
+            <TaskRow key={t.id} task={t} onToggle={onToggleTask} />
+          ))}
+        </ul>
+      )}
+
+      {day.followUps.length > 0 && (
+        <ul className="mb-2 space-y-1" aria-label="Job follow-ups">
+          {day.followUps.map((j) => (
+            <li key={j.id} className="flex items-start gap-1.5 text-sm text-ink">
+              <Briefcase size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-dusk" />
+              <Link to="/dashboard/jobs" className="min-w-0 break-words hover:text-accent">
+                Follow up: {j.company}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {day.meals.length > 0 && (
+        <ul className="mb-2 space-y-0.5" aria-label="Meals">
+          {day.meals.map((m) => (
+            <li key={m.id} className="flex items-start gap-1.5 text-xs text-sec">
+              <Utensils size={12} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
+              <span className="min-w-0 break-words">
+                <span className="capitalize">{m.meal}</span>: {m.what}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {empty && <p className="mb-2 text-xs text-muted">Nothing planned.</p>}
+
+      {habits.length > 0 && (
+        <div className="mb-2 mt-auto flex flex-wrap gap-1" role="group" aria-label="Habits">
+          {habits.map((h) => {
+            const on = day.checked.has(h.id)
+            return (
+              <button
+                key={h.id}
+                type="button"
+                aria-pressed={on}
+                disabled={day.isFuture}
+                onClick={() => onToggleHabit(h.id)}
+                title={day.isFuture ? 'Habits can be ticked on the day' : undefined}
+                className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                  on ? 'border-accent bg-mist text-ink' : 'border-line text-sec hover:bg-hover'
+                }`}
+              >
+                {on && <Check size={11} aria-hidden="true" />}
+                <span className="truncate">{h.name}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          const title = draft.trim()
+          if (!title) return
+          onAdd(title)
+          setDraft('')
+        }}
+      >
+        <label className="sr-only" htmlFor={`add-${day.date}`}>
+          Add a task for {heading}
+        </label>
+        <input
+          id={`add-${day.date}`}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="+ Add a task"
+          className="h-8 w-full rounded-md border border-transparent bg-transparent px-2 text-sm text-ink placeholder:text-muted hover:border-line focus:border-accent"
+        />
+      </form>
+    </section>
+  )
+}

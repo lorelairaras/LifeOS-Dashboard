@@ -113,10 +113,19 @@ function dueDay(t: Task): string | null {
   return d && DATE.test(d) ? d : null
 }
 
+/** The week starting `monday`. */
 export function buildWeek(input: PlannerInput, monday: string, today: string): PlannerWeek {
-  const dates = weekDates(monday)
+  return buildDays(input, weekDates(monday), today)
+}
+
+/**
+ * Any run of consecutive days (a week, a month grid, one day). Overdue lists unfinished tasks
+ * due before the first day, only when the range contains today.
+ */
+export function buildDays(input: PlannerInput, dates: string[], today: string): PlannerWeek {
   const inWeek = new Set(dates)
-  const sunday = dates[6]
+  const first = dates[0]
+  const last = dates[dates.length - 1]
 
   const byDay = <T>(items: T[], dayOf: (x: T) => string | null) => {
     const m = new Map<string, T[]>()
@@ -155,11 +164,11 @@ export function buildWeek(input: PlannerInput, monday: string, today: string): P
   }))
 
   const overdue =
-    today >= monday && today <= sunday
+    today >= first && today <= last
       ? input.tasks
           .filter((t) => {
             const d = dueDay(t)
-            return d !== null && d < monday && t.status !== 'done'
+            return d !== null && d < first && t.status !== 'done'
           })
           .sort((a, b) => (dueDay(a) ?? '').localeCompare(dueDay(b) ?? ''))
       : []
@@ -178,4 +187,47 @@ export function buildWeek(input: PlannerInput, monday: string, today: string): P
       meals: days.reduce((n, d) => n + d.meals.length, 0),
     },
   }
+}
+
+/** The first day of the month holding `iso`. */
+export function monthStart(iso: string): string {
+  return `${iso.slice(0, 7)}-01`
+}
+
+/** The first day of the month `months` after the one holding `iso` (negative goes back). */
+export function addMonths(iso: string, months: number): string {
+  const d = parse(monthStart(iso))
+  d.setMonth(d.getMonth() + months)
+  return format(d)
+}
+
+/** Every date shown in a month grid: whole Monday-to-Sunday weeks covering the month (28–42 days). */
+export function monthGridDates(iso: string): string[] {
+  const first = monthStart(iso)
+  const lastOfMonth = addDays(addMonths(first, 1), -1)
+  const start = weekStart(first)
+  const end = addDays(weekStart(lastOfMonth), 6)
+  const out: string[] = []
+  for (let d = start; d <= end; d = addDays(d, 1)) out.push(d)
+  return out
+}
+
+/** "December 2026". */
+export function monthLabel(iso: string): string {
+  return parse(monthStart(iso)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+}
+
+/** "Thursday 10 December 2026". */
+export function longDate(iso: string): string {
+  return parse(iso).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
+/** True for a real calendar date in YYYY-MM-DD form. */
+export function isIsoDate(s: string | null | undefined): s is string {
+  return !!s && DATE.test(s) && format(parse(s)) === s
 }
