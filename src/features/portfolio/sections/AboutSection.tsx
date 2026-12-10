@@ -1,61 +1,38 @@
+import LandingSection from './LandingSection'
+
+const facts = [
+  { label: 'What it is', value: 'Public landing and a private workspace' },
+  { label: 'Built with', value: 'React, TypeScript, Tailwind, Supabase' },
+  { label: 'Runs on', value: 'Free tiers: GitHub Pages or Vercel' },
+  { label: 'Made by', value: 'Rory, Philippines' },
+]
+
 export default function AboutSection() {
   return (
-    <section id="about" aria-labelledby="about-heading" className="py-16 sm:py-24 ro-grid-bg">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-center gap-3">
-          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink">
-            Why it exists
-          </span>
-          <span className="h-px flex-1 bg-ro-pink/10" aria-hidden="true" />
+    <LandingSection id="about" title="Why LifeOS exists">
+      <div className="grid gap-12 lg:grid-cols-12">
+        <div className="space-y-5 text-[17px] leading-[1.7] text-sec lg:col-span-7">
+          <p>
+            Most portfolios go stale because they only show work. A site nobody uses gets no upkeep. LifeOS is the
+            front door to a workspace its maker opens every day, so it stays current.
+          </p>
+          <p>
+            Rory is a frontend developer and business analyst who cares about the requirements doc and the test plan
+            as much as the code. Every feature here starts as a written spec with numbered requirements and is not
+            called done until its tests pass.
+          </p>
+          <p>It runs on free tiers only, so anyone can fork it and run their own copy without a bill.</p>
         </div>
 
-        <div className="ro-card p-8 sm:p-10">
-          <h2 id="about-heading" className="font-display mb-8 text-2xl font-bold text-ro-pri">
-            The idea behind LifeOS
-          </h2>
-
-          <div className="grid gap-8 lg:grid-cols-3">
-            <div className="space-y-4 text-sm leading-relaxed text-ro-sec lg:col-span-2">
-              <p>
-                Most developer portfolios go stale because they only ever show work. A site with no
-                daily use gets no daily upkeep. LifeOS is different: the public page you are reading
-                is the front door to a private dashboard its maker uses every day, so it stays
-                current.
-              </p>
-              <p>
-                It is built by Rory, a frontend developer and business analyst who cares about the
-                requirements doc and the QA plan as much as the code. LifeOS ships with versioned
-                documentation, requirements that have IDs, and nothing marked done until tests
-                confirm it. The same approach is available as a service.
-              </p>
-              <p>
-                It runs on a free-tier stack: React, Vite, TypeScript, Tailwind, and Supabase,
-                deployed on Vercel. No paid lock-in to use it.
-              </p>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 self-start border-t border-line pt-6 lg:col-span-4 lg:col-start-9 lg:grid-cols-1">
+          {facts.map((f) => (
+            <div key={f.label}>
+              <dt className="text-sm text-muted">{f.label}</dt>
+              <dd className="mt-0.5 font-medium text-ink">{f.value}</dd>
             </div>
-
-            {/* Quick facts */}
-            <dl className="flex flex-col gap-3">
-              {[
-                { label: 'Type', value: 'Public showcase + private dashboard' },
-                { label: 'Stack', value: 'React, TS, Tailwind, Supabase' },
-                { label: 'Hosting', value: 'Vercel (free tier)' },
-                { label: 'Built by', value: 'Rory, Philippines' },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-lg border border-ro-pink/10 bg-ro-surface px-4 py-3"
-                >
-                  <dt className="font-mono text-[9px] font-bold uppercase tracking-widest text-ro-muted">
-                    {item.label}
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold text-ro-pri">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
+          ))}
+        </dl>
       </div>
-    </section>
+    </LandingSection>
   )
 }
