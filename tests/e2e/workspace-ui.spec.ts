@@ -169,3 +169,18 @@ test.describe('Colour themes', () => {
     expect(await accent()).toBe(sage)
   })
 })
+
+test('TC-UI-013: a theme chosen in one tab applies in another open tab', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/dashboard')
+  const other = await context.newPage()
+  await other.goto('/dashboard/settings')
+  await other
+    .getByRole('radiogroup', { name: 'Colour theme' })
+    .getByRole('radio', { name: /Plum/ })
+    .click()
+  await expect(page.locator('html')).toHaveAttribute('data-color', 'plum')
+  await other.close()
+})

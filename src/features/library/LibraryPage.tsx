@@ -65,7 +65,11 @@ export default function LibraryPage() {
 
   const groups = useMemo(() => {
     const m = new Map<string, LinkItem[]>()
-    for (const l of shown) m.set(l.collection, [...(m.get(l.collection) ?? []), l])
+    for (const l of shown) {
+      const list = m.get(l.collection)
+      if (list) list.push(l)
+      else m.set(l.collection, [l])
+    }
     return [...m.entries()]
       .sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
       .map(
@@ -237,6 +241,9 @@ export default function LibraryPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => !l.visited && update(l.id, { visited: true })}
+                        onAuxClick={(e) =>
+                          e.button === 1 && !l.visited && update(l.id, { visited: true })
+                        }
                         className="group inline-flex max-w-full items-center gap-1.5 text-[15px] font-medium text-ink hover:text-accent"
                       >
                         <span className="truncate">{l.title}</span>

@@ -82,6 +82,52 @@ describe('parseLinkList', () => {
     expect(r.overLimit).toBe(3)
   })
 
+  it('TC-LIB-010: a heading or quote line with a plain address keeps the address', () => {
+    const r = parseLinkList('# Tools https://a.example.org\n> quote https://b.example.org - nice')
+    expect(r.links.map((l) => [l.url, l.description])).toEqual([
+      ['https://a.example.org/', ''],
+      ['https://b.example.org/', 'nice'],
+    ])
+    // A plain "> quote" line is not a heading.
+    expect(
+      parseLinkList('# Real\n> just a quote\n* [x](https://x.example.org)').links[0].collection
+    ).toBe('Real')
+  })
+
+  it('TC-LIB-011: addresses with parentheses and <angle> forms are kept whole', () => {
+    const r = parseLinkList(
+      '- [Foo](https://en.wikipedia.org/wiki/Foo_(bar)) - desc\nhttps://en.wikipedia.org/wiki/Baz_(qux)\n[t](<https://e.example.org/a b>)'
+    )
+    expect(r.links.map((l) => [l.url, l.description])).toEqual([
+      ['https://en.wikipedia.org/wiki/Foo_(bar)', 'desc'],
+      ['https://en.wikipedia.org/wiki/Baz_(qux)', ''],
+      ['https://e.example.org/a%20b', ''],
+    ])
+  })
+
+  it('TC-LIB-012: titles may contain [brackets]', () => {
+    expect(parseLinkList('[a [b] c](https://d.example.org)').links[0].title).toBe('a [b] c')
+  })
+
+  it('TC-LIB-013: very long lines are skipped quickly', () => {
+    const start = Date.now()
+    const r = parseLinkList(
+      `${'['.repeat(50000)}\n${'[a]('.repeat(20000)}\n* [ok](https://ok.example.org)`
+    )
+    expect(r.links.map((l) => l.title)).toEqual(['ok'])
+    expect(Date.now() - start).toBeLessThan(500)
+  })
+
+  it('TC-LIB-014: links past the limit are not counted as duplicates', () => {
+    const urls = Array.from(
+      { length: MAX_IMPORT_LINKS + 100 },
+      (_, i) => `https://s${i}.example.org`
+    )
+    const r = parseLinkList([...urls, urls[MAX_IMPORT_LINKS + 50]].join('\n'))
+    expect(r.duplicates).toBe(0)
+    expect(r.overLimit).toBe(100)
+  })
+
   it('helpers: webUrl, urlKey, siteName', () => {
     expect(webUrl('ftp://x.example.org')).toBeNull()
     expect(webUrl(' https://x.example.org ')).toBe('https://x.example.org/')

@@ -25,7 +25,11 @@ export default function LinkForm({ initial, collections, onSubmit, onCancel }: L
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    const clean = webUrl(url) ?? webUrl(`https://${url.trim()}`)
+    // Add https:// only when no scheme was typed, so mailto: or ftp: are refused, not rewritten.
+    // "localhost:3000" is a host and port, not a scheme.
+    const hasScheme =
+      /^[a-z][a-z0-9+.-]*:/i.test(url.trim()) && !/^[^:/]+:\d+(\/|$)/.test(url.trim())
+    const clean = webUrl(url) ?? (hasScheme ? null : webUrl(`https://${url.trim()}`))
     if (!url.trim() || !clean || /\s/.test(url.trim())) {
       setError('Enter a web address, for example https://example.org')
       return

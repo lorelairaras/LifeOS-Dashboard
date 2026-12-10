@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import Button from '@/components/Button'
 import FormField from '@/components/FormField'
 import Input from '@/components/Input'
@@ -23,9 +23,11 @@ export default function PasteListDialog({
 }: PasteListDialogProps) {
   const [text, setText] = useState('')
   const [collection, setCollection] = useState('')
+  // Parse behind typing, so a very large paste never blocks the text box.
+  const deferredText = useDeferredValue(text)
   const result = useMemo(
-    () => parseLinkList(text, existingUrls, collection),
-    [text, existingUrls, collection]
+    () => parseLinkList(deferredText, existingUrls, collection),
+    [deferredText, existingUrls, collection]
   )
   const groups = useMemo(() => {
     const m = new Map<string, number>()

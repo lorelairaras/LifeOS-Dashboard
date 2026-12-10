@@ -52,9 +52,16 @@ export function siteName(url: string): string {
   }
 }
 
-const HEADING = /^\s*(?:#{1,6}\s+|[►▷▶▸▹>]+\s*)(.+?)\s*#*\s*$/u
-const MD_LINK = /\[([^\]\n]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g
-const BARE_URL = /https?:\/\/[^\s<>()[\]"']+/gi
+/** Lines longer than this are skipped: no list line is this long, and it keeps parsing fast. */
+export const MAX_LINE_LENGTH = 4000
+
+const HEADING = /^\s*(?:#{1,6}\s+|[►▷▶▸▹]+\s*)(.+?)\s*#*\s*$/u
+// [label](address): the label may hold one level of [brackets]; the address may be <a b>
+// or hold one level of (parentheses), as in Wikipedia addresses.
+const MD_LINK =
+  /\[((?:[^[\]\n]|\[[^[\]\n]*\])*)\]\(\s*(?:<([^>\n]+)>|((?:[^()\s]|\([^()\s]*\))+))(?:\s+"[^"]*")?\s*\)/g
+const BARE_URL = /https?:\/\/(?:[^\s<>()[\]"']|\([^\s<>()[\]"']*\))+/gi
+const mdUrl = (m: RegExpMatchArray) => (m[2] ? m[2].trim().replace(/ /g, '%20') : m[3])
 // Text after the links: "- What it is", "– What it is" or ": What it is".
 const DESCRIPTION = /^\s*(?:[-–—:|]\s*)?(.*)$/
 
@@ -76,6 +83,7 @@ export function parseLinkList(text: string, existing: string[] = [], collection 
   let duplicates = 0
   let overLimit = 0
   let heading = ''
+  const overSeen = new Set<string>()
 
   const take = (rawUrl: string, title: string, description: string) => {
     const url = webUrl(rawUrl)
@@ -85,11 +93,13 @@ export function parseLinkList(text: string, existing: string[] = [], collection 
       duplicates++
       return
     }
-    seen.add(key)
     if (links.length >= MAX_IMPORT_LINKS) {
-      overLimit++
+      // Counted once each, and never as duplicates of what was added.
+      if (!overSeen.has(key)) overLimit++
+      overSeen.add(key)
       return
     }
+    seen.add(key)
     links.push({
       title: title.trim() || siteName(url),
       url,
@@ -98,11 +108,16 @@ export function parseLinkList(text: string, existing: string[] = [], collection 
     })
   }
 
-  for (const line of text.split(/\r?\n/)) {
+  for (const rawLine of text.split(/\r?\n/)) {
+    if (rawLine.length > MAX_LINE_LENGTH) continue
+    // A blockquote marker is not part of the content.
+    const line = rawLine.replace(/^\s*(?:>\s?)+/, '')
     const mdLinks = [...line.matchAll(MD_LINK)]
     const head = HEADING.exec(line)
-    // A heading line with no web link (or a heading that is only a link label) names a section.
-    if (head && !/^\s*[-*+]\s/.test(line) && mdLinks.every((m) => !webUrl(m[2]))) {
+    // A heading names a section only when the line holds no web address at all.
+    const hasWebLink =
+      mdLinks.some((m) => webUrl(mdUrl(m))) || /https?:\/\//i.test(line.replace(MD_LINK, ''))
+    if (head && !/^\s*[-*+]\s/.test(line) && !hasWebLink) {
       const name = cleanHeading(head[1])
       if (name) heading = name
       continue
@@ -112,7 +127,7 @@ export function parseLinkList(text: string, existing: string[] = [], collection 
       const last = mdLinks[mdLinks.length - 1]
       const after = line.slice((last.index ?? 0) + last[0].length)
       const description = (DESCRIPTION.exec(after)?.[1] ?? '').replace(MD_LINK, '$1').trim()
-      for (const m of mdLinks) take(m[2], m[1].replace(/[*_`]/g, ''), description)
+      for (const m of mdLinks) take(mdUrl(m), m[1].replace(/[*_`]/g, ''), description)
       continue
     }
 
