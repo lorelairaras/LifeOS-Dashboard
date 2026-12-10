@@ -1,5 +1,5 @@
 # Quality gate: runs on PRs into main and on every push (main included, since releases
-# are pushed straight to main). Blocks merges when a check fails.
+# can be pushed straight to main). Blocks merges when a check fails.
 name: CI
 
 on:
@@ -46,7 +46,7 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests (desktop and phone profiles)
-        run: npx playwright test --reporter=line
+        run: npx playwright test --reporter=line,html --workers=2
         env:
           CI: 'true'
       - name: Keep the report when tests fail
@@ -54,5 +54,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report
+          path: |
+            playwright-report
+            test-results
           retention-days: 7

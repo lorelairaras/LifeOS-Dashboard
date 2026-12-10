@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { clearDemoData, demoKey, readDemoList, writeDemoList } from './demoStore'
+import { clearDemoData, cleanRow, demoKey, importDemoData, readDemoList, writeDemoList } from './demoStore'
 
 // TC-DP-U01..U04 — demo-mode storage helpers
 
@@ -24,15 +24,15 @@ describe('demoStore', () => {
   })
 
   it('TC-DP-U02: round-trips saved rows', () => {
-    writeDemoList('tasks', [{ id: 'x', title: 'Saved' }])
-    expect(readDemoList('tasks', [])).toEqual([{ id: 'x', title: 'Saved' }])
+    writeDemoList('tasks', [{ id: 'x', title: 'Saved', status: 'done' }])
+    expect(readDemoList('tasks', [])).toMatchObject([{ id: 'x', title: 'Saved', status: 'done' }])
   })
 
   it('TC-DP-U03: ignores bad JSON and drops rows without an id', () => {
     localStorage.setItem(demoKey('jobs'), '{not json')
     expect(readDemoList('jobs', [{ id: 'f' }])).toEqual([{ id: 'f' }])
-    localStorage.setItem(demoKey('jobs'), JSON.stringify([{ id: 'ok' }, { title: 'no id' }, null, 3]))
-    expect(readDemoList('jobs', [])).toEqual([{ id: 'ok' }])
+    localStorage.setItem(demoKey('misc'), JSON.stringify([{ id: 'ok' }, { title: 'no id' }, null, 3]))
+    expect(readDemoList('misc', [])).toMatchObject([{ id: 'ok' }])
   })
 
   it('TC-DP-U04: an empty saved list stays empty (user deleted everything)', () => {
@@ -48,5 +48,34 @@ describe('demoStore', () => {
     expect(localStorage.getItem(demoKey('tasks'))).toBeNull()
     expect(localStorage.getItem('lifeos-demo-pages-v1')).toBeNull()
     expect(localStorage.getItem('lifeos-theme')).toBe('dark')
+  })
+})
+
+describe('cleanRow and restore', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('TC-DP-U06: fills safe defaults the UI relies on', () => {
+    expect(cleanRow('prompts', { id: 'p', title: 'T', body: 'B' })).toMatchObject({ tags: [], category: 'other' })
+    expect(cleanRow('tasks', { id: 't', title: 'T', status: 'weird' })).toMatchObject({ status: 'todo', priority: 'medium' })
+  })
+
+  it('TC-DP-U07: drops rows the UI cannot show', () => {
+    expect(cleanRow('tasks', { id: 't' })).toBeNull()
+    expect(cleanRow('habit-checks', { id: 'c', habitId: 'h', date: 'yesterday' })).toBeNull()
+    expect(cleanRow('budget', { id: 'b', title: 'x', category: 'c', amount: 'ten', date: '2026-01-01' })).toBeNull()
+  })
+
+  it('TC-DP-U08: a damaged backup changes nothing', () => {
+    writeDemoList('tasks', [{ id: 'keep', title: 'Keep me' }])
+    const bad = JSON.stringify({ app: 'lifeos', version: 1, data: { pages: [], tasks: 'oops' } })
+    expect(() => importDemoData(bad)).toThrow(/damaged/)
+    expect(readDemoList('tasks', [])).toMatchObject([{ id: 'keep' }])
+  })
+
+  it('TC-DP-U09: restore replaces listed modules and resets the ones left out', () => {
+    writeDemoList('jobs', [{ id: 'j', company: 'A', role: 'B' }])
+    importDemoData(JSON.stringify({ app: 'lifeos', version: 1, data: { tasks: [{ id: 'n', title: 'New' }] } }))
+    expect(readDemoList('tasks', [])).toMatchObject([{ id: 'n', title: 'New' }])
+    expect(localStorage.getItem(demoKey('jobs'))).toBeNull()
   })
 })

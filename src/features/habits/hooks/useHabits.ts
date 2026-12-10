@@ -48,6 +48,8 @@ export function useHabits() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
       dispatch({
         type: 'SET',
@@ -63,6 +65,7 @@ export function useHabits() {
       supabase.from('habits').select('*').order('created_at', { ascending: true }),
       supabase.from('habit_checks').select('*'),
     ]).then(([habitsRes, checksRes]) => {
+      if (cancelled) return
       if (habitsRes.error || checksRes.error) {
         setError('Failed to load habits')
       } else {
@@ -76,6 +79,9 @@ export function useHabits() {
       }
       setLoading(false)
     })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   const demo = demoReady && (!isSupabaseConfigured || !user)

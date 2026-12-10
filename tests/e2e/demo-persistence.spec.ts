@@ -30,12 +30,15 @@ test.describe('Demo persistence', () => {
     await expect(del).toHaveCount(0)
   })
 
-  test('TC-DP-003: Reset demo data brings back the example data', async ({ page }) => {
+  test('TC-DP-003: reset (from the banner link to Settings, with a confirm) brings back the example data', async ({ page }) => {
     await page.goto('/dashboard/pages')
     await page.getByRole('button', { name: 'Delete page Books to read this year' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
     await expect(page.getByRole('main').getByRole('link', { name: 'Books to read this year' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Reset demo data' }).click()
+    await page.getByRole('link', { name: 'Back up or reset' }).click()
+    await page.getByRole('button', { name: 'Reset', exact: true }).click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Reset', exact: true }).click()
+    await page.goto('/dashboard/pages')
     await expect(page.getByRole('main').getByRole('link', { name: 'Books to read this year' })).toBeVisible()
   })
 })
@@ -60,7 +63,7 @@ test.describe('Your data (Settings)', () => {
     await expect(page.getByRole('main').getByRole('link', { name: 'Getting started' })).toHaveCount(0)
 
     await page.goto('/dashboard/settings')
-    await page.getByLabel('Backup file to restore').setInputFiles(backupPath)
+    await page.getByTestId('backup-file').setInputFiles(backupPath)
     await page.getByRole('alertdialog').getByRole('button', { name: 'Restore' }).click()
     await page.goto('/dashboard/pages')
     await expect(page.getByRole('main').getByRole('link', { name: 'Getting started' })).toBeVisible()
@@ -68,12 +71,12 @@ test.describe('Your data (Settings)', () => {
 
   test('TC-DP-005: a file that is not a backup is refused with a clear message', async ({ page }) => {
     await page.goto('/dashboard/settings')
-    await page.getByLabel('Backup file to restore').setInputFiles({
+    await page.getByTestId('backup-file').setInputFiles({
       name: 'notes.json',
       mimeType: 'application/json',
       buffer: Buffer.from('{"hello":"world"}'),
     })
     await page.getByRole('alertdialog').getByRole('button', { name: 'Restore' }).click()
-    await expect(page.getByRole('status').filter({ hasText: 'not a LifeOS backup' })).toBeVisible()
+    await expect(page.getByRole('alert').filter({ hasText: 'not a LifeOS backup' })).toBeVisible()
   })
 })

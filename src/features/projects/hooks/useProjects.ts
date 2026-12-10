@@ -52,6 +52,8 @@ export function useProjects() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
       dispatch({ type: 'SET', payload: readDemoList('projects', DEMO_PROJECTS) })
       setDemoReady(true)
@@ -65,6 +67,7 @@ export function useProjects() {
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load projects')
         } else {
@@ -72,6 +75,9 @@ export function useProjects() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   useDemoSave('projects', projects, demoReady && (!isSupabaseConfigured || !user))

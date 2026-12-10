@@ -21,6 +21,8 @@ export interface PaletteItem {
   label: string
   /** Short description shown under the label. */
   sublabel: string
+  /** Extra text that search matches but does not show (e.g. a page's body). */
+  keywords?: string
   icon: React.ElementType
   path: string
 }
@@ -56,7 +58,10 @@ export default function CommandPalette({ onClose, extraItems = [] }: CommandPale
   const all = [...COMMANDS, ...extraItems]
   const filtered = q
     ? all.filter(
-        (c) => c.label.toLowerCase().includes(q) || c.sublabel.toLowerCase().includes(q),
+        (c) =>
+          c.label.toLowerCase().includes(q) ||
+          c.sublabel.toLowerCase().includes(q) ||
+          Boolean(c.keywords?.toLowerCase().includes(q)),
       )
     : COMMANDS
 

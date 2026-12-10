@@ -48,6 +48,8 @@ export function useBudget() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
       dispatch({ type: 'SET', payload: readDemoList('budget', DEMO_BUDGET) })
       setDemoReady(true)
@@ -61,6 +63,7 @@ export function useBudget() {
       .select('*')
       .order('date', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load budget entries')
         } else {
@@ -68,6 +71,9 @@ export function useBudget() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   useDemoSave('budget', entries, demoReady && (!isSupabaseConfigured || !user))

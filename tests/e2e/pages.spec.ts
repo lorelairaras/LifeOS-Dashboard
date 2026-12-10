@@ -185,3 +185,14 @@ test.describe('Sidebar page tree', () => {
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: /Career/ })).toBeVisible()
   })
 })
+
+test.describe('Search inside pages', () => {
+  test('TC-PG-E18: Ctrl+K finds a page by words in its body', async ({ page }) => {
+    await page.goto('/dashboard/pages')
+    await expect(page.getByRole('heading', { name: 'Pages', level: 1 })).toBeVisible()
+    await page.keyboard.press('Control+k')
+    await page.getByRole('dialog', { name: 'Search' }).getByRole('combobox').fill('Teresa Torres')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/dashboard\/pages\/demo-note-4$/)
+  })
+})

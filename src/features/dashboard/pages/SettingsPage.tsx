@@ -86,7 +86,7 @@ type PendingAction = 'restore' | 'blank' | 'reset' | null
 const actionCopy: Record<Exclude<PendingAction, null>, { title: string; message: string; confirm: string }> = {
   restore: {
     title: 'Restore this backup?',
-    message: 'Everything in the backup replaces what this browser holds now. Download a backup first if you want to keep it.',
+    message: 'The backup replaces what this browser holds now. Anything it leaves out goes back to the example data. Download a backup first if you want to keep it.',
     confirm: 'Restore',
   },
   blank: {
@@ -150,7 +150,7 @@ function LocalDataSection() {
       <div className={row}>
         <span>
           <span className="block text-sm text-ink">Download a backup</span>
-          <span className="block text-xs text-muted">One .json file with your pages, tasks, jobs, budget, projects and habits.</span>
+          <span className="block text-xs text-muted">One .json file with your pages, tasks, prompts, jobs, budget, projects and habits.</span>
         </span>
         <button type="button" onClick={download} className={btn}>
           <Download size={14} aria-hidden="true" /> Download
@@ -169,8 +169,9 @@ function LocalDataSection() {
           ref={fileRef}
           type="file"
           accept="application/json,.json"
-          aria-label="Backup file to restore"
-          className="sr-only"
+          aria-hidden="true"
+          data-testid="backup-file"
+          className="hidden"
           tabIndex={-1}
           onChange={async (e) => {
             const file = e.target.files?.[0]
@@ -202,8 +203,11 @@ function LocalDataSection() {
         </button>
       </div>
 
-      <p role="status" aria-live="polite" className={`mt-3 text-sm ${message?.tone === 'bad' ? 'text-bad' : 'text-ok'}`}>
-        {message?.text}
+      <p role="status" aria-live="polite" className="mt-3 text-sm text-ok">
+        {message?.tone === 'ok' ? message.text : ''}
+      </p>
+      <p role="alert" className="text-sm text-bad">
+        {message?.tone === 'bad' ? message.text : ''}
       </p>
 
       <ConfirmDialog

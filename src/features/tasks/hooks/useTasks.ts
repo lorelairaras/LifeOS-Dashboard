@@ -49,6 +49,8 @@ export function useTasks() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
       dispatch({ type: 'SET', payload: readDemoList('tasks', DEMO_TASKS) })
       setDemoReady(true)
@@ -62,6 +64,7 @@ export function useTasks() {
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load tasks')
         } else {
@@ -69,6 +72,9 @@ export function useTasks() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   useDemoSave('tasks', tasks, demoReady && (!isSupabaseConfigured || !user))

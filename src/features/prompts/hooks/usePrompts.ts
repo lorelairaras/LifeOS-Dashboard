@@ -47,6 +47,8 @@ export function usePrompts() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
       dispatch({ type: 'SET', payload: readDemoList('prompts', DEMO_PROMPTS) })
       setDemoReady(true)
@@ -60,6 +62,7 @@ export function usePrompts() {
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load prompts')
         } else {
@@ -67,6 +70,9 @@ export function usePrompts() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   useDemoSave('prompts', prompts, demoReady && (!isSupabaseConfigured || !user))

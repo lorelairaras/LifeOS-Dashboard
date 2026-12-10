@@ -51,6 +51,8 @@ export function useJobs() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    // Ignore a load that finishes after the user changed (e.g. signed out mid-load).
+    let cancelled = false
     if (!isSupabaseConfigured || !user) {
       dispatch({ type: 'SET', payload: readDemoList('jobs', DEMO_JOBS) })
       setDemoReady(true)
@@ -64,6 +66,7 @@ export function useJobs() {
       .select('*')
       .order('created_at', { ascending: false })
       .then(({ data, error: err }) => {
+        if (cancelled) return
         if (err) {
           setError('Failed to load job applications')
         } else {
@@ -74,6 +77,9 @@ export function useJobs() {
         }
         setLoading(false)
       })
+    return () => {
+      cancelled = true
+    }
   }, [user])
 
   useDemoSave('jobs', jobs, demoReady && (!isSupabaseConfigured || !user))
