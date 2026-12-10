@@ -6,11 +6,14 @@ import { useCallback, useSyncExternalStore } from 'react'
 const KEY = 'lifeos-hidden-modules'
 const EVENT = 'lifeos-hidden-modules-change'
 
+// Used when storage is blocked, so the choice still applies until the page reloads.
+let memory = '[]'
+
 function read(): string {
   try {
-    return localStorage.getItem(KEY) ?? '[]'
+    return localStorage.getItem(KEY) ?? memory
   } catch {
-    return '[]'
+    return memory
   }
 }
 
@@ -40,8 +43,9 @@ export function useHiddenModules(): { hidden: string[]; setHidden: (path: string
     const next = new Set(parse(read()))
     if (hide) next.add(path)
     else next.delete(path)
+    memory = JSON.stringify([...next])
     try {
-      localStorage.setItem(KEY, JSON.stringify([...next]))
+      localStorage.setItem(KEY, memory)
     } catch {
       // Blocked storage: the choice lasts until reload.
     }

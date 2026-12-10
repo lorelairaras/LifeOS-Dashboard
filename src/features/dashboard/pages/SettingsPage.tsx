@@ -260,7 +260,7 @@ function SidebarSection() {
                   type="checkbox"
                   checked={shown}
                   onChange={(e) => setHidden(m.path, !e.target.checked)}
-                  className="h-4 w-4 accent-[rgb(var(--c-accent))]"
+                  className="h-4 w-4 accent-accent"
                 />
                 {m.label}
               </label>

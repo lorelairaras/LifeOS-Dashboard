@@ -142,7 +142,7 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
             aria-expanded={filtered.length > 0}
             aria-controls="command-results"
             aria-activedescendant={filtered[active] ? `cmd-${filtered[active].id}` : undefined}
-            placeholder="Search pages…"
+            placeholder="Search or run a command…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -150,13 +150,13 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
             }}
             onKeyDown={onInputKey}
             className="flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted outline-none"
-            aria-label="Search pages"
+            aria-label="Search and commands"
           />
           <kbd className="shrink-0 rounded border border-line px-1.5 text-[11px] text-muted">Esc</kbd>
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {filtered.length === 1 ? '1 page' : `${filtered.length} pages`}
+          {filtered.length === 1 ? '1 result' : `${filtered.length} results`}
         </p>
         {filtered.length === 0 && (
           <p className="px-3 py-8 text-center text-sm text-sec">
@@ -166,7 +166,7 @@ export default function CommandPalette({ onClose, extraItems = [], actions = [] 
         <ul
           id="command-results"
           role="listbox"
-          aria-label="Pages"
+          aria-label="Results"
           className={filtered.length === 0 ? 'hidden' : 'max-h-80 overflow-y-auto p-1.5'}
         >
           {filtered.map((cmd, i) => (

@@ -19,11 +19,12 @@ test.describe('Page templates', () => {
     await page.goto('/dashboard/pages')
     await page.getByRole('button', { name: 'New page' }).first().click()
     await expect(editor(page)).toBeVisible()
-    const picker = page.getByRole('region', { name: /Start from a template/ })
-    await picker.getByRole('button', { name: /Project brief/ }).click()
+    // Cards on desktop, a compact row on phones; role queries only see the visible one.
+    const brief = page.getByRole('main').getByRole('button', { name: /Project brief/ })
+    await brief.click()
     await expect(page.getByLabel('Page title')).toHaveValue('Project brief')
     await expect(editor(page)).toContainText('Out of scope')
-    await expect(picker).toHaveCount(0)
+    await expect(brief).toHaveCount(0)
     // Saved: survives a reload.
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('lifeos-demo-pages-v1') ?? ''))

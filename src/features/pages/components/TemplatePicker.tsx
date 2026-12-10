@@ -1,8 +1,8 @@
-import { PAGE_TEMPLATES, type PageTemplate } from '../templates'
+import { PAGE_TEMPLATES, type PageTemplate } from '@/features/pages/templates'
 
 interface TemplatePickerProps {
   onPick: (template: PageTemplate) => void
-  /** 'grid' for the pages list, 'chips' for the top of an empty page. */
+  /** 'grid' (cards) for a blank page, 'chips' (a compact row) for the pages list and small screens. */
   variant?: 'grid' | 'chips'
   heading?: string
 }

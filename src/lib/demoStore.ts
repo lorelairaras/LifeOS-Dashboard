@@ -136,7 +136,17 @@ export function clearDemoData(): void {
 }
 
 /** Every list the browser-only workspace keeps (pages share the same key scheme). */
-export const DEMO_LISTS = ['pages', 'tasks', 'prompts', 'jobs', 'budget', 'projects', 'habits', 'habit-checks'] as const
+export const DEMO_LISTS = [
+  'pages',
+  'tasks',
+  'prompts',
+  'jobs',
+  'budget',
+  'projects',
+  'habits',
+  'habit-checks',
+  'today-notes',
+] as const
 
 export interface DemoBackup {
   app: 'lifeos'
