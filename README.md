@@ -1,175 +1,155 @@
-# LifeOS Portfolio Dashboard
+# LifeOS
 
-**Version:** v0.2.0
-**Status:** Phases 0–9 complete — WCAG 2.1 AA accessibility pass, mobile-responsive, build verified
-**Author:** Rory
-**Contact:** lorelai.raras@edufied.edu.vn
+**One app to run your day instead of seven.** It brings tasks, prompts, job applications, budget, projects, habits and notes together in one personal workspace.
 
----
-
-## What This Is
-
-LifeOS is a personal operating system — two products in one repository:
-
-1. **Public Portfolio** — a professional portfolio site demonstrating frontend development, product thinking, documentation, QA, and AI workflow skills.
-2. **Private Dashboard** — a personal productivity hub for tasks, job applications, prompts, budget, and projects.
-
-Built entirely on free and open-source tools. No paid subscriptions, APIs, or templates.
+**Live demo:** https://lorelairaras.github.io/LifeOS-Dashboard/
+**Author:** Rory · **Contact:** lorelairaras@gmail.com · **GitHub:** [@lorelairaras](https://github.com/lorelairaras)
+**README version:** v1.0.0
 
 ---
 
-## Tech Stack
+## What it is
 
-| Layer | Tool | Why |
-|---|---|---|
-| Framework | React + Vite + TypeScript | Fast, lightweight, no SSR needed for MVP |
-| Styling | Tailwind CSS | Utility-first, rapid iteration |
-| Routing | React Router v6 | SPA routing with lazy-loaded dashboard chunks |
-| Testing (E2E) | Playwright | Free, cross-browser, real-browser tests |
-| Linting | ESLint + Prettier | Consistent code quality |
-| Version Control | GitHub | Free public repository |
-| Deployment | Vercel (free tier) | Zero-config Vite deployment |
-| Database (Phase 12) | Supabase (free tier) | PostgreSQL + Auth + Storage |
+LifeOS has two parts, both in this repository:
 
----
+1. **Portfolio / landing page** (`/`): explains what LifeOS is and links into the dashboard.
+2. **Dashboard** (`/dashboard`): the personal workspace itself.
 
-## Features
+The live demo always runs with example data: you can try everything, but changes are not saved. To keep your data, run your own copy and connect your own free Supabase project (see [Your own dashboard](#your-own-dashboard)).
 
-### Public Portfolio (built in base shell)
-- Hero section with name, tagline, and CTAs
-- About section
-- Skills section with categorised tags
-- Projects section with tech stack chips and links
-- Contact section with email, GitHub, LinkedIn
-- Responsive navigation with mobile hamburger menu
-- Skip-to-main-content link (WCAG 2.4.1)
+### Where it's heading
 
-### Private Dashboard (Phases 2–9 complete)
-- Dashboard home with stat cards and weekly focus widget
-- Task Tracker — full CRUD (Phase 5)
-- Prompt Library — full CRUD with copy (Phase 6)
-- Job Application Tracker — full CRUD with status filtering (Phase 7)
-- Budget Tracker — full CRUD with income/expense summary (Phase 8)
-- Projects — placeholder (Phase 11+)
-- Settings — placeholder (Phase 11+)
+LifeOS is becoming a **Notion-inspired connected workspace**: pages you can nest and write in, tasks and projects you can view as a table or a board, plus search and templates. The plan is for every record to also be a page. The design direction is a warm, minimal look. The redesign is in planning, and its spec will be linked here once it is approved.
 
 ---
 
-## Local Setup
+## Features today
+
+| Area     | Module        | What you can do                                                |
+| -------- | ------------- | -------------------------------------------------------------- |
+| Overview | Home          | See today's numbers, your weekly focus and quick actions       |
+| Overview | Today         | Plan the day with a short morning ritual                       |
+| Work     | Tasks         | Create, edit, filter and complete tasks by status and priority |
+| Work     | Prompts       | Save, tag, search and copy your best AI prompts                |
+| Work     | Projects      | Track projects from idea to done                               |
+| Life     | Budget        | Log income and expenses and see the monthly balance            |
+| Life     | Job Tracker   | Follow applications from saved to offer, with follow-up dates  |
+| Reflect  | Weekly Review | Look back on the week's wins and blockers                      |
+| Reflect  | Habits        | Track daily habits and streaks                                 |
+| More     | Notes         | Keep notes in a personal knowledge vault                       |
+| More     | AI Assistant  | Placeholder only: planned for a later phase                    |
+
+Other features: sign-up and login (Supabase Auth, self-hosted copies only), a command palette, a demo help chatbot, mobile layout, and WCAG 2.1 AA accessibility work.
+
+---
+
+## Tech stack
+
+All tools are free or have a free tier.
+
+| Layer            | Tool                                                                 |
+| ---------------- | -------------------------------------------------------------------- |
+| Framework        | React 18 + Vite + TypeScript (strict)                                |
+| Styling          | Tailwind CSS                                                         |
+| Routing          | React Router v6 (dashboard pages lazy-loaded)                        |
+| Data and auth    | Supabase (free tier), optional; without it the app runs in demo mode |
+| Icons            | lucide-react                                                         |
+| Unit tests       | Vitest                                                               |
+| End-to-end tests | Playwright                                                           |
+| Code quality     | ESLint + Prettier                                                    |
+| CI               | GitHub Actions: typecheck, lint, unit tests, build                   |
+| Hosting          | GitHub Pages (live demo). Vercel config is also included.            |
+
+---
+
+## Run it locally
+
+You need Node.js 20.
 
 ```bash
-# Clone the repository
-git clone https://github.com/[YOUR_GITHUB_USERNAME]/lifeos-portfolio.git
-cd lifeos-portfolio
-
-# Install dependencies (.npmrc sets legacy-peer-deps=true automatically)
+git clone https://github.com/lorelairaras/LifeOS-Dashboard.git
+cd LifeOS-Dashboard
 npm install
-
-# Start development server
 npm run dev
 ```
 
-The app runs at `http://localhost:5173`.
+`.npmrc` sets `legacy-peer-deps=true`, so `npm install` skips strict peer-dependency checks.
 
-> **Before going live:** Replace `[YOUR_USERNAME]` placeholders in `src/features/portfolio/data/portfolioData.ts` and `src/features/portfolio/sections/ContactSection.tsx` with your real GitHub/LinkedIn handles.
+Open `http://localhost:5173`. With no environment variables set, the app runs in demo mode.
+
+### Your own dashboard
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+3. Restart `npm run dev` and sign up from `/signup`.
+
+Never commit `.env.local`. It is already listed in `.gitignore`. For the full walkthrough, see the [personal setup guide](docs/deployment/personal-setup-guide_v0.1.0.md).
 
 ---
 
 ## Scripts
 
-| Command | Purpose |
-|---|---|
-| `npm run dev` | Start Vite development server |
-| `npm run build` | TypeScript check + production build |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | Run ESLint (zero warnings enforced) |
-| `npm run lint:fix` | Auto-fix ESLint issues |
-| `npm run format` | Run Prettier |
-| `npm run format:check` | Check formatting without writing |
-| `npm run typecheck` | TypeScript check only (no build) |
-| `npm run test:e2e` | Run Playwright E2E tests |
-| `npm run test:e2e:ui` | Playwright with interactive UI |
+| Command                 | Purpose                                                 |
+| ----------------------- | ------------------------------------------------------- |
+| `npm run dev`           | Start the development server                            |
+| `npm run build`         | Typecheck and build for production                      |
+| `npm run build:ghpages` | Build for GitHub Pages (base path `/LifeOS-Dashboard/`) |
+| `npm run preview`       | Preview the production build                            |
+| `npm run typecheck`     | TypeScript check only                                   |
+| `npm run lint`          | ESLint, zero warnings allowed                           |
+| `npm run lint:fix`      | Auto-fix ESLint issues                                  |
+| `npm run format`        | Format with Prettier                                    |
+| `npm run format:check`  | Check formatting without writing                        |
+| `npm test`              | Unit tests in watch mode (Vitest)                       |
+| `npx vitest run`        | Unit tests once (what CI runs)                          |
+| `npm run test:e2e`      | Playwright end-to-end tests                             |
+| `npm run test:e2e:ui`   | Playwright with interactive UI                          |
 
 ---
 
 ## Deployment
 
-Deployed on **Vercel free tier**. The `vercel.json` SPA rewrite rule is already in place.
-
-> Deployment URL will be added here once the first deploy is verified.
-
-See [`docs/deployment/vercel-deployment-guide_v0.2.0.md`](docs/deployment/vercel-deployment-guide_v0.2.0.md) for step-by-step setup.
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests and the build on pull requests into `main` and on pushes to other branches. Each push to `main` (or a manual run) builds and deploys the demo to GitHub Pages through `.github/workflows/deploy-pages.yml`. The Pages build sets no Supabase keys, so the public site always stays in demo mode.
 
 ---
 
-## Source Structure
+## Project structure
 
 ```
 src/
-├── app/                     # Router, layouts
-│   ├── router.tsx           # All routes (dashboard routes lazy-loaded)
-│   ├── PortfolioLayout.tsx  # Public portfolio wrapper + nav
-│   └── DashboardLayout.tsx  # Private dashboard wrapper + sidebar
-├── components/              # Shared reusable components
-│   ├── Badge.tsx
-│   ├── Button.tsx
-│   ├── button.utils.ts      # Button style utilities
-│   ├── Card.tsx
-│   ├── EmptyState.tsx
-│   ├── PageHeader.tsx
-│   ├── Section.tsx
-│   └── index.ts
-├── features/
-│   ├── portfolio/           # Public portfolio feature
-│   │   ├── data/            # Static portfolio content
-│   │   ├── pages/           # PortfolioPage, NotFoundPage
-│   │   └── sections/        # Hero, About, Skills, Projects, Contact
-│   └── dashboard/
-│       └── pages/           # Dashboard stubs (7 pages)
-├── styles/                  # Global CSS (Tailwind + skip link)
-├── types/                   # All shared TypeScript types
-├── vite-env.d.ts            # Vite client type declarations
-└── main.tsx                 # Entry point
+├── app/          Router and layouts (landing, dashboard)
+├── components/   Shared, reusable UI components
+├── features/     One folder per module: dashboard (all route pages), tasks,
+│                 prompts, jobs, budget, projects, habits, vault, auth,
+│                 portfolio, chatbot
+├── hooks/        Shared hooks (auth, weekly focus, motion)
+├── lib/          Supabase client, auth context, helpers, AI stubs
+├── utils/        Pure helpers (dates, budget maths) with unit tests
+├── data/         Shared demo data
+├── types/        Shared TypeScript types
+└── styles/       Global CSS
+docs/             Product, requirements, architecture, UI/UX, QA, deployment
 ```
 
 ---
 
 ## Documentation
 
-All documentation is in `docs/`. See [`docs/document-index_v0.2.0.md`](docs/document-index_v0.2.0.md) for the full 32-document index.
+Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v0.20.0.md). Documents are versioned by filename, and each one has a changelog at the bottom.
 
-Key documents:
-- [MVP Scope](docs/product/mvp-scope_v0.2.0.md)
-- [Roadmap](docs/product/roadmap_v0.1.0.md)
-- [Tech Stack](docs/architecture/tech-stack_v0.1.0.md)
-- [Data Model](docs/architecture/data-model_v0.2.0.md)
-- [Feature Specs](docs/requirements/features/)
-- [Test Plan](docs/qa/test-plan_v0.1.0.md)
-- [Deployment Plan](docs/deployment/deployment-plan_v0.2.0.md)
+## Contributing
 
----
-
-## Roadmap
-
-| Phase | Milestone | Status |
-|---|---|---|
-| 0 | Project setup, config, docs | ✅ Done |
-| 1 | Public portfolio shell | ✅ Done |
-| 2 | Dashboard shell | ✅ Done |
-| 3 | Dashboard page routing | ✅ Done |
-| 4 | Shared component library | ✅ Done |
-| 5 | Task Tracker (CRUD + state) | ✅ Done |
-| 6 | Prompt Library (CRUD + copy) | ✅ Done |
-| 7 | Job Application Tracker (CRUD) | ✅ Done |
-| 8 | Budget Tracker (CRUD) | ✅ Done |
-| 9 | QA, accessibility, mobile pass | ✅ Done |
-| 10 | Vercel deployment preparation | ✅ Done |
-| 11 | Projects feature | Not started |
-| 12 | Supabase persistence | Not started |
-| Future | Auth, AI features, 3D landing | Post-MVP |
-
----
+Work happens on branches (`feat/`, `fix/`, `docs/`, `chore/`, `test/`) and reaches `main` only through pull requests. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## License
 
-MIT. Free to use as reference. Do not publish as your own portfolio without changes.
+No license has been chosen yet, and the repo has no `LICENSE` file. Until one is added, all rights are reserved.
+
+---
+
+## Changelog
+
+| Version | Date       | Change                                                                                                                                                                                                                                                                                    |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v1.0.0  | 2026-12-10 | Full rewrite (README.md keeps its name so GitHub renders it; versioning is tracked here instead): reflects the current app (11 modules, Supabase auth, GitHub Pages live demo), updated contact email, fixed clone URL, removed stale phase table, added Notion-style workspace direction |
+| v0.2.0  | 2026-06-03 | Phases 0–9 complete                                                                                                                                                                                                                                                                       |
