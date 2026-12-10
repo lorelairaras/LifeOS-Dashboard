@@ -64,3 +64,38 @@ test.describe('Board drag and drop', () => {
     await expect(target.getByText(TASK)).toHaveCount(0)
   })
 })
+
+test.describe('Landing effects', () => {
+  test('TC-IX-005: the before/after slider moves with the keyboard', async ({ page }) => {
+    await page.goto('/')
+    const slider = page.getByRole('slider', { name: 'Compare scattered apps with LifeOS' })
+    await slider.scrollIntoViewIfNeeded()
+    await expect(slider).toHaveValue('55')
+    await slider.focus()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowRight')
+    await expect(slider).toHaveValue('57')
+    await page.keyboard.press('Home')
+    await expect(slider).toHaveValue('0')
+    // Both views stay available to screen readers whatever the position.
+    await expect(page.getByRole('img', { name: /Before LifeOS/ })).toHaveCount(1)
+  })
+
+  test('TC-IX-006: every module in the accordion links to its page and keeps its summary readable', async ({ page }) => {
+    await page.goto('/')
+    const list = page.getByRole('list', { name: 'LifeOS modules' })
+    await expect(list.getByRole('listitem')).toHaveCount(7)
+    const jobs = list.getByRole('link', { name: /Job Tracker/ })
+    await expect(jobs).toHaveAttribute('href', /dashboard\/jobs$/)
+    await expect(jobs).toContainText('Track every application')
+  })
+
+  test('TC-IX-007: reduced motion turns off the hero tilt', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const tilt = page.locator('[data-tilt]').first()
+    const box = await tilt.boundingBox()
+    if (box) await page.mouse.move(box.x + 10, box.y + 10)
+    await expect(tilt).not.toHaveAttribute('style', /--tilt-x/)
+  })
+})

@@ -39,7 +39,7 @@ export const intents: Intent[] = [
     id: 'what-is',
     keywords: ['what is lifeos', 'what is this', 'what is it', 'about lifeos', 'whats lifeos'],
     answer:
-      'LifeOS is a personal operating system: one app that brings together tasks, prompts, job applications, budget, projects, habits, and notes. The public page is a showcase; the real data sits behind login.',
+      'LifeOS is a personal operating system: one app that brings together tasks, prompts, job applications, budget, projects, habits, and notes. It runs entirely in your browser: no account, and what you write is saved on your device.',
   },
   {
     id: 'what-does',
