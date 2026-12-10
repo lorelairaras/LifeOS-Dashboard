@@ -17,6 +17,7 @@ import {
   Flame,
   Files,
   FileText,
+  Inbox,
   Keyboard,
   FilePlus2,
   ListPlus,
@@ -30,6 +31,7 @@ import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
 import { PagesProvider } from '@/features/pages/PagesProvider'
 import ToastProvider from '@/components/ToastProvider'
 import ShortcutsDialog from '@/app/ShortcutsDialog'
+import QuickCaptureDialog from '@/app/QuickCaptureDialog'
 
 import { usePages } from '@/features/pages/pagesContext'
 import { pagePlainText, pageTitle } from '@/features/pages/pageTree'
@@ -39,6 +41,8 @@ import { OPEN_PALETTE_EVENT } from '@/components/commandPaletteEvents'
 
 // Opens the shortcuts dialog from anywhere in the dashboard (sidebar button, Ctrl+K action).
 const OPEN_SHORTCUTS_EVENT = 'lifeos-open-shortcuts'
+// Opens quick capture (sidebar row, Ctrl+K action, Alt+C).
+const OPEN_CAPTURE_EVENT = 'lifeos-open-capture'
 
 type NavItemConfig = {
   to: string
@@ -147,6 +151,14 @@ function DashboardShell() {
         path: '/dashboard/tasks?new=1',
       },
       {
+        id: 'capture',
+        label: 'Quick capture',
+        sublabel: 'Write down a task, note or idea',
+        icon: Inbox,
+        path: '/dashboard',
+        run: () => window.dispatchEvent(new Event(OPEN_CAPTURE_EVENT)),
+      },
+      {
         id: 'shortcuts',
         label: 'Keyboard shortcuts',
         sublabel: 'See every shortcut',
@@ -185,6 +197,7 @@ function DashboardShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [captureOpen, setCaptureOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -194,6 +207,13 @@ function DashboardShell() {
   // ⌘K / Ctrl+K opens search from any dashboard page; other components fire OPEN_PALETTE_EVENT.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Alt+C (Option+C) opens quick capture. e.code, because Option+C types "ç" on a Mac.
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyC') {
+        if (document.querySelector('[aria-modal="true"]')) return
+        e.preventDefault()
+        setCaptureOpen(true)
+        return
+      }
       // Ctrl+/ (Cmd+/) lists every shortcut.
       if ((e.metaKey || e.ctrlKey) && e.key === '/') {
         if (document.querySelector('[aria-modal="true"]')) return
@@ -212,12 +232,15 @@ function DashboardShell() {
     const onOpen = () => setPaletteOpen(true)
     const onShortcuts = () => setShortcutsOpen(true)
     window.addEventListener(OPEN_SHORTCUTS_EVENT, onShortcuts)
+    const onCapture = () => setCaptureOpen(true)
+    window.addEventListener(OPEN_CAPTURE_EVENT, onCapture)
     window.addEventListener('keydown', onKey)
     window.addEventListener(OPEN_PALETTE_EVENT, onOpen)
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener(OPEN_PALETTE_EVENT, onOpen)
       window.removeEventListener(OPEN_SHORTCUTS_EVENT, onShortcuts)
+      window.removeEventListener(OPEN_CAPTURE_EVENT, onCapture)
     }
   }, [])
 
@@ -299,6 +322,7 @@ function DashboardShell() {
 
       {paletteOpen && <CommandPalette onClose={closePalette} actions={actionItems} extraItems={pageItems} />}
       <ShortcutsDialog isOpen={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      <QuickCaptureDialog isOpen={captureOpen} onClose={() => setCaptureOpen(false)} />
     </div>
   )
 }
@@ -335,6 +359,17 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
         <span className="truncate text-sm font-semibold">Rory&apos;s LifeOS</span>
       </div>
 
+      <button
+        type="button"
+        onClick={() => {
+          onNavClick?.()
+          window.dispatchEvent(new Event(OPEN_CAPTURE_EVENT))
+        }}
+        className={`${rowClass(false)} w-full text-left`}
+      >
+        <Inbox size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
+        <span className="flex-1">Quick capture</span>
+      </button>
       <button type="button" onClick={onSearch} className={`${rowClass(false)} w-full text-left`}>
         <Search size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
         <span className="flex-1">Search</span>

@@ -71,14 +71,33 @@ export function PagesProvider({ children }: { children: React.ReactNode }) {
       const back = removed.filter((p) => !pagesRef.current.some((q) => q.id === p.id))
       const ids = new Set([...pagesRef.current, ...back].map((p) => p.id))
       // A parent deleted since then would hide the page from the tree: lift it to the top.
-      for (const p of back) apply({ type: 'ADD', payload: p.parentId && !ids.has(p.parentId) ? { ...p, parentId: null } : p })
+      if (back.length === 0) return
+      apply({ type: 'ADD_MANY', payload: back.map((p) => (p.parentId && !ids.has(p.parentId) ? { ...p, parentId: null } : p)) })
     },
     [apply]
   )
 
+  // LIFE-IMPORT-001: add many pages in one save. When `replaceId` is given, that page and its
+  // sub-pages are removed in the same save. Nothing changes if the browser refuses to store it.
+  const importPages = useCallback<PagesContextValue['importPages']>((newPages, replaceId) => {
+    let next = pagesRef.current
+    let removed: Page[] = []
+    if (replaceId) {
+      const gone = new Set([replaceId, ...descendantIds(next, replaceId)])
+      removed = next.filter((p) => gone.has(p.id))
+      next = pagesReducer(next, { type: 'DELETE', payload: replaceId })
+    }
+    next = pagesReducer(next, { type: 'ADD_MANY', payload: newPages })
+    if (!writeDemoPages(next)) return { ok: false, removed: [] }
+    pagesRef.current = next
+    dispatch({ type: 'SET', payload: next })
+    setError(null)
+    return { ok: true, removed }
+  }, [])
+
   const value = useMemo(
-    () => ({ pages, loading: false, error, createPage, updatePage, deletePage, restorePages }),
-    [pages, error, createPage, updatePage, deletePage, restorePages]
+    () => ({ pages, loading: false, error, createPage, updatePage, deletePage, restorePages, importPages }),
+    [pages, error, createPage, updatePage, deletePage, restorePages, importPages]
   )
   return <PagesContext.Provider value={value}>{children}</PagesContext.Provider>
 }

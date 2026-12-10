@@ -20,6 +20,8 @@ export interface PagesContextValue {
   deletePage: (id: string) => Promise<Page[]>
   /** Puts pages removed by deletePage back. */
   restorePages: (removed: Page[]) => void
+  /** Adds imported pages in one save, optionally replacing an earlier import (LIFE-IMPORT-001). */
+  importPages: (pages: Page[], replaceId?: string) => { ok: boolean; removed: Page[] }
 }
 
 export const PagesContext = createContext<PagesContextValue | null>(null)
