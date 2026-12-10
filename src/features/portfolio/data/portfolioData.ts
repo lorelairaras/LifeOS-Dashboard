@@ -39,7 +39,7 @@ export const caseStudies: CaseStudy[] = [
     summary: 'A public landing page that is also the front door to a workspace used every day.',
     problem: 'Most developer portfolios go stale quickly because they serve only a passive showcase purpose. A portfolio with no daily utility gets no daily maintenance.',
     solution: 'Combine the public portfolio with a private productivity dashboard so the system earns daily use and stays current.',
-    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Playwright', 'Vercel'],
+    techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Playwright', 'GitHub Pages'],
     highlights: [
       'Documented over 30 artefacts before writing a single line of code - requirements, architecture, data models, and QA plans.',
       'TypeScript strict mode with zero lint warnings from day one.',

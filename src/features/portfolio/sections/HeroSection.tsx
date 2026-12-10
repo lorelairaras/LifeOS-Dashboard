@@ -34,7 +34,7 @@ export default function HeroSection() {
             </a>
           </div>
           <p className="mt-5 text-sm text-muted">
-            Free and open source. The demo needs no account: what you write stays in this browser.
+            Free and open source. No account needed: what you write stays in your browser.
           </p>
         </div>
 

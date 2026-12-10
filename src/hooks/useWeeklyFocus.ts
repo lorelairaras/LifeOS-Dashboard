@@ -1,33 +1,25 @@
-import { useState, useEffect, useCallback } from 'react'
-import { supabase, isSupabaseConfigured } from '@/lib/supabase'
-import { useAuth } from '@/hooks/useAuth'
+import { useCallback, useState } from 'react'
 
+const KEY = 'lifeos-weekly-focus'
+
+function read(): string {
+  try {
+    return localStorage.getItem(KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+/** This week's focus line, kept in this browser. */
 export function useWeeklyFocus() {
-  const { user } = useAuth()
-  const [text, setText] = useState('')
-
-  useEffect(() => {
-    if (!isSupabaseConfigured || !user) return
-    supabase
-      .from('weekly_focus')
-      .select('text')
-      .eq('user_id', user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.text) setText(data.text)
-      })
-  }, [user])
-
-  const updateFocus = useCallback(
-    async (value: string) => {
-      setText(value)
-      if (!isSupabaseConfigured || !user) return
-      await supabase
-        .from('weekly_focus')
-        .upsert({ user_id: user.id, text: value, updated_at: new Date().toISOString() })
-    },
-    [user],
-  )
-
+  const [text, setText] = useState(read)
+  const updateFocus = useCallback((value: string) => {
+    setText(value)
+    try {
+      localStorage.setItem(KEY, value)
+    } catch {
+      // Storage blocked: keep it for this visit.
+    }
+  }, [])
   return { text, updateFocus }
 }

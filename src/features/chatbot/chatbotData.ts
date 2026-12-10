@@ -57,7 +57,7 @@ export const intents: Intent[] = [
     id: 'pricing',
     keywords: ['free', 'cost', 'price', 'pricing', 'how much', 'pay', 'subscription'],
     answer:
-      'LifeOS runs on a free-tier stack (React, Vite, TypeScript, Tailwind, Supabase) deployed on Vercel, so there is no paid lock-in to use it.',
+      'LifeOS is free: a React, Vite, TypeScript and Tailwind app on GitHub Pages, with everything saved in your browser. There is nothing to pay for and no account to make.',
   },
   {
     id: 'services',
@@ -99,7 +99,7 @@ export const intents: Intent[] = [
     id: 'stack',
     keywords: ['tech stack', 'built with', 'technology', 'stack', 'how is it built'],
     answer:
-      'LifeOS is built with React, Vite, TypeScript, and Tailwind CSS, with Supabase for data and Playwright for end-to-end tests. It is deployed on Vercel.',
+      'LifeOS is built with React, Vite, TypeScript and Tailwind CSS and tested with Playwright. It runs entirely in your browser and is published on GitHub Pages.',
   },
   {
     id: 'demo',

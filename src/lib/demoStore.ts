@@ -1,6 +1,6 @@
 // ============================================================
-// Demo-mode persistence: without a Supabase account, each module keeps its
-// edits in this browser's localStorage so the demo survives a reload.
+// The data layer: LifeOS is frontend-only, so every module keeps its rows in
+// this browser's localStorage. Backups are plain JSON files the user downloads.
 // Nothing here leaves the browser.
 // ============================================================
 

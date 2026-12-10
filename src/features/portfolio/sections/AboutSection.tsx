@@ -2,8 +2,8 @@ import LandingSection from './LandingSection'
 
 const facts = [
   { label: 'What it is', value: 'Public landing and a private workspace' },
-  { label: 'Built with', value: 'React, TypeScript, Tailwind, Supabase' },
-  { label: 'Runs on', value: 'Free tiers: GitHub Pages or Vercel' },
+  { label: 'Built with', value: 'React, TypeScript, Tailwind' },
+  { label: 'Runs on', value: 'Your browser, published on GitHub Pages' },
   { label: 'Made by', value: 'Rory, Philippines' },
 ]
 

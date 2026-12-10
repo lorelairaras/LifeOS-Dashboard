@@ -11,7 +11,6 @@ import {
   Menu,
   X,
   ExternalLink,
-  LogOut,
   Sun,
   Moon,
   CalendarCheck,
@@ -24,11 +23,8 @@ import {
   Search,
   ChevronRight,
 } from 'lucide-react'
-import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/hooks/useTheme'
-import { isSupabaseConfigured } from '@/lib/supabase'
 import { useHiddenModules } from '@/hooks/useHiddenModules'
-import DemoBadge from '@/components/DemoBadge'
 import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
 import { PagesProvider } from '@/features/pages/PagesProvider'
 import { usePages } from '@/features/pages/pagesContext'
@@ -279,7 +275,6 @@ function DashboardShell() {
 }
 
 function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onSearch: () => void }) {
-  const { signOut, user } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(readCollapsed)
   const { hidden } = useHiddenModules()
@@ -309,11 +304,6 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
           L
         </span>
         <span className="truncate text-sm font-semibold">Rory&apos;s LifeOS</span>
-        {!isSupabaseConfigured && (
-          <span className="ml-1">
-            <DemoBadge />
-          </span>
-        )}
       </div>
 
       <button type="button" onClick={onSearch} className={`${rowClass(false)} w-full text-left`}>
@@ -414,22 +404,31 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
             View portfolio
           </a>
         </li>
-        {isSupabaseConfigured && user && (
-          <li>
-            <button type="button" onClick={() => signOut()} className={`${rowClass(false)} w-full text-left`}>
-              <LogOut size={16} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
-              Sign out
-            </button>
-          </li>
-        )}
       </ul>
     </div>
   )
 }
 
+const NOTICE_KEY = 'lifeos-backup-notice-dismissed'
+
+/** Reminds people that their work lives in this browser, until they dismiss it. */
 function DataLossNotice() {
-  const [dismissed, setDismissed] = useState(false)
-  if (dismissed || isSupabaseConfigured) return null
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return localStorage.getItem(NOTICE_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  if (dismissed) return null
+  const dismiss = () => {
+    setDismissed(true)
+    try {
+      localStorage.setItem(NOTICE_KEY, '1')
+    } catch {
+      // Blocked storage: hidden for this visit only.
+    }
+  }
   return (
     <div
       data-testid="data-loss-notice"
@@ -437,24 +436,16 @@ function DataLossNotice() {
       role="status"
     >
       <p className="text-xs text-sec">
-        <strong className="font-medium text-ink">No account:</strong> your work is saved in this browser only.{' '}
+        Everything you write is saved in this browser.{' '}
         <Link to="/dashboard/settings" className="text-accent underline underline-offset-2 hover:text-accent-hover">
           Back up your data
-        </Link>
-        {' or '}
-        <a
-          href="https://github.com/lorelairaras/LifeOS-Dashboard/blob/main/docs/deployment/personal-setup-guide_v0.1.0.md"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-accent underline underline-offset-2 hover:text-accent-hover"
-        >
-          sync it with your own account
-        </a>
+        </Link>{' '}
+        now and then to keep it safe.
       </p>
       <button
         type="button"
-        aria-label="Dismiss demo mode notice"
-        onClick={() => setDismissed(true)}
+        aria-label="Dismiss the backup reminder"
+        onClick={dismiss}
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-ink"
       >
         <X size={14} aria-hidden="true" />

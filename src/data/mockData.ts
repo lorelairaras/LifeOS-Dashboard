@@ -1,5 +1,5 @@
 // ============================================================
-// Demo data - used when Supabase is not configured.
+// Example data: what a new browser starts with (Settings can reset to it or start blank).
 // All data attributed to fictional persona "Lyra M." so it is
 // clearly distinct from any real user's private information.
 // ============================================================

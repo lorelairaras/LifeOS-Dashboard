@@ -7,7 +7,6 @@ import { useJobs } from '@/features/jobs/hooks/useJobs'
 import { useHabits } from '@/features/habits/hooks/useHabits'
 import { buildTodayPlan, relativeDayLabel } from '@/features/today/todayPlan'
 import { useDailyNote, useToday } from '@/features/today/useDailyNote'
-import { useAuth } from '@/hooks/useAuth'
 import type { Task } from '@/types'
 
 const PRIORITY_TONE: Record<Task['priority'], string> = {
@@ -31,7 +30,6 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 
 export default function TodayRitualPage() {
   const today = useToday()
-  const { user } = useAuth()
   const { tasks, addTask, toggleDone, error: taskError } = useTasks()
   const { jobs } = useJobs()
   const { habits, checks, toggleCheck, error: habitError } = useHabits()
@@ -194,8 +192,7 @@ export default function TodayRitualPage() {
           className="w-full resize-y rounded border border-line bg-card p-3 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-sage focus:outline-none"
         />
         <p className="mt-1 text-xs text-muted">
-          {user ? 'Saved in this browser only (not synced to your account).' : 'Saved as you type.'} Tomorrow starts with a fresh
-          page.
+          Saved as you type. Tomorrow starts with a fresh page.
         </p>
       </Section>
     </div>
