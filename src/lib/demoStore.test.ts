@@ -65,6 +65,22 @@ describe('cleanRow and restore', () => {
     expect(cleanRow('budget', { id: 'b', title: 'x', category: 'c', amount: 'ten', date: '2026-01-01' })).toBeNull()
   })
 
+  it('TC-FD-009: food and meal rows from a backup get safe defaults', () => {
+    expect(cleanRow('food', { id: 'f', name: 'Larb', timesHad: 2, rating: 9, lastHad: 'soon', kind: 'snack' })).toMatchObject({
+      cuisine: '',
+      where: '',
+      notes: '',
+      tags: [],
+      rating: null,
+      lastHad: null,
+      kind: 'dish',
+      status: 'tried',
+    })
+    expect(cleanRow('food', { id: 'f', name: 'Larb' })).toBeNull() // timesHad missing
+    expect(cleanRow('meals', { id: 'm', date: '2026-12-01', what: 'Soup', foodId: 5 })).toMatchObject({ foodId: null, groups: [], meal: 'lunch' })
+    expect(cleanRow('meals', { id: 'm', date: 'today', what: 'Soup' })).toBeNull()
+  })
+
   it('TC-DP-U08: a damaged backup changes nothing', () => {
     writeDemoList('tasks', [{ id: 'keep', title: 'Keep me' }])
     const bad = JSON.stringify({ app: 'lifeos', version: 1, data: { pages: [], tasks: 'oops' } })

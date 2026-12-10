@@ -18,6 +18,9 @@ import {
   Files,
   FileText,
   Inbox,
+  UtensilsCrossed,
+  Music,
+  Clapperboard,
   Keyboard,
   FilePlus2,
   ListPlus,
@@ -75,6 +78,9 @@ const navGroups: NavGroup[] = [
     items: [
       { to: '/dashboard/budget', label: 'Budget', icon: Wallet, end: false },
       { to: '/dashboard/jobs', label: 'Job Tracker', icon: Briefcase, end: false },
+      { to: '/dashboard/food', label: 'Food', icon: UtensilsCrossed, end: false },
+      { to: '/dashboard/music', label: 'Music', icon: Music, end: false },
+      { to: '/dashboard/watch', label: 'Watch & Read', icon: Clapperboard, end: false },
     ],
   },
   {

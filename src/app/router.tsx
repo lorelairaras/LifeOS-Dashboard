@@ -20,6 +20,9 @@ const AIAssistantPage         = lazy(() => import('@/features/dashboard/pages/AI
 const HabitRitualsPage     = lazy(() => import('@/features/dashboard/pages/HabitRitualsPage'))
 const PagesIndexPage       = lazy(() => import('@/features/pages/routes/PagesIndexPage'))
 const PageViewPage         = lazy(() => import('@/features/pages/routes/PageViewPage'))
+const FoodPage             = lazy(() => import('@/features/food/FoodPage'))
+const MusicPage            = lazy(() => import('@/features/shelves/MusicPage'))
+const WatchReadPage        = lazy(() => import('@/features/shelves/WatchReadPage'))
 
 // basename follows Vite's base: '/LifeOS-Dashboard/' under --mode ghpages (GitHub Pages),
 // '/' everywhere else (local dev). See vite.config.ts.
@@ -51,6 +54,9 @@ export const router = createBrowserRouter(
             { path: 'review',      element: <WeeklyReviewPage /> },
             { path: 'oracle',      element: <AIAssistantPage /> },
             { path: 'habits',      element: <HabitRitualsPage /> },
+            { path: 'food',        element: <FoodPage /> },
+            { path: 'music',       element: <MusicPage /> },
+            { path: 'watch',       element: <WatchReadPage /> },
             { path: 'pages',       element: <PagesIndexPage /> },
             { path: 'pages/:pageId', element: <PageViewPage /> },
             // Notes became Pages; keep old links working.
