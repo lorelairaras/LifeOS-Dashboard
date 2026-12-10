@@ -194,11 +194,16 @@ export function monthStart(iso: string): string {
   return `${iso.slice(0, 7)}-01`
 }
 
-/** The first day of the month `months` after the one holding `iso` (negative goes back). */
+/**
+ * The same day `months` later (negative goes back), clamped to the target month's length:
+ * 31 Jan + 1 month is 28 Feb (or 29 in a leap year).
+ */
 export function addMonths(iso: string, months: number): string {
-  const d = parse(monthStart(iso))
-  d.setMonth(d.getMonth() + months)
-  return format(d)
+  const [y, m, day] = iso.split('-').map(Number)
+  const first = new Date(y, m - 1 + months, 1)
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  first.setDate(Math.min(day, last))
+  return format(first)
 }
 
 /** Every date shown in a month grid: whole Monday-to-Sunday weeks covering the month (28–42 days). */
@@ -230,4 +235,25 @@ export function longDate(iso: string): string {
 /** True for a real calendar date in YYYY-MM-DD form. */
 export function isIsoDate(s: string | null | undefined): s is string {
   return !!s && DATE.test(s) && format(parse(s)) === s
+}
+
+export type CalendarView = 'month' | 'week' | 'day'
+
+/**
+ * The dates a view puts on screen (`shown`) and the dates its summary counts (`counted`).
+ * A month grid shows padding days from the weeks either side; only the month's own days count.
+ */
+export function calendarRange(view: CalendarView, date: string) {
+  if (view === 'month') {
+    const first = monthStart(date)
+    const shown = monthGridDates(date)
+    return {
+      shown,
+      counted: shown.filter((d) => d.startsWith(first.slice(0, 7))),
+      label: monthLabel(date),
+    }
+  }
+  if (view === 'day') return { shown: [date], counted: [date], label: longDate(date) }
+  const week = weekDates(weekStart(date))
+  return { shown: week, counted: week, label: weekLabel(week[0]) }
 }

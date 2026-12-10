@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { HabitCheck, JobApplication, Task } from '@/types'
 import {
   addDays,
   addMonths,
   buildDays,
   buildWeek,
+  calendarRange,
   isIsoDate,
   monthGridDates,
   monthLabel,
@@ -156,10 +157,41 @@ describe('month and day views', () => {
     expect(monthLabel('2026-12-31')).toBe('December 2026')
   })
 
-  it('TC-WK-010: month steps land on the first day, across year ends and short months', () => {
-    expect(addMonths('2026-12-31', 1)).toBe('2027-01-01')
-    expect(addMonths('2026-01-31', 1)).toBe('2026-02-01')
-    expect(addMonths('2026-01-15', -1)).toBe('2025-12-01')
+  it('TC-WK-010: month steps keep the day, clamped to short months, across year ends', () => {
+    expect(addMonths('2026-12-31', 1)).toBe('2027-01-31')
+    expect(addMonths('2026-01-31', 1)).toBe('2026-02-28')
+    expect(addMonths('2028-01-31', 1)).toBe('2028-02-29') // leap year
+    expect(addMonths('2026-01-15', -1)).toBe('2025-12-15')
+    expect(addMonths('2026-03-31', -1)).toBe('2026-02-28')
+  })
+
+  it('TC-WK-013: month view counts only its own days; week and day count what they show', () => {
+    const dec = calendarRange('month', '2026-12-10')
+    expect(dec.shown[0]).toBe('2026-11-30') // padding day on screen
+    expect(dec.counted[0]).toBe('2026-12-01')
+    expect(dec.counted).toHaveLength(31)
+    const tasks = [task({ dueDate: '2026-11-30' }), task({ dueDate: '2026-12-02' })]
+    expect(buildDays({ ...empty, tasks }, dec.counted, TODAY).summary.tasksDue).toBe(1)
+    const week = calendarRange('week', '2026-12-13')
+    expect(week.counted).toEqual(week.shown)
+    expect(week.shown[0]).toBe('2026-12-07')
+    expect(calendarRange('day', '2026-12-10')).toMatchObject({
+      shown: ['2026-12-10'],
+      counted: ['2026-12-10'],
+    })
+  })
+
+  it('TC-WK-014: date steps hold across daylight-saving changes in a zone that has them', () => {
+    vi.stubEnv('TZ', 'Europe/London') // clocks go forward 29 Mar 2026, back 25 Oct 2026
+    try {
+      expect(new Date(2026, 2, 29, 12).getTimezoneOffset()).toBe(-60) // proves the zone took effect
+      expect(addDays('2026-03-28', 2)).toBe('2026-03-30')
+      expect(addDays('2026-10-25', -1)).toBe('2026-10-24')
+      expect(weekStart('2026-03-29')).toBe('2026-03-23')
+      expect(weekDates('2026-10-19')[6]).toBe('2026-10-25')
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 
   it('TC-WK-011: only real dates are accepted from the address', () => {

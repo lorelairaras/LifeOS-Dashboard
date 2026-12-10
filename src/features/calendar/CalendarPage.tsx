@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
   ChevronLeft,
@@ -24,15 +24,11 @@ import {
   addDays,
   addMonths,
   buildDays,
+  calendarRange,
   dayHeading,
   isIsoDate,
   longDate,
-  monthGridDates,
-  monthLabel,
   monthStart,
-  weekDates,
-  weekLabel,
-  weekStart,
   type PlannerDay,
   type PlannerInput,
   type PlannerWeek,
@@ -63,10 +59,24 @@ export default function CalendarPage() {
   const date = isIsoDate(rawDate) ? rawDate : today
   const toast = useToast()
 
-  const go = (next: { view?: View; date?: string }) =>
+  // After a control that disappears or disables itself (a month cell, Today), focus moves to the
+  // panel so keyboard and screen-reader users do not land back at the top of the page.
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [focusPanel, setFocusPanel] = useState(false)
+  useEffect(() => {
+    if (!focusPanel) return
+    panelRef.current?.focus()
+    setFocusPanel(false)
+  }, [focusPanel, view, date])
+
+  const go = (next: { view?: View; date?: string }, moveFocus = false) => {
     setParams({ view: next.view ?? view, date: next.date ?? date })
+    if (moveFocus) setFocusPanel(true)
+  }
 
   const { tasks, addTask, updateTask, deleteTask } = useTasks()
+  const tasksRef = useRef(tasks)
+  tasksRef.current = tasks
   const { jobs } = useJobs()
   const { habits, checks, toggleCheck } = useHabits()
   const { meals } = useFood()
@@ -75,22 +85,7 @@ export default function CalendarPage() {
     [tasks, jobs, habits, checks, meals]
   )
 
-  // The dates on screen, and the dates the summary counts (a month grid shows padding days).
-  const { shown, counted, label } = useMemo(() => {
-    if (view === 'month') {
-      const first = monthStart(date)
-      const next = addMonths(first, 1)
-      const grid = monthGridDates(date)
-      return {
-        shown: grid,
-        counted: grid.filter((d) => d >= first && d < next),
-        label: monthLabel(date),
-      }
-    }
-    if (view === 'day') return { shown: [date], counted: [date], label: longDate(date) }
-    const week = weekDates(weekStart(date))
-    return { shown: week, counted: week, label: weekLabel(week[0]) }
-  }, [view, date])
+  const { shown, counted, label } = useMemo(() => calendarRange(view, date), [view, date])
 
   const grid = useMemo(() => buildDays(input, shown, today), [input, shown, today])
   const range = useMemo(() => buildDays(input, counted, today), [input, counted, today])
@@ -127,7 +122,15 @@ export default function CalendarPage() {
     })
     toast({
       message: `Added ${title} for ${dayHeading(day)}`,
-      action: { label: 'Undo', onClick: () => deleteTask(added.id) },
+      action: {
+        label: 'Undo',
+        // Only while the task is exactly as added: a later tick or edit is not thrown away.
+        onClick: () => {
+          const now = tasksRef.current.find((t) => t.id === added.id)
+          if (now && now.updatedAt === added.updatedAt && now.status === added.status)
+            deleteTask(added.id)
+        },
+      },
     })
   }
 
@@ -162,7 +165,7 @@ export default function CalendarPage() {
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
-        <Button variant="secondary" onClick={() => go({ date: today })} disabled={showsToday}>
+        <Button variant="secondary" onClick={() => go({ date: today }, true)} disabled={showsToday}>
           Today
         </Button>
         <button
@@ -175,7 +178,11 @@ export default function CalendarPage() {
         </button>
       </Tabs>
 
-      <div {...tabPanelProps('cal', view)} className="outline-none">
+      <div
+        {...tabPanelProps('cal', view)}
+        ref={panelRef}
+        className="rounded-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      >
         <h2 className="mb-1 text-base font-semibold text-ink" aria-live="polite">
           {label}
         </h2>
@@ -184,13 +191,14 @@ export default function CalendarPage() {
           habit check-ins · {plural(s.followUps, 'follow-up')} · {plural(s.meals, 'meal')} logged
         </p>
 
-        <Overdue week={range} onToggle={toggleTask} />
+        {/* Overdue starts before the first day on screen, so a month grid's padding days are not listed twice. */}
+        <Overdue week={grid} onToggle={toggleTask} />
 
         {view === 'month' && (
           <MonthGrid
             days={grid.days}
             month={monthStart(date).slice(0, 7)}
-            onOpen={(d) => go({ view: 'day', date: d })}
+            onOpen={(d) => go({ view: 'day', date: d }, true)}
           />
         )}
         {view === 'week' && (
@@ -306,8 +314,10 @@ function MonthGrid({
                 {/* Phones: one dot per kind of entry. Wider: the first entries by name. */}
                 <span className="flex justify-center gap-0.5 sm:hidden" aria-hidden="true">
                   {open > 0 && <i className="h-1.5 w-1.5 rounded-full bg-accent" />}
-                  {day.followUps.length > 0 && <i className="h-1.5 w-1.5 rounded-full bg-dusk" />}
-                  {day.meals.length > 0 && <i className="h-1.5 w-1.5 rounded-full bg-muted" />}
+                  {day.followUps.length > 0 && <i className="h-1.5 w-1.5 bg-dusk" />}
+                  {day.meals.length > 0 && (
+                    <i className="h-1.5 w-1.5 rounded-full border border-muted" />
+                  )}
                 </span>
                 <span className="hidden min-w-0 flex-col gap-0.5 sm:flex" aria-hidden="true">
                   {items.slice(0, 3).map((it) => (
@@ -335,6 +345,18 @@ function MonthGrid({
           )
         })}
       </ol>
+      {/* Phones show marks instead of names; the shapes differ as well as the colours (WCAG 1.4.1). */}
+      <p className="flex flex-wrap gap-x-3 gap-y-1 border-t border-line px-2 py-1.5 text-[11px] text-sec sm:hidden">
+        <span className="flex items-center gap-1">
+          <i className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" /> Open task
+        </span>
+        <span className="flex items-center gap-1">
+          <i className="h-1.5 w-1.5 bg-dusk" aria-hidden="true" /> Follow-up
+        </span>
+        <span className="flex items-center gap-1">
+          <i className="h-1.5 w-1.5 rounded-full border border-muted" aria-hidden="true" /> Meal
+        </span>
+      </p>
     </div>
   )
 }
@@ -350,18 +372,21 @@ function TaskRow({
 }) {
   const done = task.status === 'done'
   return (
-    <li className="flex items-start gap-2 text-sm">
-      <input
-        type="checkbox"
-        checked={done}
-        onChange={() => onToggle(task)}
-        aria-label={`Done: ${task.title}`}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[rgb(var(--c-accent))]"
-      />
-      <span className={`min-w-0 break-words ${done ? 'text-muted line-through' : 'text-ink'}`}>
-        {task.title}
-        {note && <span className="ml-1.5 text-xs text-muted">({note})</span>}
-      </span>
+    // The title is the checkbox's label, so the whole row is the touch target (WCAG 2.5.8).
+    <li className="text-sm">
+      <label className="flex min-h-6 cursor-pointer items-start gap-2">
+        <input
+          type="checkbox"
+          checked={done}
+          onChange={() => onToggle(task)}
+          aria-label={`Done: ${task.title}`}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[rgb(var(--c-accent))]"
+        />
+        <span className={`min-w-0 break-words ${done ? 'text-muted line-through' : 'text-ink'}`}>
+          {task.title}
+          {note && <span className="ml-1.5 text-xs text-muted">({note})</span>}
+        </span>
+      </label>
     </li>
   )
 }
@@ -445,7 +470,7 @@ function DayColumn({
                 disabled={day.isFuture}
                 onClick={() => onToggleHabit(h.id)}
                 title={day.isFuture ? 'Habits can be ticked on the day' : undefined}
-                className={`inline-flex max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`inline-flex min-h-6 max-w-full items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                   on ? 'border-accent bg-mist text-ink' : 'border-line text-sec hover:bg-hover'
                 }`}
               >

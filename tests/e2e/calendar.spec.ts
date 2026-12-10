@@ -95,13 +95,20 @@ test.describe('Calendar', () => {
     await expect(page).toHaveURL(/view=day/)
     await expect(page.getByRole('tab', { name: 'Day' })).toHaveAttribute('aria-selected', 'true')
     await expect(todayColumn(page)).toBeVisible()
+    // The month cell is gone; focus moved to the panel, not back to the top of the page.
+    await expect(page.getByRole('tabpanel')).toBeFocused()
 
     await page.goBack()
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(monthTitle ?? '')
 
     await page.getByRole('button', { name: 'Next month' }).click()
     await expect(page.getByRole('heading', { level: 2 })).not.toHaveText(monthTitle ?? '')
-    await expect(page.getByRole('button', { name: /, today: / })).toHaveCount(0)
+    // Next month's grid can still show this week's padding days (late in a month), so check
+    // that Today is offered rather than that today's cell is gone.
+    await expect(page.getByRole('button', { name: 'Today' })).toBeEnabled()
+    await page.getByRole('button', { name: 'Today' }).click()
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(monthTitle ?? '')
+    await expect(page.getByRole('tabpanel')).toBeFocused()
   })
 
   test('TC-WK-E05: day view steps one day; a bad date in the address falls back to today', async ({
@@ -113,5 +120,32 @@ test.describe('Calendar', () => {
     await expect(todayColumn(page)).toHaveCount(0)
     await page.getByRole('button', { name: 'Previous day' }).click()
     await expect(todayColumn(page)).toBeVisible()
+  })
+})
+
+test.describe('Calendar quick-add Undo', () => {
+  test('TC-WK-E06: Undo removes an untouched new task, but not one ticked since', async ({
+    page,
+  }) => {
+    await page.goto('/dashboard/calendar')
+    const day = todayColumn(page)
+    const field = day.getByRole('textbox', { name: /^Add a task for / })
+
+    await field.fill('Untouched task')
+    await field.press('Enter')
+    await page.getByRole('status').getByRole('button', { name: 'Undo' }).last().click()
+    await expect(day.getByRole('checkbox', { name: 'Done: Untouched task' })).toHaveCount(0)
+
+    await field.fill('Ticked task')
+    await field.press('Enter')
+    const addedToast = page
+      .getByRole('status')
+      .locator(':scope > div')
+      .filter({ hasText: 'Added Ticked task' })
+    await expect(addedToast).toBeVisible()
+    await day.getByRole('checkbox', { name: 'Done: Ticked task' }).check()
+    await addedToast.getByRole('button', { name: 'Undo' }).click()
+    // The tick came after the add, so the add's Undo leaves the task alone.
+    await expect(day.getByRole('checkbox', { name: 'Done: Ticked task' })).toBeChecked()
   })
 })
