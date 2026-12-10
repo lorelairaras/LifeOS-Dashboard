@@ -70,6 +70,104 @@ export const palette: Record<ThemeName, Record<TokenName, string>> = {
   },
 }
 
+// ------------------------------------------------------------
+// Colour themes. Each overrides only the grounds and the accent of the base palette above
+// (Sage), in light and dark, so text colours and status colours stay the same and keep AA.
+// ------------------------------------------------------------
+
+export const colorThemes = ['sage', 'ocean', 'plum', 'ember', 'graphite'] as const
+export type ColorTheme = (typeof colorThemes)[number]
+
+type Override = Partial<Record<TokenName, string>>
+
+export const colorThemeInfo: Record<ColorTheme, { label: string; description: string }> = {
+  sage: { label: 'Sage', description: 'Paper and moss' },
+  ocean: { label: 'Ocean', description: 'Sea blue and slate' },
+  plum: { label: 'Plum', description: 'Soft violet' },
+  ember: { label: 'Ember', description: 'Terracotta and sand' },
+  graphite: { label: 'Graphite', description: 'Plain greys' },
+}
+
+const ground = (
+  bg: string,
+  sidebar: string,
+  card: string,
+  hover: string,
+  mist: string,
+  line: string
+): Override => ({
+  bg,
+  sidebar,
+  card,
+  hover,
+  mist,
+  line,
+})
+const accent = (a: string, aHover: string, on: string): Override => ({
+  accent: a,
+  'accent-hover': aHover,
+  'on-accent': on,
+})
+
+export const colorOverrides: Record<ColorTheme, Record<ThemeName, Override>> = {
+  sage: { light: {}, dark: {} },
+  ocean: {
+    light: {
+      ...ground('#F7F9FA', '#F0F3F5', '#FFFFFF', '#EAEFF2', '#D6E4EE', '#E1E7EC'),
+      ...accent('#2F5E7E', '#264E69', '#FFFFFF'),
+    },
+    dark: {
+      ...ground('#181D22', '#1E242A', '#232A31', '#2A323A', '#2B3B4A', '#313A43'),
+      ...accent('#8FB8D8', '#A7C8E2', '#181D22'),
+    },
+  },
+  plum: {
+    light: {
+      ...ground('#FAF8FA', '#F4F1F4', '#FFFFFF', '#EFEAEF', '#E7DAE8', '#E7E1E7'),
+      ...accent('#6E4A72', '#5C3D60', '#FFFFFF'),
+    },
+    dark: {
+      ...ground('#1E1A1F', '#241F25', '#2A242B', '#312A32', '#3F3042', '#3A323B'),
+      ...accent('#C9A6CE', '#D8BCDC', '#1E1A1F'),
+    },
+  },
+  ember: {
+    light: {
+      ...ground('#FBF8F5', '#F6F1EC', '#FFFFFF', '#F1EAE3', '#F2DDD0', '#EAE2DA'),
+      ...accent('#9A4A24', '#823D1D', '#FFFFFF'),
+    },
+    dark: {
+      ...ground('#201B18', '#26201C', '#2C2521', '#342B26', '#46322A', '#3B322C'),
+      ...accent('#E3A27F', '#ECB899', '#201B18'),
+    },
+  },
+  graphite: {
+    light: {
+      ...ground('#F8F8F7', '#F1F1F0', '#FFFFFF', '#ECECEA', '#E0E0DE', '#E3E3E1'),
+      ...accent('#3D3D3D', '#2B2B2B', '#FFFFFF'),
+    },
+    dark: {
+      ...ground('#171717', '#1D1D1D', '#222222', '#2A2A2A', '#353535', '#303030'),
+      ...accent('#D6D6D6', '#E8E8E8', '#171717'),
+    },
+  },
+}
+
+/** The full set of colours for a colour theme in light or dark mode. */
+export function paletteFor(color: ColorTheme, mode: ThemeName): Record<TokenName, string> {
+  return { ...palette[mode], ...colorOverrides[color][mode] } as Record<TokenName, string>
+}
+
+/** CSS custom properties a colour theme changes in one mode (only its overrides). */
+export function colorThemeVars(color: ColorTheme, mode: ThemeName): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(colorOverrides[color][mode]).map(([name, hex]) => [
+      `--c-${name}`,
+      hexToChannels(hex as string),
+    ])
+  )
+}
+
 /** '#56684F' → '86 104 79' (space-separated channels for `rgb(var(--x) / <alpha>)`). */
 export function hexToChannels(hex: string): string {
   const h = hex.replace('#', '')
@@ -79,7 +177,7 @@ export function hexToChannels(hex: string): string {
 /** CSS custom properties for one theme, e.g. `{ '--c-bg': '250 249 246', ... }`. */
 export function themeVars(theme: ThemeName): Record<string, string> {
   return Object.fromEntries(
-    tokenNames.map((name) => [`--c-${name}`, hexToChannels(palette[theme][name])]),
+    tokenNames.map((name) => [`--c-${name}`, hexToChannels(palette[theme][name])])
   )
 }
 

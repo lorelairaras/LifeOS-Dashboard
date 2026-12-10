@@ -1,46 +1,91 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { ThemeName } from '@/styles/palette'
+import { colorThemes, paletteFor, type ColorTheme, type ThemeName } from '@/styles/palette'
 
-// Theme preference (spec AC-UI-02). index.html applies it before first paint;
-// this hook keeps React in sync and persists changes. No personal data is stored.
+// Theme preference (spec AC-UI-02, LIFE-THEME-001). Two choices, stored separately:
+// mode (light or dark) and colour theme (Sage, Ocean, ...). index.html applies both before
+// first paint; these hooks keep React in sync and persist changes. No personal data is stored.
 export const THEME_STORAGE_KEY = 'lifeos-theme'
-
-const THEME_COLOR: Record<ThemeName, string> = { light: '#FAF9F6', dark: '#1C201C' }
+export const COLOR_STORAGE_KEY = 'lifeos-color'
+const CHANGE_EVENT = 'lifeos-theme-change'
 
 function readTheme(): ThemeName {
   if (typeof document === 'undefined') return 'light'
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }
 
-export function applyTheme(theme: ThemeName) {
-  document.documentElement.dataset.theme = theme
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
+function readColor(): ColorTheme {
+  if (typeof document === 'undefined') return 'sage'
+  const c = document.documentElement.dataset.color
+  return (colorThemes as readonly string[]).includes(c ?? '') ? (c as ColorTheme) : 'sage'
+}
+
+function syncThemeColorMeta() {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', paletteFor(readColor(), readTheme()).bg)
+}
+
+function store(key: string, value: string) {
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme)
+    localStorage.setItem(key, value)
   } catch {
-    // Storage can be blocked (private mode); the theme still applies for this visit.
+    // Storage can be blocked (private mode); the choice still applies for this visit.
   }
 }
 
-export function useTheme() {
-  const [theme, setThemeState] = useState<ThemeName>(readTheme)
+export function applyTheme(theme: ThemeName) {
+  document.documentElement.dataset.theme = theme
+  syncThemeColorMeta()
+  store(THEME_STORAGE_KEY, theme)
+}
 
+export function applyColor(color: ColorTheme) {
+  document.documentElement.dataset.color = color
+  syncThemeColorMeta()
+  store(COLOR_STORAGE_KEY, color)
+}
+
+function useSynced<T>(read: () => T): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(read)
   useEffect(() => {
-    const sync = () => setThemeState(readTheme())
-    window.addEventListener('lifeos-theme-change', sync)
-    return () => window.removeEventListener('lifeos-theme-change', sync)
-  }, [])
+    const sync = () => setValue(read())
+    window.addEventListener(CHANGE_EVENT, sync)
+    return () => window.removeEventListener(CHANGE_EVENT, sync)
+  }, [read])
+  return [value, setValue]
+}
 
-  const setTheme = useCallback((next: ThemeName) => {
-    applyTheme(next)
-    setThemeState(next)
-    window.dispatchEvent(new Event('lifeos-theme-change'))
-  }, [])
+export function useTheme() {
+  const [theme, setThemeState] = useSynced(readTheme)
+
+  const setTheme = useCallback(
+    (next: ThemeName) => {
+      applyTheme(next)
+      setThemeState(next)
+      window.dispatchEvent(new Event(CHANGE_EVENT))
+    },
+    [setThemeState]
+  )
 
   const toggleTheme = useCallback(
     () => setTheme(readTheme() === 'dark' ? 'light' : 'dark'),
-    [setTheme],
+    [setTheme]
   )
 
   return { theme, setTheme, toggleTheme }
+}
+
+export function useColorTheme() {
+  const [color, setColorState] = useSynced(readColor)
+
+  const setColor = useCallback(
+    (next: ColorTheme) => {
+      applyColor(next)
+      setColorState(next)
+      window.dispatchEvent(new Event(CHANGE_EVENT))
+    },
+    [setColorState]
+  )
+
+  return { color, setColor }
 }

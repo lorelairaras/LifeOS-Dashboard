@@ -1,38 +1,155 @@
 import { useRef, useState } from 'react'
 import { Settings, Sun, Moon, Download, Upload, Eraser, RotateCcw } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
-import { useTheme } from '@/hooks/useTheme'
+import { useTheme, useColorTheme } from '@/hooks/useTheme'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
-import { palette, type ThemeName } from '@/styles/palette'
+import {
+  colorThemes,
+  colorThemeInfo,
+  paletteFor,
+  type ColorTheme,
+  type ThemeName,
+} from '@/styles/palette'
 import { useHiddenModules } from '@/hooks/useHiddenModules'
 import { clearDemoData, exportDemoData, importDemoData, startBlankWorkspace } from '@/lib/demoStore'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
-// Swatches preview the *other* theme too, so they read hex values from the palette
+// Swatches preview themes that may not be active, so they read hex values from the palette
 // (CSS variables only hold the active theme's colours).
-const swatchOf = (t: ThemeName) => [palette[t].bg, palette[t].ink, palette[t].accent]
+const swatchOf = (c: ColorTheme, t: ThemeName) => {
+  const p = paletteFor(c, t)
+  return [p.bg, p.ink, p.accent]
+}
 
-const THEMES: {
-  id: ThemeName
+interface Choice<T extends string> {
+  id: T
   label: string
   description: string
-  icon: React.ElementType
+  icon?: React.ElementType
   swatch: string[]
-}[] = [
-  {
-    id: 'light',
-    label: 'Light',
-    description: 'Paper and sage',
-    icon: Sun,
-    swatch: swatchOf('light'),
-  },
-  { id: 'dark', label: 'Dark', description: 'Ink and moss', icon: Moon, swatch: swatchOf('dark') },
-]
-const THEME_IDS = THEMES.map((t) => t.id)
+}
+
+/** A radio group of preview cards (used for mode and colour theme). */
+function ChoiceCards<T extends string>({
+  label,
+  choices,
+  value,
+  onChange,
+  columns,
+}: {
+  label: string
+  choices: Choice<T>[]
+  value: T
+  onChange: (v: T) => void
+  columns: string
+}) {
+  const ids = choices.map((c) => c.id)
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={`grid grid-cols-1 gap-3 ${columns}`}
+      onKeyDown={rovingKeyHandler(ids, value, onChange)}
+    >
+      {choices.map(({ id, label: name, description, icon: Icon, swatch }) => {
+        const checked = value === id
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={checked}
+            tabIndex={checked ? 0 : -1}
+            onClick={() => onChange(id)}
+            className={`flex items-center gap-3 rounded-panel border p-3 text-left transition-colors ${
+              checked ? 'border-accent bg-mist/60' : 'border-line bg-card hover:bg-hover'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-14 shrink-0 overflow-hidden rounded border border-line"
+            >
+              {swatch.map((c, i) => (
+                // Inline style needed: preview colours of a theme that may not be active.
+                <span key={i} className="flex-1" style={{ backgroundColor: c }} />
+              ))}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
+                {Icon && <Icon size={14} aria-hidden="true" />}
+                {name}
+              </span>
+              <span className="block text-xs text-muted">{description}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={`h-4 w-4 shrink-0 rounded-full border-2 ${checked ? 'border-accent bg-accent' : 'border-line'}`}
+            />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function AppearanceSection() {
+  const { theme, setTheme } = useTheme()
+  const { color, setColor } = useColorTheme()
+
+  const modes: Choice<ThemeName>[] = [
+    {
+      id: 'light',
+      label: 'Light',
+      description: 'Bright background',
+      icon: Sun,
+      swatch: swatchOf(color, 'light'),
+    },
+    {
+      id: 'dark',
+      label: 'Dark',
+      description: 'Dim background, easier at night',
+      icon: Moon,
+      swatch: swatchOf(color, 'dark'),
+    },
+  ]
+  const colors: Choice<ColorTheme>[] = colorThemes.map((c) => ({
+    id: c,
+    label: colorThemeInfo[c].label,
+    description: colorThemeInfo[c].description,
+    swatch: swatchOf(c, theme),
+  }))
+
+  return (
+    <section aria-labelledby="settings-appearance" className="mb-10">
+      <h2
+        id="settings-appearance"
+        className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+      >
+        Appearance
+      </h2>
+      <p className="mb-4 mt-2 text-sm text-sec">
+        Pick light or dark, then a colour theme. LifeOS remembers both on this device.
+      </p>
+      <ChoiceCards
+        label="Mode"
+        choices={modes}
+        value={theme}
+        onChange={setTheme}
+        columns="sm:grid-cols-2"
+      />
+      <h3 className="mb-2 mt-6 text-sm font-medium text-ink">Colour theme</h3>
+      <ChoiceCards
+        label="Colour theme"
+        choices={colors}
+        value={color}
+        onChange={setColor}
+        columns="sm:grid-cols-2 lg:grid-cols-3"
+      />
+    </section>
+  )
+}
 
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme()
-
   return (
     <div className="mx-auto max-w-[760px]">
       <PageHeader
@@ -41,61 +158,7 @@ export default function SettingsPage() {
         description="Set up your workspace the way you like it."
       />
 
-      <section aria-labelledby="settings-appearance" className="mb-10">
-        <h2
-          id="settings-appearance"
-          className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink"
-        >
-          Appearance
-        </h2>
-        <p className="mb-4 mt-2 text-sm text-sec">
-          Choose a theme. LifeOS remembers it on this device.
-        </p>
-        <div
-          role="radiogroup"
-          aria-label="Theme"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-          onKeyDown={rovingKeyHandler(THEME_IDS, theme, setTheme)}
-        >
-          {THEMES.map(({ id, label, description, icon: Icon, swatch }) => {
-            const checked = theme === id
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={checked}
-                tabIndex={checked ? 0 : -1}
-                onClick={() => setTheme(id)}
-                className={`flex items-center gap-3 rounded-panel border p-3 text-left transition-colors ${
-                  checked ? 'border-accent bg-mist/60' : 'border-line bg-card hover:bg-hover'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex h-12 w-16 shrink-0 overflow-hidden rounded border border-line"
-                >
-                  {swatch.map((c) => (
-                    // Inline style needed: preview colours of a theme that may not be active.
-                    <span key={c} className="flex-1" style={{ backgroundColor: c }} />
-                  ))}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
-                    <Icon size={14} aria-hidden="true" />
-                    {label}
-                  </span>
-                  <span className="block text-xs text-muted">{description}</span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={`h-4 w-4 shrink-0 rounded-full border-2 ${checked ? 'border-accent bg-accent' : 'border-line'}`}
-                />
-              </button>
-            )
-          })}
-        </div>
-      </section>
+      <AppearanceSection />
 
       <SidebarSection />
 
