@@ -82,35 +82,35 @@ export default function WhatItDoesSection() {
 
       <h3 className="mt-24 text-sm font-semibold text-ink">Everything in the sidebar</h3>
       {/*
-        Accordion on wide screens: each module is a panel that opens on hover or keyboard focus,
-        showing its summary. Below lg it is a plain list with every summary visible, so nothing
+        Accordion on wide screens with a mouse: each module is a panel that opens on hover or keyboard focus,
+        showing its summary. Without a mouse, or below 1024px, it is a plain list with every summary visible, so nothing
         depends on hover. Panels grow with flex-grow, which reduced motion turns into an instant change.
       */}
       <ul
-        className="mt-4 grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:flex lg:h-48 lg:gap-2 lg:border-t-0"
+        className="mt-4 grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-3 hlg:flex hlg:h-48 hlg:gap-2 hlg:border-t-0"
         role="list"
         aria-label="LifeOS modules"
       >
         {modules.map((m) => (
           <li
             key={m.id}
-            className="group border-b border-line py-5 sm:pr-8 lg:min-w-0 lg:flex-1 lg:border-b-0 lg:py-0 lg:pr-0 lg:transition-[flex-grow] lg:duration-500 lg:ease-out lg:hover:flex-[3] lg:focus-within:flex-[3] motion-reduce:transition-none"
+            className="group border-b border-line py-5 sm:pr-8 hlg:min-w-0 hlg:flex-1 hlg:border-b-0 hlg:py-0 hlg:pr-0 hlg:transition-[flex-grow] hlg:duration-500 hlg:ease-out hlg:hover:flex-[3] hlg:focus-within:flex-[3] motion-reduce:transition-none"
           >
             <a
               href={`${base}dashboard/${m.route}`}
-              className="flex gap-3 lg:relative lg:h-full lg:flex-col lg:justify-start lg:gap-10 lg:overflow-hidden lg:rounded-panel lg:border lg:border-line lg:bg-paper lg:p-5 lg:transition-colors lg:group-hover:border-sage/50 lg:group-hover:bg-mist/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage"
+              className="flex gap-3 hlg:relative hlg:h-full hlg:flex-col hlg:justify-start hlg:gap-10 hlg:overflow-hidden hlg:rounded-panel hlg:border hlg:border-line hlg:bg-paper hlg:p-4 hlg:transition-colors hlg:group-hover:border-sage/50 hlg:group-hover:bg-mist/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage"
             >
               <m.icon
                 size={18}
                 strokeWidth={1.75}
-                className="mt-0.5 shrink-0 text-sage lg:h-7 lg:w-7"
+                className="mt-0.5 shrink-0 text-sage hlg:h-7 hlg:w-7"
                 aria-hidden="true"
               />
-              <span className="lg:min-w-[14rem]">
-                <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4 lg:text-lg lg:group-hover:no-underline">
+              <span className="min-w-0 hlg:w-full">
+                <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4 hlg:truncate hlg:text-lg hlg:group-hover:no-underline">
                   {m.name}
                 </span>
-                <span className="mt-1 block text-sm leading-relaxed text-sec lg:opacity-0 lg:transition-opacity lg:duration-300 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
+                <span className="mt-1 block text-sm leading-relaxed text-sec hlg:w-52 hlg:opacity-0 hlg:transition-opacity hlg:duration-300 hlg:group-focus-within:opacity-100 hlg:group-hover:opacity-100">
                   {m.summary}
                 </span>
               </span>

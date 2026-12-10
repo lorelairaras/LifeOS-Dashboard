@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 
-const KEY = 'lifeos-weekly-focus'
+// Written by Weekly Review ("Next week's focus"), so last week's answer is this week's focus.
+const KEY = 'lifeos:next-week-focus'
 
 function read(): string {
   try {

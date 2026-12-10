@@ -22,13 +22,5 @@ export function useTasks() {
     return true
   }, [add])
 
-  const toggleDone = useCallback(
-    (id: string) => {
-      const task = tasks.find((t) => t.id === id)
-      if (task) update(id, { status: task.status === 'done' ? 'todo' : 'done' })
-    },
-    [tasks, update]
-  )
-
-  return { tasks, loading: false, error, addTask, updateTask: update, deleteTask: remove, toggleDone }
+  return { tasks, loading: false, error, addTask, updateTask: update, deleteTask: remove }
 }

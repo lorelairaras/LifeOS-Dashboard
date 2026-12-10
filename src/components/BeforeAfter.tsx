@@ -43,7 +43,7 @@ export default function BeforeAfter({ before, after, beforeLabel, afterLabel, la
           onChange={(e) => setPos(Number(e.target.value))}
           aria-label={label}
           aria-valuetext={`${pos}% ${beforeLabel.toLowerCase()}, ${100 - pos}% ${afterLabel.toLowerCase()}`}
-          className="peer absolute inset-0 h-full w-full cursor-ew-resize appearance-none bg-transparent opacity-0"
+          className="peer absolute inset-0 h-full w-full cursor-ew-resize touch-pan-y appearance-none bg-transparent opacity-0"
         />
         <div
           aria-hidden="true"

@@ -11,7 +11,10 @@ const MAX_TOASTS = 3
 /** True when keys are going into a text field or the page editor (Ctrl+Z belongs to them there). */
 function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
-  return Boolean(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)))
+  if (!el) return false
+  if (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true
+  // Checkboxes, radios, ranges and buttons have no text to undo, so Ctrl+Z stays ours there.
+  return el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|color|file)$/.test((el as HTMLInputElement).type)
 }
 
 export default function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -28,6 +31,8 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.key.toLowerCase() !== 'z' || isTyping(e.target)) return
+      // Not behind an open dialog: the user could not see what comes back.
+      if (document.querySelector('[aria-modal="true"]')) return
       const latest = [...toasts].reverse().find((t) => t.action?.label === 'Undo')
       if (!latest?.action) return
       e.preventDefault()

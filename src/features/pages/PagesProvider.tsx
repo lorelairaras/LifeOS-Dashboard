@@ -68,7 +68,10 @@ export function PagesProvider({ children }: { children: React.ReactNode }) {
 
   const restorePages = useCallback<PagesContextValue['restorePages']>(
     (removed) => {
-      for (const p of removed) if (!pagesRef.current.some((q) => q.id === p.id)) apply({ type: 'ADD', payload: p })
+      const back = removed.filter((p) => !pagesRef.current.some((q) => q.id === p.id))
+      const ids = new Set([...pagesRef.current, ...back].map((p) => p.id))
+      // A parent deleted since then would hide the page from the tree: lift it to the top.
+      for (const p of back) apply({ type: 'ADD', payload: p.parentId && !ids.has(p.parentId) ? { ...p, parentId: null } : p })
     },
     [apply]
   )

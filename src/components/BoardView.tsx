@@ -73,9 +73,10 @@ export default function BoardView<T>({
                 if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverGroup(null)
               }}
               onDrop={(e) => {
-                const id = dragRef.current ?? e.dataTransfer.getData('text/plain')
+                const id = dragRef.current
                 e.preventDefault()
                 endDrag()
+                if (!id) return
                 const item = items.find((i) => getId(i) === id)
                 if (item && getGroup(item) !== group.id) onMoveToGroup?.(id, group.id)
               }}

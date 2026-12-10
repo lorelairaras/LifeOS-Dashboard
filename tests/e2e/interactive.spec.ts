@@ -21,6 +21,22 @@ test.describe('Undo', () => {
     await expect(page.getByRole('main').getByText(TASK).first()).toBeVisible()
   })
 
+  test('TC-IX-008: Undo still works after moving to another page (review finding 1)', async ({ page }) => {
+    await page.goto('/dashboard/tasks')
+    const main = page.getByRole('main')
+    await main.getByRole('button', { name: `Delete task: ${TASK}` }).first().click()
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(main.getByText(TASK)).toHaveCount(0)
+    await page.evaluate(() => {
+      window.history.pushState({}, '', '/dashboard/prompts')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    await expect(page.getByRole('heading', { level: 1, name: /Prompts/ })).toBeVisible()
+    await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+    await page.goto('/dashboard/tasks')
+    await expect(page.getByRole('main').getByText(TASK).first()).toBeVisible()
+  })
+
   test('TC-IX-002: ticking a task off on Today can be undone with Ctrl+Z', async ({ page }) => {
     await page.goto('/dashboard/today')
     const due = page.getByRole('region', { name: /^Due/ })
