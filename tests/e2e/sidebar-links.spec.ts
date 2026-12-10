@@ -24,9 +24,14 @@ test.describe('Sidebar links', () => {
   }) => {
     await page.goto('/dashboard')
     await expect(page.locator('aside').getByText('AI Assistant')).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
     await page.keyboard.press('Control+k')
-    await page.keyboard.type('AI Assistant')
-    await expect(page.getByRole('dialog').getByText('AI Assistant', { exact: true })).toHaveCount(0)
+    const search = page.getByRole('dialog', { name: 'Search' })
+    // First prove the search is open and finds modules, then that the assistant is not one.
+    await search.getByRole('combobox').fill('Week')
+    await expect(search.getByRole('option').first()).toBeVisible()
+    await search.getByRole('combobox').fill('Assistant')
+    await expect(search.getByRole('option', { name: /AI Assistant/ })).toHaveCount(0)
     await page.keyboard.press('Escape')
 
     await page.goto('/dashboard/settings')

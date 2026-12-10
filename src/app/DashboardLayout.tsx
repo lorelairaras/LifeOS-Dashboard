@@ -2,6 +2,7 @@ import LogoMark from '@/components/LogoMark'
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
+  CalendarDays,
   LayoutDashboard,
   CheckSquare,
   Sparkles,
@@ -63,6 +64,7 @@ type NavGroup = { id: string; label: string; items: NavItemConfig[] }
 const topItems: NavItemConfig[] = [
   { to: '/dashboard', label: 'Home', icon: LayoutDashboard, end: true },
   { to: '/dashboard/today', label: 'Today', icon: Sun, end: false },
+  { to: '/dashboard/calendar', label: 'Calendar', icon: CalendarDays, end: false },
 ]
 
 const navGroups: NavGroup[] = [
@@ -98,8 +100,7 @@ const navGroups: NavGroup[] = [
   {
     id: 'more',
     label: 'More',
-    items: [
-    ],
+    items: [],
   },
 ]
 

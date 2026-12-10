@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  CalendarDays,
   Library,
   UtensilsCrossed,
   Music,
@@ -42,6 +43,13 @@ const COMMANDS: PaletteItem[] = [
     path: '/dashboard',
   },
   { id: 'today', label: 'Today', sublabel: 'Plan your day', icon: Sun, path: '/dashboard/today' },
+  {
+    id: 'calendar',
+    label: 'Calendar',
+    sublabel: 'Month, week and day: tasks, follow-ups, habits, meals',
+    icon: CalendarDays,
+    path: '/dashboard/calendar',
+  },
   {
     id: 'tasks',
     label: 'Tasks',

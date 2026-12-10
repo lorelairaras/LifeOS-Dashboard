@@ -1,0 +1,243 @@
+# QA Execution Log — LifeOS Portfolio Dashboard
+
+**Version:** v0.35.0
+**Date:** 2026-12-10
+**Author:** Rory (logged by Claude)
+**Status:** Active
+**Supersedes:** qa-execution-log_v0.34.0.md
+
+> Scope:
+> - Frontend only: Supabase, auth and Vercel removed; every module saves to browser storage.
+> - Interactivity: undo toasts, keyboard shortcuts dialog, board drag and drop.
+> - Landing: before/after comparison, module accordion, hero pointer tilt.
+>
+> Branch: `chore/frontend-only`.
+
+---
+
+## Phase 35 — Calendar (month, week, day)
+
+**Branch:** feat/week-planner. **Spec:** calendar_v0.2.1 (LIFE-WEEK-001).
+
+| Gate | Result |
+|---|---|
+| TypeScript | 0 errors |
+| ESLint | Pass |
+| Unit (Vitest) | 673 passed |
+| Build | Pass |
+| E2E (Playwright, chromium + mobile) | 241 passed, 0 failed |
+
+New tests: TC-WK-001 to 014 (unit), TC-WK-E01 to E06 (browser). TC-NAV sidebar test strengthened: it now proves the search lists results before checking the assistant is absent.
+
+Manual checks in the browser pane: month view at 800 px and 390 px; no sideways scrolling at 390 px.
+
+Review: separate agent with no part in the build, read-only. 11 findings, 0 high. Fixed 1 to 8, 10 and 11 (BUG-CAL-01 to 09 in bug-fix-log v0.12.0). Not fixed: 9, cramped month cells at 768 px (known limit).
+
+Not verified: phone legend and new target sizes seen on screen; screen reader pass by a person; the live site after deploy.
+
+## Phase 34 — AI Assistant hidden, portfolio address, Landing page link
+
+**Branch:** chore/hide-assistant. **Decisions:** HD-004, HD-005.
+
+| Gate | Result |
+|---|---|
+| TypeScript | 0 errors |
+| ESLint | Pass |
+| Unit (Vitest) | 659 passed |
+| Build | Pass |
+| E2E (Playwright, chromium + mobile) | 229 passed, 3 skipped, 0 failed |
+
+New tests: TC-NAV-E01 (portfolio and Landing page links), TC-NAV-E02 (assistant hidden everywhere; old address redirects).
+
+Review: small navigation and link change with no new logic; covered by the new e2e tests. No separate review agent run for this phase.
+
+## Phase 33 — Link library and colour themes
+
+**Branch:** feat/library. **Specs:** link-library_v0.1.1, colour-themes_v0.1.1.
+
+| Gate | Result |
+|---|---|
+| TypeScript | 0 errors |
+| ESLint | Pass |
+| Unit (Vitest) | 659 passed (AA contrast now also on the mist background, all 10 theme looks) |
+| Build | Pass |
+| E2E (Playwright, chromium + mobile) | 225 passed, 3 skipped, 0 failed |
+
+New tests: TC-LIB-001..014 (unit), TC-LIB-E01..E03, TC-UI-012..013.
+
+Independent review (separate agent): 2 high, 2 medium, 8 low. All fixed; see bug-fix-log_v0.11.0 (BUG-LIB-01..09, BUG-TH-01..03).
+
+Manual checks: Library and Settings (Ocean, dark) viewed in the browser.
+
+Not verified: GitHub Pages deploy after push (no `gh` CLI here).
+
+## Phase 32 — Food, Music, Watch & Read, icons, logo, colour themes
+
+**Branch:** feat/collections. **Specs:** food-tracker_v0.1.1, music-and-watch-read_v0.1.1, LIFE-THEME-001 (in progress).
+
+| Gate | Result |
+|---|---|
+| TypeScript (`npm run typecheck`) | 0 errors |
+| ESLint (`npm run lint`) | Pass |
+| Unit (Vitest) | 536 passed (includes AA contrast for 5 colour themes x 2 modes) |
+| Build | Pass |
+| E2E (Playwright, chromium + mobile) | 217 passed, 3 skipped, 0 failed |
+
+New tests: TC-FD-001..011 (unit), TC-SH-001..007 (unit), TC-FD-E01..E03, TC-SH-E01..E04, TC-PG-E18 (no emoji, icons stored by name), TC-UI-004..006 (theme contrast and boot script), TC-UI-012 (colour theme).
+
+Independent review (separate agent, no part in the work): 0 high, 2 medium, 5 low, 3 spec mismatches. All fixed; see bug-fix-log_v0.10.0 (BUG-LC-01..07).
+
+Manual checks: Food, Music, Watch & Read and Settings (Ocean, dark) checked in the browser at desktop width; logo shown in header, sidebar, mockup and favicon.
+
+Not verified: GitHub Pages deploy after push (no `gh` CLI here).
+
+## Phase 31 — Markdown folder import and quick capture (roadmap R2)
+
+### What changed
+- LIFE-IMPORT-001: **Import folder** on Pages turns a folder of `.md` files (for example an Obsidian vault) into nested pages, with links between files rewritten to page links. Preview, skip list, storage estimate, Replace and Undo. Files are read on the device only.
+- Editor: a plain click on a link to another LifeOS page opens it in the app.
+- LIFE-INBOX-001: **Quick capture** (Alt+C, sidebar, Ctrl+K) saves a task, a note or an idea; notes and ideas go under an **Inbox** page.
+- Case study highlights removed from the landing page at the owner's request.
+
+### Private data check
+- The planner was dry-run once against the owner's vault in a throwaway test that printed counts only and was deleted at once: 117 pages, 485 links (445 resolved), 837 KB, nothing blocking. No vault content was written to the repository, tests, logs or docs. Tests use the synthetic `tests/fixtures/sample-vault`.
+- `git diff main` was searched for vault names and personal terms before the commit; the only match was the generic phrase "an Obsidian vault" in dialog copy.
+
+### Test cases
+| ID | Type | Result |
+|---|---|---|
+| TC-IM-001..009 | Unit, planner | Pass |
+| TC-IM-010 | Unit: links in code blocks and inline code stay as written | Pass (added after review) |
+| TC-IM-011 | Unit: files differing only by case get separate pages | Pass (added after review) |
+| TC-IM-012 | Unit: reference links rewritten; images become plain links | Pass (added after review) |
+| TC-IM-E01 | E2E: preview, import, nested pages, link opens the page, survives reload | Pass (chromium, mobile-chrome) |
+| TC-IM-E02 | E2E: Undo; Replace; Undo after Replace restores the earlier import | Pass (chromium, mobile-chrome) |
+| TC-QC-001 | E2E: Alt+C captures a task; an undone capture does not reach Tasks | Pass (chromium, mobile-chrome) |
+| TC-QC-002 | E2E: an idea becomes an Inbox page with its extra lines as text | Pass (chromium, mobile-chrome) |
+| TC-QC-003 | E2E: Undo removes a captured note | Pass (chromium, mobile-chrome) |
+
+### Independent review (separate agent, no part in the build)
+12 findings; all fixed except where noted. See bug-fix log v0.9.0, BUG-IM-01..08 and BUG-QC-01..03.
+
+| # | Finding | Severity | Outcome |
+|---|---|---|---|
+| 1 | Links inside code were rewritten | High | Fixed, TC-IM-010 |
+| 2 | Case-only file name differences shared one page id | High | Fixed, TC-IM-011 |
+| 3 | Alt+C fired while typing (Option+C types ç on Mac) | Medium | Fixed: ignored in fields and the editor |
+| 4 | Enter saved during IME composition | Medium | Fixed |
+| 5 | Storage estimate ignored growth on first edit | Medium | Fixed: estimate allows 3× for edited pages |
+| 6 | Undo after Replace used two saves | Medium | Fixed: one save; TC-IM-E02 |
+| 7 | Reference-style links not rewritten | Low | Fixed, TC-IM-012 |
+| 8 | Empty folder gave no feedback | Low | Fixed |
+| 9 | One unreadable file failed the whole import; files read before the count check | Low | Fixed |
+| 10 | Imported images would load from the web when viewed | Low | Fixed: images become plain links |
+| 11 | Undoing the first capture left an empty Inbox | Low | Fixed |
+| 12 | TC-QC-001 did not test Undo | Low | Fixed |
+
+### Gates (after fixes)
+| Gate | Result |
+|---|---|
+| `npm run typecheck` | 0 errors |
+| `npm run lint` | Pass, 0 warnings |
+| `npx vitest run` | 146 passed (includes 9 food-suggestion tests from the next phase) |
+| `npm run build` | Pass |
+| `npx playwright test` | 199 passed, 3 skipped (drag tests skipped on mobile by design) |
+
+### Not verified
+- The GitHub Actions deploy run after push (`gh` is not available here).
+- Real mouse drag in a browser pane (covered by Playwright only).
+
+### Standards readiness
+- ISO 27001 / SOC 2 / DPTM: imported files never leave the device; the import shows its storage use before saving; nothing half-saves.
+- ISO 9001: new behaviour has TC IDs; review by a separate agent; findings traced to fixes.
+
+---
+
+## Phase 30 — Frontend only, interactivity, landing effects
+
+### What changed
+
+| Area | Change |
+|---|---|
+| Data | `useLocalCollection` replaces the Supabase hooks for tasks, prompts, jobs, budget, projects and habits. Pages stay in `PagesProvider` (local only). `/login` and `/signup` redirect to `/dashboard`. |
+| Undo | Deleting a task, prompt, application, budget entry, project, habit or page shows a toast with Undo. Ticking a task done (Today, Tasks) and moving a board card also offer Undo. Ctrl/Cmd+Z runs the newest Undo when not typing. "This cannot be undone" copy removed. |
+| Shortcuts | `ShortcutsDialog`: Ctrl/Cmd+/, a sidebar row and a Ctrl+K action. |
+| Boards | Tasks, Job Tracker and Projects boards: drag a card by its grip to another column. |
+| Landing | `BeforeAfter` slider (scattered apps vs LifeOS), the module list as an accordion on wide screens, `TiltOnPointer` on the hero mockup. Stale "behind login" copy fixed (BUG-IX-03). |
+| Docs | README v2.0.0, tech stack v1.0.0, component guide v0.4.0, bug log v0.8.0, document index v0.25.0. |
+
+### New test cases
+
+| ID | What it checks |
+|---|---|
+| TC-IX-001 | Deleting a task offers Undo; the restored task survives a reload |
+| TC-IX-002 | Ticking a task off on Today is undone by Ctrl+Z |
+| TC-IX-003 | Ctrl+/ opens the shortcuts dialog; Esc closes it |
+| TC-IX-004 | Dragging a task card to In progress changes its status; Undo puts it back (desktop only) |
+| TC-IX-005 | The before/after slider moves with arrow keys and Home |
+| TC-IX-006 | All seven modules in the accordion link to their pages and keep their summaries |
+| TC-IX-007 | Reduced motion turns the hero tilt off |
+| TC-IX-008 | Undo still works after moving to another page |
+
+### Gates run (before review)
+
+| Gate | Command | Result |
+|---|---|---|
+| TypeScript | `npm run typecheck` | PASS (0 errors) |
+| ESLint | `npm run lint` | PASS (0 warnings) |
+| Unit | `npx vitest run` | PASS: 124 tests |
+| Build | `npm run build` | PASS |
+| E2E | `npx playwright test` (chromium + mobile-chrome) | PASS: 187 passed, 3 skipped. Skips: TC-IX-004 on mobile (drag is a pointer interaction; phones use the edit form), plus existing desktop-only checks. |
+
+### E2E history this phase
+
+| Run | Result | Cause | Fix |
+|---|---|---|---|
+| 1 | TC-IX-002 failed | Toast text missing the task name | BUG-IX-01 |
+| 2–5 | TC-IX-004 failed | Drag from the card title does not start; then the test grabbed the next card | BUG-IX-02 (grip, ref), BUG-IX-04 (test grabs near the grip's top) |
+| 6 | All pass | — | — |
+
+### Manual checks
+
+- Landing at 1440×900 and 375×812: slider, accordion hover and layout checked in the browser pane; no sideways scroll at 375.
+- Not checked by hand: a real mouse drag on the boards (the browser pane cannot perform native drags; covered by Playwright only), Safari and Firefox.
+
+### Independent review
+
+A separate agent with no part in the work reviewed `git diff main...HEAD` (src, tests). It ran typecheck, lint and unit tests (all passing) and reported 11 findings.
+
+| # | Finding | Severity | Verdict | Outcome |
+|---|---|---|---|---|
+| 1 | Undo did nothing after leaving the page (each page held its own copy of the data) | High | Confirmed; reproduced by TC-IX-008, which fails on the old hook | Fixed: one shared store per list (BUG-IX-05) |
+| 2 | Backup left out Weekly Review answers; reset left them behind | High | Confirmed | Fixed: backed up, restored and cleared (BUG-IX-06) |
+| 3 | Home "weekly focus" could never be set | Medium | Confirmed | Fixed: reads Weekly Review's next-week focus (BUG-IX-07) |
+| 4 | Accordion clipped names; summaries unreachable on touch tablets | Medium | Confirmed | Fixed: accordion only on wide screens with a mouse; names truncate (BUG-IX-08) |
+| 5 | Ctrl+Z ignored after ticking a checkbox | Medium | Plausible | Fixed: only text inputs count as typing |
+| 6 | Ctrl+Z undid things behind an open dialog | Medium | Plausible | Fixed: ignored while a dialog is open |
+| 7 | Restored page could be hidden under a deleted parent | Low | Plausible | Fixed: lifted to the top level (BUG-IX-09) |
+| 8 | Deleting a page during typing can drop the last ~400 ms of edits from Undo | Low | Plausible | Open: logged as a known limit |
+| 9 | Toast Undo hard to reach by keyboard | Low | Plausible | No change: hover and focus already pause the timer; Ctrl+Z is listed in the shortcuts dialog |
+| 10 | Dead code (`useTasks.toggleDone`, drop fallback) | Low | Confirmed | Removed |
+| 11 | Slider captured swipes on touch; mockup label repeated | Low | Plausible | Swipe fixed (`touch-pan-y`); repeated label left as is |
+
+Gates after fixes: typecheck 0 errors, lint 0 warnings, 124 unit tests, build PASS, Playwright 189 passed and 3 skipped.
+
+### Standards-readiness notes
+
+- ISO 27001 / SOC 2: no server, no secrets, no data leaves the browser. Backups are user-held JSON files.
+- DPTM: what is stored and where is stated in the dashboard banner, Settings and the landing page.
+- ISO 9001: every new behaviour has a TC ID, bugs are logged, and the review was done by a separate agent.
+- Change control: work is merged to `main` directly under the owner's standing approval; a certified process would need PR review first (see tech stack v1.0.0).
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v0.35.0 | 2026-12-10 | Phase 35: Calendar (month, week, day); review outcomes and gates. |
+| v0.34.0 | 2026-12-10 | Phase 34: AI Assistant hidden, new portfolio address, Landing page link. |
+| v0.33.0 | 2026-12-10 | Phase 33: link library, colour theme fixes; review outcomes and gates. |
+| v0.32.0 | 2026-12-10 | Phase 32: Food, Music, Watch & Read, emoji removal, logo, colour themes; review outcomes and gates. |
+| v0.31.0 | 2026-12-10 | Phase 31: Markdown folder import, quick capture, highlights removed; review outcomes and gates. |
+| v0.30.0 | 2026-12-10 | Phase 30: frontend only, undo toasts, shortcuts, board drag and drop, landing effects; gates, e2e history, review outcomes. |
+| v0.29.0 | 2026-12-10 | Phase 29: templates, sidebar choices, Ctrl+K quick actions, rebuilt Today; review outcomes. |
+| v0.28.0 | 2026-12-10 | Phase 28: browser-only workspace with backup/restore, page-body search, CI with e2e and gated deploys. |
