@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import ProjectPanel from '@/features/projects/components/ProjectPanel'
+import { usePanelParam } from '@/hooks/usePanelParam'
 import { FolderKanban, Plus, Github, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import type { Project, ProjectStatus } from '@/types'
 import { useProjects } from '@/features/projects/hooks/useProjects'
@@ -55,10 +57,9 @@ export default function ProjectsDashboardPage() {
     setFormOpen(true)
   }
 
-  const handleOpenEdit = (project: Project) => {
-    setEditingProject(project)
-    setFormOpen(true)
-  }
+  // Existing projects open in the side panel beside the list (LIFE-PANEL-001).
+  const panel = usePanelParam()
+  const handleOpenEdit = (project: Project) => panel.open(project.id)
 
   const handleFormClose = () => {
     setFormOpen(false)
@@ -293,6 +294,8 @@ export default function ProjectsDashboardPage() {
           onCancel={handleFormClose}
         />
       </Modal>
+
+      <ProjectPanel id={panel.openId} onClose={panel.close} />
 
       <ConfirmDialog
         isOpen={!!deletingProject}

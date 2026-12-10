@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import JobPanel from '@/features/jobs/components/JobPanel'
+import { usePanelParam } from '@/hooks/usePanelParam'
 import { Plus, Briefcase, ExternalLink, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import type { JobApplication, ApplicationStatus } from '@/types'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
@@ -59,10 +61,9 @@ export default function JobsPage() {
     setEditingJob(null)
     setFormOpen(true)
   }
-  const openEdit = (job: JobApplication) => {
-    setEditingJob(job)
-    setFormOpen(true)
-  }
+  // Existing applications open in the side panel beside the list (LIFE-PANEL-001).
+  const panel = usePanelParam()
+  const openEdit = (job: JobApplication) => panel.open(job.id)
   const closeForm = () => {
     setFormOpen(false)
     setEditingJob(null)
@@ -303,6 +304,8 @@ export default function JobsPage() {
       >
         <JobForm initialJob={editingJob ?? undefined} onSubmit={submitForm} onCancel={closeForm} />
       </Modal>
+
+      <JobPanel id={panel.openId} onClose={panel.close} />
 
       <ConfirmDialog
         isOpen={!!deletingJob}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
   ChevronLeft,
@@ -7,8 +7,12 @@ import {
   Utensils,
   TriangleAlert,
   Check,
+  PanelRight,
 } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { usePanelParam } from '@/hooks/usePanelParam'
+import TaskPanel from '@/features/tasks/components/TaskPanel'
+import JobPanel from '@/features/jobs/components/JobPanel'
 import PageHeader from '@/components/PageHeader'
 import Button from '@/components/Button'
 import Tabs from '@/components/Tabs'
@@ -43,6 +47,12 @@ const VIEWS: { id: View; label: string }[] = [
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const UNIT: Record<View, string> = { month: 'month', week: 'week', day: 'day' }
 
+/** Opens a task or an application in the side panel on this page (LIFE-PANEL-001, FR-PANEL-07). */
+const PanelOpeners = createContext<{ task: (id: string) => void; job: (id: string) => void }>({
+  task: () => {},
+  job: () => {},
+})
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /**
@@ -58,6 +68,12 @@ export default function CalendarPage() {
   const rawDate = params.get('date')
   const date = isIsoDate(rawDate) ? rawDate : today
   const toast = useToast()
+  const taskPanel = usePanelParam('task')
+  const jobPanel = usePanelParam('job')
+  const openers = useMemo(
+    () => ({ task: taskPanel.open, job: jobPanel.open }),
+    [taskPanel.open, jobPanel.open]
+  )
 
   // After a control that disappears or disables itself (a month cell, Today), focus moves to the
   // panel so keyboard and screen-reader users do not land back at the top of the page.
@@ -143,78 +159,88 @@ export default function CalendarPage() {
   })
 
   return (
-    <div className="mx-auto max-w-[1280px]">
-      <PageHeader
-        icon={CalendarDays}
-        title="Calendar"
-        description="Your month, week and day from Tasks, Job Tracker, Habits and Food."
-      />
+    <PanelOpeners.Provider value={openers}>
+      <div className="mx-auto max-w-[1280px]">
+        <PageHeader
+          icon={CalendarDays}
+          title="Calendar"
+          description="Your month, week and day from Tasks, Job Tracker, Habits and Food."
+        />
 
-      <Tabs
-        tabs={VIEWS}
-        value={view}
-        onChange={(v) => go({ view: v })}
-        label="Calendar view"
-        idBase="cal"
-      >
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          aria-label={`Previous ${UNIT[view]}`}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-sec hover:bg-hover hover:text-ink"
+        <Tabs
+          tabs={VIEWS}
+          value={view}
+          onChange={(v) => go({ view: v })}
+          label="Calendar view"
+          idBase="cal"
         >
-          <ChevronLeft size={16} aria-hidden="true" />
-        </button>
-        <Button variant="secondary" onClick={() => go({ date: today }, true)} disabled={showsToday}>
-          Today
-        </Button>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          aria-label={`Next ${UNIT[view]}`}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-sec hover:bg-hover hover:text-ink"
+          <button
+            type="button"
+            onClick={() => step(-1)}
+            aria-label={`Previous ${UNIT[view]}`}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-sec hover:bg-hover hover:text-ink"
+          >
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <Button
+            variant="secondary"
+            onClick={() => go({ date: today }, true)}
+            disabled={showsToday}
+          >
+            Today
+          </Button>
+          <button
+            type="button"
+            onClick={() => step(1)}
+            aria-label={`Next ${UNIT[view]}`}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-card text-sec hover:bg-hover hover:text-ink"
+          >
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </Tabs>
+
+        <div
+          {...tabPanelProps('cal', view)}
+          ref={panelRef}
+          className="rounded-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <ChevronRight size={16} aria-hidden="true" />
-        </button>
-      </Tabs>
+          <h2 className="mb-1 text-base font-semibold text-ink" aria-live="polite">
+            {label}
+          </h2>
+          <p className="mb-4 text-sm text-sec" data-testid="calendar-summary">
+            {s.tasksDone} of {plural(s.tasksDue, 'task')} done · {s.checkIns} of{' '}
+            {s.checkInsPossible} habit check-ins · {plural(s.followUps, 'follow-up')} ·{' '}
+            {plural(s.meals, 'meal')} logged
+          </p>
 
-      <div
-        {...tabPanelProps('cal', view)}
-        ref={panelRef}
-        className="rounded-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        <h2 className="mb-1 text-base font-semibold text-ink" aria-live="polite">
-          {label}
-        </h2>
-        <p className="mb-4 text-sm text-sec" data-testid="calendar-summary">
-          {s.tasksDone} of {plural(s.tasksDue, 'task')} done · {s.checkIns} of {s.checkInsPossible}{' '}
-          habit check-ins · {plural(s.followUps, 'follow-up')} · {plural(s.meals, 'meal')} logged
-        </p>
+          {/* Overdue starts before the first day on screen, so a month grid's padding days are not listed twice. */}
+          <Overdue week={grid} onToggle={toggleTask} />
 
-        {/* Overdue starts before the first day on screen, so a month grid's padding days are not listed twice. */}
-        <Overdue week={grid} onToggle={toggleTask} />
+          {view === 'month' && (
+            <MonthGrid
+              days={grid.days}
+              month={monthStart(date).slice(0, 7)}
+              onOpen={(d) => go({ view: 'day', date: d }, true)}
+            />
+          )}
+          {view === 'week' && (
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+              {grid.days.map((day) => (
+                <DayColumn key={day.date} {...dayProps(day)} />
+              ))}
+            </div>
+          )}
+          {view === 'day' && (
+            <div className="max-w-2xl">
+              <DayColumn {...dayProps(grid.days[0])} large />
+            </div>
+          )}
+        </div>
 
-        {view === 'month' && (
-          <MonthGrid
-            days={grid.days}
-            month={monthStart(date).slice(0, 7)}
-            onOpen={(d) => go({ view: 'day', date: d }, true)}
-          />
-        )}
-        {view === 'week' && (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
-            {grid.days.map((day) => (
-              <DayColumn key={day.date} {...dayProps(day)} />
-            ))}
-          </div>
-        )}
-        {view === 'day' && (
-          <div className="max-w-2xl">
-            <DayColumn {...dayProps(grid.days[0])} large />
-          </div>
-        )}
+        <TaskPanel id={taskPanel.openId} onClose={taskPanel.close} />
+        <JobPanel id={jobPanel.openId} onClose={jobPanel.close} />
       </div>
-    </div>
+    </PanelOpeners.Provider>
   )
 }
 
@@ -371,10 +397,11 @@ function TaskRow({
   note?: string
 }) {
   const done = task.status === 'done'
+  const open = useContext(PanelOpeners)
   return (
-    // The title is the checkbox's label, so the whole row is the touch target (WCAG 2.5.8).
-    <li className="text-sm">
-      <label className="flex min-h-6 cursor-pointer items-start gap-2">
+    // The title is the checkbox's label, so the row is a large touch target (WCAG 2.5.8).
+    <li className="flex items-start gap-1 text-sm">
+      <label className="flex min-h-6 min-w-0 flex-1 cursor-pointer items-start gap-2">
         <input
           type="checkbox"
           checked={done}
@@ -387,6 +414,14 @@ function TaskRow({
           {note && <span className="ml-1.5 text-xs text-muted">({note})</span>}
         </span>
       </label>
+      <button
+        type="button"
+        onClick={() => open.task(task.id)}
+        aria-label={`Details: ${task.title}`}
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted hover:bg-hover hover:text-ink"
+      >
+        <PanelRight size={14} aria-hidden="true" />
+      </button>
     </li>
   )
 }
@@ -435,9 +470,7 @@ function DayColumn({
           {day.followUps.map((j) => (
             <li key={j.id} className="flex items-start gap-1.5 text-sm text-ink">
               <Briefcase size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-dusk" />
-              <Link to="/dashboard/jobs" className="min-w-0 break-words hover:text-accent">
-                Follow up: {j.company}
-              </Link>
+              <FollowUpButton id={j.id} company={j.company} />
             </li>
           ))}
         </ul>
@@ -503,5 +536,18 @@ function DayColumn({
         />
       </form>
     </section>
+  )
+}
+
+function FollowUpButton({ id, company }: { id: string; company: string }) {
+  const open = useContext(PanelOpeners)
+  return (
+    <button
+      type="button"
+      onClick={() => open.job(id)}
+      className="min-h-6 min-w-0 break-words text-left hover:text-accent hover:underline"
+    >
+      Follow up: {company}
+    </button>
   )
 }

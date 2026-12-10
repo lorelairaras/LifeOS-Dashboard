@@ -1,0 +1,41 @@
+import SidePanel from '@/components/SidePanel'
+import { useToast } from '@/hooks/useToast'
+import { revertIfUnchanged } from '@/lib/editUndo'
+import type { Task } from '@/types'
+import { useTasks, type TaskInput } from '../hooks/useTasks'
+import TaskForm from './TaskForm'
+
+/** One task in the side panel (LIFE-PANEL-001). Save keeps the panel open; Undo is guarded. */
+export default function TaskPanel({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const { tasks, updateTask } = useTasks()
+  const toast = useToast()
+  const row = id ? tasks.find((r) => r.id === id) : undefined
+
+  const save = (data: TaskInput) => {
+    if (!row) return
+    const before: Task = row
+    updateTask(row.id, data)
+    toast({
+      message: 'Changes saved',
+      action: {
+        label: 'Undo',
+        onClick: () => updateTask(before.id, revertIfUnchanged(before, data)),
+      },
+    })
+  }
+
+  return (
+    <SidePanel
+      open={id !== null}
+      title={row ? row.title : 'Not found'}
+      onClose={onClose}
+      recordKey={id ?? undefined}
+    >
+      {row ? (
+        <TaskForm key={row.id} initialTask={row} onSubmit={save} onCancel={onClose} />
+      ) : (
+        <p className="text-sm text-sec">This item no longer exists.</p>
+      )}
+    </SidePanel>
+  )
+}

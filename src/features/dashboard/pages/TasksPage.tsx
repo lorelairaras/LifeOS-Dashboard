@@ -6,6 +6,8 @@ import type { Task, TaskStatus, TaskPriority } from '@/types'
 import { useTasks } from '@/features/tasks/hooks/useTasks'
 import type { TaskInput } from '@/features/tasks/hooks/useTasks'
 import TaskForm from '@/features/tasks/components/TaskForm'
+import TaskPanel from '@/features/tasks/components/TaskPanel'
+import { usePanelParam } from '@/hooks/usePanelParam'
 import TaskFilters from '@/features/tasks/components/TaskFilters'
 import {
   taskStatusOrder,
@@ -105,10 +107,9 @@ export default function TasksPage() {
     setNewStatus(status)
     setFormOpen(true)
   }
-  const openEdit = (task: Task) => {
-    setEditingTask(task)
-    setFormOpen(true)
-  }
+  // Existing tasks open in the side panel beside the list (LIFE-PANEL-001).
+  const panel = usePanelParam()
+  const openEdit = (task: Task) => panel.open(task.id)
   // "New task" from Ctrl+K (or any link with ?new=1) opens the form straight away.
   const [params, setParams] = useSearchParams()
   useEffect(() => {
@@ -351,6 +352,8 @@ export default function TasksPage() {
           onCancel={closeForm}
         />
       </Modal>
+
+      <TaskPanel id={panel.openId} onClose={panel.close} />
 
       <ConfirmDialog
         isOpen={!!deletingTask}

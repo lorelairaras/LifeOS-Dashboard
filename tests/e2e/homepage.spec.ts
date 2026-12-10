@@ -219,6 +219,8 @@ test.describe('Job Application Tracker', () => {
     modal = page.getByRole('dialog')
     await modal.locator('#job-location').fill('')
     await modal.getByRole('button', { name: /save changes/i }).click({ force: true })
+    // Save keeps the side panel open (LIFE-PANEL-001); close it to read the list.
+    await modal.getByRole('button', { name: 'Close panel' }).click()
     await expect(modal).not.toBeVisible()
     await expect(card.getByText('Remote (Mars)')).not.toBeVisible()
 
