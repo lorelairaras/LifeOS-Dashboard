@@ -5,6 +5,9 @@ import { ChevronRight, Download, FilePlus2, FileText, Trash2, X } from 'lucide-r
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import IconPicker from '../components/IconPicker'
+import TemplatePicker from '../components/TemplatePicker'
+import { templateTitle, type PageTemplate } from '../templates'
+import type { PartialBlock } from '@blocknote/core'
 import { usePages } from '../pagesContext'
 import { ancestors, childrenOf, descendantIds, exportFileName, pageTitle } from '../pageTree'
 import type { Page } from '@/types'
@@ -146,6 +149,19 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
 
   const subCount = descendantIds(pages, page.id).length
 
+  // A brand-new page (no title, nothing written) offers templates, like Notion.
+  const isBlank = !title && Array.isArray(page.content) && page.content.length === 0 && !page.contentMd
+  const applyTemplate = (t: PageTemplate) => {
+    const next = templateTitle(t)
+    setTitle(next)
+    void onUpdate(page.id, { title: next, icon: page.icon ?? t.icon, tags: [...new Set([...page.tags, ...t.tags])] })
+    const editor = editorRef.current
+    // Replacing the blocks fires the editor's change event, which saves the content.
+    if (editor) editor.replaceBlocks(editor.document, t.content() as PartialBlock[])
+    // Editor still loading: store the content; it reads the page when it mounts.
+    else void onUpdate(page.id, { content: t.content() })
+  }
+
   return (
     <article className="mx-auto max-w-[860px] pb-24" aria-label={pageTitle({ title })}>
       {/* Top bar: where you are, and page actions */}
@@ -245,6 +261,12 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
           <span className="ml-auto text-xs text-muted">Edited {formatEdited(page.updatedAt)}</span>
         </div>
       </header>
+
+      {isBlank && (
+        <div className="mt-5 px-[var(--page-gutter)]">
+          <TemplatePicker variant="grid" heading="Start from a template, or just type below" onPick={applyTemplate} />
+        </div>
+      )}
 
       <div className="mt-6 border-t border-line pt-4">
         <Suspense

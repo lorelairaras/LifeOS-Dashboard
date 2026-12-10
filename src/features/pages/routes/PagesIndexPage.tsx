@@ -6,6 +6,8 @@ import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import EmptyState from '@/components/EmptyState'
 import { usePages } from '../pagesContext'
+import TemplatePicker from '../components/TemplatePicker'
+import { templateTitle, type PageTemplate } from '../templates'
 import { ancestors, descendantIds, pageMatches, pagePlainText, pageTitle } from '../pageTree'
 import type { Page } from '@/types'
 
@@ -32,6 +34,11 @@ export default function PagesIndexPage() {
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
     [pages, query, tag]
   )
+
+  const fromTemplate = (t: PageTemplate) => {
+    const page = createPage({ title: templateTitle(t), icon: t.icon, tags: t.tags, content: t.content() })
+    navigate(`/dashboard/pages/${page.id}`)
+  }
 
   const newPage = () => {
     const page = createPage()
@@ -65,6 +72,12 @@ export default function PagesIndexPage() {
           New page
         </Button>
       </div>
+
+      {!loading && !query && !tag && (
+        <div className="mb-5">
+          <TemplatePicker variant="chips" heading="New from a template:" onPick={fromTemplate} />
+        </div>
+      )}
 
       {allTags.length > 0 && (
         <div className="mb-5 flex flex-wrap gap-1" role="group" aria-label="Filter by tag">

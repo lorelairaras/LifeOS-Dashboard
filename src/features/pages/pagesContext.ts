@@ -8,7 +8,13 @@ export interface PagesContextValue {
   loading: boolean
   error: string | null
   /** Creates a page and returns it at once (the id is made here, so callers can navigate). */
-  createPage: (input?: { parentId?: string | null; title?: string; tags?: string[] }) => Page
+  createPage: (input?: {
+    parentId?: string | null
+    title?: string
+    tags?: string[]
+    icon?: string | null
+    content?: unknown[]
+  }) => Page
   updatePage: (id: string, changes: PageChanges) => Promise<void>
   /** Deletes the page and all its sub-pages. */
   /** Resolves true when the page (and its sub-pages) is gone, false if the delete failed. */
