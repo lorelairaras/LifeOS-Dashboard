@@ -39,11 +39,12 @@ interface CommandPaletteProps {
 export default function CommandPalette({ onClose }: CommandPaletteProps) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
 
-  const filtered = query.trim()
-    ? COMMANDS.filter((c) =>
-        c.label.toLowerCase().includes(query.toLowerCase()) ||
-        c.sublabel.toLowerCase().includes(query.toLowerCase()),
+  const q = query.trim().toLowerCase()
+  const filtered = q
+    ? COMMANDS.filter(
+        (c) => c.label.toLowerCase().includes(q) || c.sublabel.toLowerCase().includes(q),
       )
     : COMMANDS
 
@@ -55,77 +56,124 @@ export default function CommandPalette({ onClose }: CommandPaletteProps) {
     [navigate, onClose],
   )
 
+  // Capture the opener during the first render (autoFocus moves focus before effects run),
+  // and return focus to it when the palette closes.
+  const [opener] = useState(() =>
+    document.activeElement instanceof HTMLElement ? document.activeElement : null,
+  )
+  useEffect(() => {
+    return () => {
+      if (opener?.isConnected) opener.focus()
+    }
+  }, [opener])
+
+  // Capture phase + stopPropagation: Escape closes only the palette, never a dialog beneath it.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onClose()
+      }
     }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
   }, [onClose])
+
+  // Keep the highlighted option visible in the scrolling list.
+  const activeId = filtered[active]?.id
+  useEffect(() => {
+    if (activeId) document.getElementById(`cmd-${activeId}`)?.scrollIntoView({ block: 'nearest' })
+  }, [activeId])
+
+  const onInputKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActive((i) => Math.min(i + 1, filtered.length - 1))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActive((i) => Math.max(i - 1, 0))
+    } else if (e.key === 'Enter' && filtered[active]) {
+      e.preventDefault()
+      go(filtered[active].path)
+    }
+  }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-24 px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
-      aria-label="Command palette"
+      aria-label="Search"
+      data-palette
+      // The search box is the only focusable control: keep Tab inside the dialog.
+      onKeyDown={(e) => {
+        if (e.key === 'Tab') e.preventDefault()
+      }}
     >
-      <div
-        className="absolute inset-0 bg-ro-void/75 backdrop-blur-sm"
-        aria-hidden="true"
-        onClick={onClose}
-      />
-      <div className="glass-elevated relative w-full max-w-lg rounded-xl shadow-2xl overflow-hidden animate-fade-in">
-        <div className="flex items-center gap-3 border-b border-ro-pink/15 px-4 py-3">
-          <Search size={14} className="shrink-0 text-ro-pink/60" aria-hidden="true" />
+      <div className="absolute inset-0 bg-ink/25" aria-hidden="true" onClick={onClose} />
+      <div className="relative w-full max-w-lg animate-fade-in overflow-hidden rounded-panel border border-line bg-card shadow-2xl">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+          <Search size={16} className="shrink-0 text-muted" aria-hidden="true" />
           <input
             type="text"
             autoFocus
-            placeholder="Navigate to…"
+            role="combobox"
+            aria-expanded={filtered.length > 0}
+            aria-controls="command-results"
+            aria-activedescendant={filtered[active] ? `cmd-${filtered[active].id}` : undefined}
+            placeholder="Search pages…"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="flex-1 bg-transparent text-sm text-ro-pri placeholder-ro-muted outline-none"
-            aria-label="Search commands"
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setActive(0)
+            }}
+            onKeyDown={onInputKey}
+            className="flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted outline-none"
+            aria-label="Search pages"
           />
-          <kbd className="shrink-0 rounded border border-ro-pink/20 px-1.5 py-0.5 font-mono text-[10px] text-ro-muted">
-            ESC
-          </kbd>
+          <kbd className="shrink-0 rounded border border-line px-1.5 text-[11px] text-muted">Esc</kbd>
         </div>
 
-        <ul role="listbox" className="max-h-72 overflow-y-auto p-2">
-          {filtered.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-ro-sec italic">
-              No results found
-            </li>
-          ) : (
-            filtered.map((cmd) => (
-              <li key={cmd.id}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected="false"
-                  onClick={() => go(cmd.path)}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-ro-surface"
-                >
-                  <cmd.icon size={14} className="shrink-0 text-ro-pink/60" aria-hidden="true" />
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-sm text-ro-sec group-hover:text-ro-pri">{cmd.label}</span>
-                    {cmd.sublabel && (
-                      <span className="block font-mono text-[9px] text-ro-muted">{cmd.sublabel}</span>
-                    )}
-                  </span>
-                </button>
+        <p className="sr-only" aria-live="polite">
+          {filtered.length === 1 ? '1 page' : `${filtered.length} pages`}
+        </p>
+        {filtered.length === 0 && (
+          <p className="px-3 py-8 text-center text-sm text-sec">
+            No page matches “{query}”. Try another word.
+          </p>
+        )}
+        <ul
+          id="command-results"
+          role="listbox"
+          aria-label="Pages"
+          className={filtered.length === 0 ? 'hidden' : 'max-h-80 overflow-y-auto p-1.5'}
+        >
+          {filtered.map((cmd, i) => (
+              <li
+                key={cmd.id}
+                id={`cmd-${cmd.id}`}
+                role="option"
+                aria-selected={i === active}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => go(cmd.path)}
+                className={`flex cursor-pointer items-center gap-3 rounded px-3 py-2 ${
+                  i === active ? 'bg-hover' : ''
+                }`}
+              >
+                <cmd.icon size={16} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm text-ink">{cmd.label}</span>
+                  {cmd.sublabel && <span className="block text-xs text-muted">{cmd.sublabel}</span>}
+                </span>
+                {i === active && <kbd className="text-[11px] text-muted">↵</kbd>}
               </li>
-            ))
-          )}
+          ))}
         </ul>
 
-        <div className="border-t border-ro-pink/10 px-4 py-2">
-          <p className="text-[10px] text-ro-muted">
-            Navigate · <kbd className="font-mono">↑↓</kbd> ·
-            Select · <kbd className="font-mono">↵</kbd> ·
-            Close · <kbd className="font-mono">ESC</kbd>
-          </p>
+        <div className="flex gap-4 border-t border-line px-4 py-2 text-[11px] text-muted">
+          <span>↑↓ to move</span>
+          <span>↵ to open</span>
+          <span>Esc to close</span>
         </div>
       </div>
     </div>

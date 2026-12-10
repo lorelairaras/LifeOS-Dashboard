@@ -5,7 +5,7 @@ export default function HowItHelpsSection() {
     <section id="how" aria-labelledby="how-heading" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-center gap-3">
-          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink/50">
+          <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink">
             How it helps
           </span>
           <span className="h-px flex-1 bg-ro-pink/10" aria-hidden="true" />

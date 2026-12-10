@@ -29,7 +29,7 @@ export default function HeroSection() {
               <span className="ml-2 font-mono text-[10px] text-ro-muted">lifeos / command</span>
             </div>
             <span className="flex items-center gap-1.5 rounded-full border border-ro-success/30 bg-ro-success/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-ro-success">
-              <span className="h-1.5 w-1.5 rounded-full bg-ro-success animate-glow-pulse" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-ro-success" aria-hidden="true" />
               System Online
             </span>
           </div>
@@ -37,7 +37,7 @@ export default function HeroSection() {
           {/* Panel body */}
           <div className="px-8 py-12 sm:px-12">
             {/* Eyebrow */}
-            <p className="mb-4 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ro-pink/70">
+            <p className="mb-4 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-ro-pink">
               A personal operating system
             </p>
 
@@ -58,7 +58,7 @@ export default function HeroSection() {
                   key={m.id}
                   className="flex items-center gap-1.5 rounded-full border border-ro-pink/14 bg-ro-surface px-2.5 py-1 text-[11px] text-ro-sec"
                 >
-                  <m.icon size={12} className="text-ro-pink/70" aria-hidden="true" />
+                  <m.icon size={12} className="text-ro-pink" aria-hidden="true" />
                   {m.name}
                 </li>
               ))}

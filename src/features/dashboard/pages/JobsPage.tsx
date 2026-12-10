@@ -1,137 +1,242 @@
 import { useState } from 'react'
-import { Plus, Briefcase } from 'lucide-react'
+import { Plus, Briefcase, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import type { JobApplication, ApplicationStatus } from '@/types'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
 import type { JobInput } from '@/features/jobs/hooks/useJobs'
-import JobCard from '@/features/jobs/components/JobCard'
 import JobForm from '@/features/jobs/components/JobForm'
-import JobFilters from '@/features/jobs/components/JobFilters'
+import { STATUS_LABELS, STATUS_VARIANTS, JOB_TYPE_LABELS } from '@/features/jobs/data/jobCategories'
 import PageHeader from '@/components/PageHeader'
 import EmptyState from '@/components/EmptyState'
 import Modal from '@/components/Modal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import Button from '@/components/Button'
+import Badge from '@/components/Badge'
+import FilterSelect from '@/components/FilterSelect'
+import ViewSwitcher from '@/components/ViewSwitcher'
+import DataTable, { type Column } from '@/components/DataTable'
+import BoardView from '@/components/BoardView'
+import { toneClasses } from '@/components/tones'
+import { useViewMode } from '@/hooks/useViewMode'
+import { isOverdue, formatDate } from '@/utils/dateUtils'
+
+const STATUS_ORDER = Object.keys(STATUS_LABELS) as ApplicationStatus[]
+const STATUS_OPTIONS: Array<{ value: ApplicationStatus | 'all'; label: string }> = [
+  { value: 'all', label: 'All' },
+  ...STATUS_ORDER.map((s) => ({ value: s, label: STATUS_LABELS[s] })),
+]
+
+const iconBtn =
+  'flex h-8 w-8 items-center justify-center rounded text-muted transition-colors hover:bg-hover hover:text-ink'
+
+function FollowUp({ job }: { job: JobApplication }) {
+  if (!job.followUpDate) return <span className="text-muted">—</span>
+  const due = isOverdue(job.followUpDate) && job.status !== 'rejected' && job.status !== 'closed'
+  return (
+    <span className={`whitespace-nowrap ${due ? 'font-medium text-ochre' : 'text-sec'}`}>
+      {due && (
+        <span aria-hidden="true">⚠ </span>
+      )}
+      {formatDate(job.followUpDate)}
+      {due && <span className="sr-only"> (follow-up due)</span>}
+    </span>
+  )
+}
 
 export default function JobsPage() {
   const { jobs, loading, error, addJob, updateJob, deleteJob } = useJobs()
+  const [view, setView] = useViewMode('jobs')
 
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
   const [formOpen, setFormOpen] = useState(false)
   const [editingJob, setEditingJob] = useState<JobApplication | null>(null)
   const [deletingJob, setDeletingJob] = useState<JobApplication | null>(null)
 
-  const filtered = jobs.filter((j) => {
-    if (statusFilter !== 'all' && j.status !== statusFilter) return false
-    return true
-  })
+  const filtered = jobs.filter((j) => view === 'board' || statusFilter === 'all' || j.status === statusFilter)
 
-  const handleOpenCreate = () => {
+  const openCreate = () => {
     setEditingJob(null)
     setFormOpen(true)
   }
-
-  const handleOpenEdit = (job: JobApplication) => {
+  const openEdit = (job: JobApplication) => {
     setEditingJob(job)
     setFormOpen(true)
   }
-
-  const handleFormClose = () => {
+  const closeForm = () => {
     setFormOpen(false)
     setEditingJob(null)
   }
-
-  const handleFormSubmit = (data: JobInput) => {
-    if (editingJob) {
-      updateJob(editingJob.id, data)
-    } else {
-      addJob(data)
-    }
-    handleFormClose()
+  const submitForm = (data: JobInput) => {
+    if (editingJob) updateJob(editingJob.id, data)
+    else addJob(data)
+    closeForm()
   }
-
-  const handleDeleteConfirm = () => {
+  const confirmDelete = () => {
     if (deletingJob) deleteJob(deletingJob.id)
     setDeletingJob(null)
   }
 
-  return (
-    <div>
-      <PageHeader
-        title="Job Tracker"
-        description="Track every application, status, and follow-up."
-        action={{
-          label: 'Add Application',
-          onClick: handleOpenCreate,
-          icon: <Plus size={16} aria-hidden="true" />,
-        }}
-      />
-
-      <div
-        role="status"
-        aria-live="polite"
-        className={loading ? 'py-12 text-center text-sm text-text-muted' : 'sr-only'}
+  const actions = (job: JobApplication) => (
+    <>
+      {job.jobUrl && (
+        <a
+          href={job.jobUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open job posting: ${job.company}`}
+          className={iconBtn}
+        >
+          <ExternalLink size={14} aria-hidden="true" />
+        </a>
+      )}
+      <button type="button" aria-label={`Edit application: ${job.company}`} onClick={() => openEdit(job)} className={iconBtn}>
+        <Pencil size={14} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label={`Delete application: ${job.company}`}
+        onClick={() => setDeletingJob(job)}
+        className={`${iconBtn} hover:text-bad`}
       >
-        {loading ? 'Loading applications...' : ''}
+        <Trash2 size={14} aria-hidden="true" />
+      </button>
+    </>
+  )
+
+  const columns: Column<JobApplication>[] = [
+    {
+      id: 'company',
+      header: 'Company',
+      render: (job) => (
+        <div className="min-w-0">
+          <button type="button" onClick={() => openEdit(job)} className="block max-w-full truncate text-left font-medium text-ink hover:underline">
+            {job.company}
+          </button>
+          <p className="truncate text-xs text-muted">{job.role}</p>
+        </div>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      className: 'w-32',
+      render: (job) => <Badge label={STATUS_LABELS[job.status]} variant={STATUS_VARIANTS[job.status]} />,
+    },
+    {
+      id: 'type',
+      header: 'Type',
+      className: 'hidden w-24 md:table-cell',
+      render: (job) => <span className="text-sec">{job.jobType ? JOB_TYPE_LABELS[job.jobType] : '—'}</span>,
+    },
+    {
+      id: 'location',
+      header: 'Location',
+      className: 'w-36',
+      render: (job) => <span className="block truncate text-sec">{job.location || '—'}</span>,
+    },
+    {
+      id: 'applied',
+      header: 'Applied',
+      className: 'hidden w-28 sm:table-cell',
+      render: (job) => <span className="whitespace-nowrap text-sec">{job.dateApplied ? formatDate(job.dateApplied) : '—'}</span>,
+    },
+    { id: 'follow', header: 'Follow-up', className: 'w-32', render: (job) => <FollowUp job={job} /> },
+  ]
+
+  const renderCard = (job: JobApplication) => (
+    <div className="group rounded border border-line bg-card p-2.5 shadow-sm">
+      <div className="flex items-start gap-1">
+        <button type="button" onClick={() => openEdit(job)} className="min-w-0 flex-1 text-left hover:underline">
+          <span className="block truncate text-sm font-medium text-ink">{job.company}</span>
+          <span className="block truncate text-xs text-muted">{job.role}</span>
+        </button>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+        {job.jobType && <span className="rounded bg-hover px-1.5 py-px text-sec">{JOB_TYPE_LABELS[job.jobType]}</span>}
+        {job.followUpDate && <FollowUp job={job} />}
+      </div>
+      <div className="-mb-1 -mr-1 mt-1 flex justify-end gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+        {actions(job)}
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="mx-auto max-w-[1100px]">
+      <PageHeader icon={Briefcase} title="Job Tracker" description="Track every application, status, and follow-up." />
+
+      <div role="status" aria-live="polite" className={loading ? 'py-12 text-sm text-muted' : 'sr-only'}>
+        {loading ? 'Loading applications…' : ''}
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="mb-4 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error"
-        >
+        <div role="alert" className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
           {error}
-        </div>
-      )}
-
-      {!loading && jobs.length > 0 && (
-        <div className="mb-6">
-          <JobFilters statusFilter={statusFilter} onStatusChange={setStatusFilter} />
         </div>
       )}
 
       {!loading && jobs.length === 0 ? (
         <EmptyState
           title="No roles in the pipeline"
-          description="Start logging your job search to never lose track of where you've applied."
-          action={{ label: 'Add Application', onClick: handleOpenCreate }}
-          icon={<Briefcase size={40} />}
+          description="Start logging your job search so you never lose track of where you've applied."
+          action={{ label: 'Add Application', onClick: openCreate }}
+          icon={<Briefcase size={32} />}
         />
-      ) : filtered.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-surface-700 py-12 text-center">
-          <p className="text-sm text-text-secondary">No applications match the current filter.</p>
-          <button
-            type="button"
-            className="mt-2 text-sm text-accent hover:underline"
-            onClick={() => setStatusFilter('all')}
-          >
-            Clear filter
-          </button>
-        </div>
       ) : (
-        <ul className="space-y-2" aria-label="Job application list" data-testid="job-list">
-          {filtered.map((job) => (
-            <JobCard key={job.id} job={job} onEdit={handleOpenEdit} onDelete={setDeletingJob} />
-          ))}
-        </ul>
+        !loading && (
+          <>
+            <ViewSwitcher mode={view} onChange={setView}>
+              {view === 'table' && (
+                <FilterSelect label="Status" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
+              )}
+              <Button variant="primary" size="sm" onClick={openCreate}>
+                <Plus size={14} aria-hidden="true" />
+                Add Application
+              </Button>
+            </ViewSwitcher>
+
+            {filtered.length === 0 ? (
+              <div className="rounded-panel border border-dashed border-line px-6 py-10">
+                <p className="text-sm text-sec">No applications match this filter.</p>
+                <button type="button" className="mt-1 text-sm text-accent hover:underline" onClick={() => setStatusFilter('all')}>
+                  Clear filter
+                </button>
+              </div>
+            ) : view === 'table' ? (
+              <DataTable
+                rows={filtered}
+                columns={columns}
+                getRowId={(j) => j.id}
+                label="Job application list"
+                testId="job-list"
+                rowActions={actions}
+                onAdd={openCreate}
+                addLabel="New application"
+              />
+            ) : (
+              <BoardView
+                items={filtered}
+                groups={STATUS_ORDER.map((s) => ({ id: s, label: STATUS_LABELS[s], tone: toneClasses[STATUS_VARIANTS[s]] }))}
+                getGroup={(j) => j.status}
+                getId={(j) => j.id}
+                renderCard={renderCard}
+                label="Application board"
+                testId="job-board"
+              />
+            )}
+          </>
+        )
       )}
 
-      <Modal
-        isOpen={formOpen}
-        onClose={handleFormClose}
-        title={editingJob ? 'Edit Application' : 'Log Application'}
-      >
-        <JobForm
-          initialJob={editingJob ?? undefined}
-          onSubmit={handleFormSubmit}
-          onCancel={handleFormClose}
-        />
+      <Modal isOpen={formOpen} onClose={closeForm} title={editingJob ? 'Edit Application' : 'Log Application'}>
+        <JobForm initialJob={editingJob ?? undefined} onSubmit={submitForm} onCancel={closeForm} />
       </Modal>
 
       <ConfirmDialog
         isOpen={!!deletingJob}
-        onConfirm={handleDeleteConfirm}
+        onConfirm={confirmDelete}
         onCancel={() => setDeletingJob(null)}
         title="Delete application"
-        message={`Are you sure you want to delete your application to "${deletingJob?.company}"?`}
+        message={`Delete your application to "${deletingJob?.company}"? This cannot be undone.`}
         confirmLabel="Delete"
         variant="danger"
       />

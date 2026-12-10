@@ -52,8 +52,9 @@ export default function KnowledgeVaultPage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-[1100px]">
       <PageHeader
+        icon={BookMarked}
         title="Notes"
         description="Your personal knowledge base: notes, ideas, and resources."
         action={{
@@ -96,7 +97,7 @@ export default function KnowledgeVaultPage() {
                 type="button"
                 onClick={() => setActiveTag(null)}
                 aria-pressed={activeTag === null}
-                className={`rounded-full border px-3 py-1 font-mono text-[10px] transition-colors ${
+                className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                   activeTag === null
                     ? 'border-ro-pink/40 bg-ro-pink/15 text-ro-pink'
                     : 'border-ro-pink/10 bg-ro-surface text-ro-muted hover:border-ro-pink/25'
@@ -110,7 +111,7 @@ export default function KnowledgeVaultPage() {
                   type="button"
                   onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                   aria-pressed={activeTag === tag}
-                  className={`rounded-full border px-3 py-1 font-mono text-[10px] transition-colors ${
+                  className={`rounded-full border px-3 py-1 text-xs transition-colors ${
                     activeTag === tag
                       ? 'border-ro-pink/40 bg-ro-pink/15 text-ro-pink'
                       : 'border-ro-pink/10 bg-ro-surface text-ro-muted hover:border-ro-pink/25'
@@ -134,7 +135,7 @@ export default function KnowledgeVaultPage() {
 
       {loading ? null : notes.length === 0 ? (
         <div className="ro-card flex flex-col items-center justify-center gap-3 py-16 text-center">
-          <BookMarked size={36} className="text-ro-muted/40" aria-hidden="true" />
+          <BookMarked size={36} className="text-ro-muted" aria-hidden="true" />
           <p className="text-sm font-medium text-ro-sec">The vault is empty</p>
           <p className="text-xs text-ro-muted">
             Capture your first note: ideas, snippets, things worth keeping.
@@ -149,7 +150,7 @@ export default function KnowledgeVaultPage() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-ro-pink/15 py-12 text-center">
+        <div className="rounded-panel border-2 border-dashed border-ro-pink/15 py-12 text-center">
           <p className="text-sm text-ro-sec">No notes match your search.</p>
           <button
             type="button"
@@ -180,7 +181,7 @@ export default function KnowledgeVaultPage() {
                     {note.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-full border border-ro-pink/10 bg-ro-surface px-2 py-0.5 font-mono text-[9px] text-ro-muted"
+                        className="rounded-full border border-ro-pink/10 bg-ro-surface px-2 py-0.5 text-xs text-ro-muted"
                       >
                         {tag}
                       </span>

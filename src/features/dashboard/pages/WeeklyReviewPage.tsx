@@ -83,7 +83,7 @@ export default function WeeklyReviewPage() {
           <button
             type="button"
             onClick={() => setClosed(false)}
-            className="mt-6 font-mono text-xs text-ro-muted underline underline-offset-2 hover:text-ro-pink"
+            className="mt-6 text-xs text-ro-muted underline underline-offset-2 hover:text-ro-pink"
           >
             Reopen
           </button>
@@ -92,7 +92,7 @@ export default function WeeklyReviewPage() {
         <>
           {/* Summary cards */}
           <section aria-labelledby="summary-heading">
-            <h2 id="summary-heading" className="mb-3 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-ro-pink/40">
+            <h2 id="summary-heading" className="mb-3 text-xs font-bold text-ro-pink">
               This Week
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -100,7 +100,7 @@ export default function WeeklyReviewPage() {
                 <div key={label} className="ro-card flex items-center gap-3 p-4">
                   <Icon size={16} className={color} aria-hidden="true" />
                   <div>
-                    <p className="font-mono text-[9px] text-ro-muted">{label}</p>
+                    <p className="text-xs text-ro-muted">{label}</p>
                     <p className="text-lg font-bold text-ro-pri">{value}</p>
                   </div>
                 </div>
@@ -112,7 +112,7 @@ export default function WeeklyReviewPage() {
           <div className="ro-card divide-y divide-ro-pink/8">
             {/* What worked */}
             <div className="p-5">
-              <label htmlFor="what-worked" className="mb-2 block font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-success/60">
+              <label htmlFor="what-worked" className="mb-2 block text-xs font-bold text-ro-success">
                 What worked
               </label>
               <textarea
@@ -121,13 +121,13 @@ export default function WeeklyReviewPage() {
                 onChange={(e) => setWhatWorked(e.target.value)}
                 placeholder="Wins, breakthroughs, good habits…"
                 rows={3}
-                className="w-full resize-none bg-transparent text-sm leading-relaxed text-ro-sec placeholder-ro-muted/40 outline-none"
+                className="w-full resize-none bg-transparent text-sm leading-relaxed text-ro-sec placeholder-ro-muted outline-none"
               />
             </div>
 
             {/* What drained */}
             <div className="p-5">
-              <label htmlFor="what-drained" className="mb-2 block font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-danger/60">
+              <label htmlFor="what-drained" className="mb-2 block text-xs font-bold text-ro-danger">
                 What drained me
               </label>
               <textarea
@@ -136,13 +136,13 @@ export default function WeeklyReviewPage() {
                 onChange={(e) => setWhatDrained(e.target.value)}
                 placeholder="Blockers, distractions, things to drop…"
                 rows={3}
-                className="w-full resize-none bg-transparent text-sm leading-relaxed text-ro-sec placeholder-ro-muted/40 outline-none"
+                className="w-full resize-none bg-transparent text-sm leading-relaxed text-ro-sec placeholder-ro-muted outline-none"
               />
             </div>
 
             {/* Next week focus */}
             <div className="p-5">
-              <label htmlFor="next-focus" className="mb-2 block font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink/60">
+              <label htmlFor="next-focus" className="mb-2 block text-xs font-bold text-ro-pink">
                 Next week's focus
               </label>
               <input
@@ -151,7 +151,7 @@ export default function WeeklyReviewPage() {
                 value={nextFocus}
                 onChange={(e) => setNextFocus(e.target.value)}
                 placeholder="One thing to focus on next week…"
-                className="w-full bg-transparent font-display text-base font-medium text-ro-pri placeholder-ro-muted/40 outline-none"
+                className="w-full bg-transparent font-display text-base font-medium text-ro-pri placeholder-ro-muted outline-none"
               />
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function WeeklyReviewPage() {
           <button
             type="button"
             onClick={handleClose}
-            className="w-full rounded-xl border border-ro-bloom/25 bg-ro-bloom/10 py-3 font-display text-sm font-semibold text-ro-bloom transition-all hover:bg-ro-bloom/20"
+            className="w-full rounded-panel border border-ro-bloom/25 bg-ro-bloom/10 py-3 font-display text-sm font-semibold text-ro-bloom transition-all hover:bg-ro-bloom/20"
           >
             {'Save weekly review'}
           </button>

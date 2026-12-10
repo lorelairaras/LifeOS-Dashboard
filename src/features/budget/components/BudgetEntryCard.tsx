@@ -12,7 +12,7 @@ interface BudgetEntryCardProps {
 
 export default function BudgetEntryCard({ entry, onEdit, onDelete }: BudgetEntryCardProps) {
   return (
-    <li className="flex items-start gap-3 rounded-xl bg-surface-800 p-4 shadow-sm">
+    <li className="flex items-start gap-3 rounded-panel bg-surface-800 p-4 shadow-sm">
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-snug text-text-primary">{entry.title}</p>
         <p className="mt-0.5 text-xs text-text-muted">{entry.category}</p>

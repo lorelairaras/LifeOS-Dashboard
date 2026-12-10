@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0D0710" />
+    <meta name="theme-color" content="#FAF9F6" />
     <meta name="description" content="LifeOS is a personal operating system that unifies tasks, prompts, job hunt, budget, projects, habits, and notes in one app. Built by Rory." />
     <title>LifeOS: a personal operating system by Rory</title>
 
@@ -19,9 +19,22 @@
     <meta name="twitter:description" content="One app to run your day: tasks, prompts, job applications, budget, projects, habits, and notes. Built by Rory." />
     <meta name="twitter:image" content="https://lorelairaras.github.io/LifeOS-Dashboard/og-image.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Apply the saved theme before first paint so there is no flash (spec AC-UI-02). -->
+    <script>
+      ;(function () {
+        try {
+          var t = localStorage.getItem('lifeos-theme')
+          if (t !== 'light' && t !== 'dark')
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          document.documentElement.dataset.theme = t
+          // Keep in step with palette.ts dark bg.
+          if (t === 'dark')
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1C201C')
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

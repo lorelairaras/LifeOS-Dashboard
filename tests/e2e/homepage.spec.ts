@@ -183,7 +183,7 @@ test.describe('Job Application Tracker', () => {
     await modal.getByRole('button', { name: /log application/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
 
-    await page.getByRole('button', { name: 'Applied', exact: true }).click()
+    await page.getByRole('combobox', { name: 'Status' }).selectOption('applied')
     await expect(page.getByText('Company B')).toBeVisible()
     await expect(page.getByText('Company A')).not.toBeVisible()
   })
@@ -197,7 +197,7 @@ test.describe('Job Application Tracker', () => {
     await modal.getByRole('button', { name: /log application/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
     const ourCard = page
-      .locator('[data-testid="job-list"] li')
+      .locator('[data-testid="job-list"] tbody tr')
       .filter({ hasText: 'OverdueInc' })
     await expect(ourCard.getByText(/⚠/)).toBeVisible()
   })
@@ -211,7 +211,7 @@ test.describe('Job Application Tracker', () => {
     await modal.getByRole('button', { name: /log application/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
 
-    const card = page.locator('[data-testid="job-list"] li').filter({ hasText: 'ClearField Co' })
+    const card = page.locator('[data-testid="job-list"] tbody tr').filter({ hasText: 'ClearField Co' })
     await expect(card.getByText('Remote (Mars)')).toBeVisible()
 
     await card.getByRole('button', { name: 'Edit application: ClearField Co' }).click()

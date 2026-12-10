@@ -1,52 +1,49 @@
 type AccentKey = 'pink' | 'bloom' | 'oracle' | 'gold' | 'success' | 'danger'
 
-const accentStyles: Record<AccentKey, { border: string; bg: string; text: string }> = {
-  pink:    { border: 'border-l-ro-pink',    bg: 'bg-ro-pink/10',    text: 'text-ro-pink' },
-  bloom:   { border: 'border-l-ro-bloom',   bg: 'bg-ro-bloom/10',   text: 'text-ro-bloom' },
-  oracle:  { border: 'border-l-ro-oracle',  bg: 'bg-ro-oracle/10',  text: 'text-ro-oracle' },
-  gold:    { border: 'border-l-ro-gold',    bg: 'bg-ro-gold/10',    text: 'text-ro-gold' },
-  success: { border: 'border-l-ro-success', bg: 'bg-ro-success/10', text: 'text-ro-success' },
-  danger:  { border: 'border-l-ro-danger',  bg: 'bg-ro-danger/10',  text: 'text-ro-danger' },
+// Legacy accent names map onto the workspace palette (spec section 3).
+const accentText: Record<AccentKey, string> = {
+  pink: 'text-accent',
+  bloom: 'text-rose',
+  oracle: 'text-dusk',
+  gold: 'text-ochre',
+  success: 'text-ok',
+  danger: 'text-bad',
 }
 
 interface StatCardProps {
   label: string
   value: string | number
   icon: React.ElementType
-  colour?: string     // legacy prop — kept for backward compat
+  colour?: string // legacy prop — kept for backward compat
   accent?: AccentKey
+  onClick?: () => void
 }
 
-export default function StatCard({
-  label,
-  value,
-  icon: Icon,
-  colour,
-  accent,
-}: StatCardProps) {
-  const a = accent ? accentStyles[accent] : null
-
+/** One property cell: small label + icon, large value. Meant to sit in a StatStrip or grid. */
+export default function StatCard({ label, value, icon: Icon, colour, accent, onClick }: StatCardProps) {
+  const iconClass = accent ? accentText[accent] : (colour ?? 'text-muted')
+  const body = (
+    <>
+      <span className="flex items-center gap-1.5 text-[13px] text-sec">
+        <Icon size={14} strokeWidth={1.75} aria-hidden="true" className={iconClass} />
+        {label}
+      </span>
+      <span className="mt-1 block text-2xl font-semibold tabular-nums leading-tight text-ink">{value}</span>
+    </>
+  )
   return (
-    <article
-      data-testid="stat-card"
-      aria-label={`${label}: ${value}`}
-      className={[
-        'ro-card flex items-center gap-4 p-5 border-l-2 transition-colors hover:border-ro-pink/30',
-        a ? a.border : 'border-l-ro-pink/20',
-      ].join(' ')}
-    >
-      <div
-        className={[
-          'rounded-lg p-2.5 shrink-0',
-          a ? `${a.bg} ${a.text}` : `bg-ro-surface ${colour ?? 'text-ro-sec'}`,
-        ].join(' ')}
-      >
-        <Icon size={18} aria-hidden="true" />
-      </div>
-      <div className="min-w-0">
-        <p className="font-mono text-2xl font-bold text-ro-pri leading-none">{value}</p>
-        <p className="mt-1 text-xs text-ro-sec leading-snug">{label}</p>
-      </div>
+    <article data-testid="stat-card" aria-label={`${label}: ${value}`} className="min-w-0 bg-card">
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className="block h-full w-full px-4 py-3 text-left transition-colors hover:bg-hover"
+        >
+          {body}
+        </button>
+      ) : (
+        <div className="px-4 py-3">{body}</div>
+      )}
     </article>
   )
 }

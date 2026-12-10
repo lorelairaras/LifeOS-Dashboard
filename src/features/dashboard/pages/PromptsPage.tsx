@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, BookOpen } from 'lucide-react'
+import { Plus, BookOpen, Sparkles } from 'lucide-react'
 import type { Prompt, PromptCategory } from '@/types'
 import { usePrompts } from '@/features/prompts/hooks/usePrompts'
 import type { PromptInput } from '@/features/prompts/hooks/usePrompts'
@@ -83,8 +83,9 @@ export default function PromptsPage() {
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-[1100px]">
       <PageHeader
+        icon={Sparkles}
         title="Prompts"
         description="Save and reuse your best AI prompts."
         action={{
@@ -125,7 +126,7 @@ export default function PromptsPage() {
           icon={<BookOpen size={40} />}
         />
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-surface-700 py-12 text-center">
+        <div className="rounded-panel border-2 border-dashed border-surface-700 py-12 text-center">
           <p className="text-sm text-text-secondary">No prompts in this category.</p>
           <button
             type="button"

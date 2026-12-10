@@ -49,11 +49,14 @@ const DEFAULT_FORM: FormState = {
 
 interface TaskFormProps {
   initialTask?: Task
+  /** Status for a new task, e.g. when created from a board column. */
+  defaultStatus?: Task['status']
   onSubmit: (data: TaskInput) => void
   onCancel: () => void
 }
 
-export default function TaskForm({ initialTask, onSubmit, onCancel }: TaskFormProps) {
+export default function TaskForm({ initialTask, defaultStatus, onSubmit, onCancel }: TaskFormProps) {
+  const blankForm: FormState = { ...DEFAULT_FORM, status: defaultStatus ?? DEFAULT_FORM.status }
   const [form, setForm] = useState<FormState>(
     initialTask
       ? {
@@ -65,7 +68,7 @@ export default function TaskForm({ initialTask, onSubmit, onCancel }: TaskFormPr
           dueDate: initialTask.dueDate ?? '',
           notes: initialTask.notes ?? '',
         }
-      : DEFAULT_FORM
+      : blankForm
   )
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
 
@@ -81,10 +84,11 @@ export default function TaskForm({ initialTask, onSubmit, onCancel }: TaskFormPr
             dueDate: initialTask.dueDate ?? '',
             notes: initialTask.notes ?? '',
           }
-        : DEFAULT_FORM
+        : blankForm
     )
     setErrors({})
-  }, [initialTask])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- blankForm derives from defaultStatus
+  }, [initialTask, defaultStatus])
 
   const set = (field: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }))

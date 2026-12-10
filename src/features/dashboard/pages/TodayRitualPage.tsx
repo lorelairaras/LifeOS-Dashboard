@@ -53,7 +53,7 @@ export default function TodayRitualPage() {
           <button
             type="button"
             onClick={() => setSealed(false)}
-            className="mt-6 font-mono text-xs text-ro-muted underline underline-offset-2 hover:text-ro-pink"
+            className="mt-6 text-xs text-ro-muted underline underline-offset-2 hover:text-ro-pink"
           >
             Edit again
           </button>
@@ -64,7 +64,7 @@ export default function TodayRitualPage() {
           <div className="ro-card p-5">
             <div className="mb-3 flex items-center gap-2">
               <Target size={12} className="text-ro-pink" aria-hidden="true" />
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-pink/60">
+              <span className="text-xs font-bold text-ro-pink">
                 Main Focus
               </span>
             </div>
@@ -77,7 +77,7 @@ export default function TodayRitualPage() {
               value={focus}
               onChange={(e) => setFocus(e.target.value)}
               placeholder="What matters most today?"
-              className="w-full bg-transparent font-display text-lg font-medium text-ro-pri placeholder-ro-muted/40 outline-none"
+              className="w-full bg-transparent font-display text-lg font-medium text-ro-pri placeholder-ro-muted outline-none"
             />
           </div>
 
@@ -85,7 +85,7 @@ export default function TodayRitualPage() {
           <div className="ro-card p-5">
             <div className="mb-4 flex items-center gap-2">
               <BookOpen size={12} className="text-ro-oracle" aria-hidden="true" />
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-oracle/60">
+              <span className="text-xs font-bold text-ro-oracle">
                 Top 3 Tasks
               </span>
             </div>
@@ -118,7 +118,7 @@ export default function TodayRitualPage() {
           <div className="ro-card p-5">
             <div className="mb-4 flex items-center gap-2">
               <Battery size={12} className="text-ro-gold" aria-hidden="true" />
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-gold/60">
+              <span className="text-xs font-bold text-ro-gold">
                 Energy Level
               </span>
             </div>
@@ -132,14 +132,14 @@ export default function TodayRitualPage() {
                   aria-label={level.label}
                   onClick={() => setEnergy(level.value)}
                   title={level.label}
-                  className={`flex flex-col items-center gap-1 rounded-xl border px-3 py-2 text-xl transition-all ${
+                  className={`flex flex-col items-center gap-1 rounded-panel border px-3 py-2 text-xl transition-all ${
                     energy === level.value
                       ? 'border-ro-gold/40 bg-ro-gold/10'
                       : 'border-ro-pink/10 bg-ro-surface hover:border-ro-pink/20'
                   }`}
                 >
                   <span aria-hidden="true">{level.moon}</span>
-                  <span className="font-mono text-[8px] text-ro-muted">{level.label}</span>
+                  <span className="text-xs text-ro-muted">{level.label}</span>
                 </button>
               ))}
             </div>
@@ -149,7 +149,7 @@ export default function TodayRitualPage() {
           <div className="ro-card p-5">
             <div className="mb-3 flex items-center gap-2">
               <Moon size={12} className="text-ro-bloom" aria-hidden="true" />
-              <span className="font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ro-bloom/60">
+              <span className="text-xs font-bold text-ro-bloom">
                 End-of-Day Reflection
               </span>
             </div>
@@ -162,7 +162,7 @@ export default function TodayRitualPage() {
               onChange={(e) => setReflection(e.target.value)}
               placeholder="What did you accomplish? What's unfinished? How did it go?"
               rows={4}
-              className="w-full resize-none bg-transparent text-sm leading-relaxed text-ro-sec placeholder-ro-muted/40 outline-none"
+              className="w-full resize-none bg-transparent text-sm leading-relaxed text-ro-sec placeholder-ro-muted outline-none"
             />
           </div>
 
@@ -170,7 +170,7 @@ export default function TodayRitualPage() {
           <button
             type="button"
             onClick={handleSeal}
-            className="w-full rounded-xl border border-ro-pink/25 bg-ro-pink/10 py-3 font-display text-sm font-semibold text-ro-pink transition-all hover:bg-ro-pink/20"
+            className="w-full rounded-panel border border-ro-pink/25 bg-ro-pink/10 py-3 font-display text-sm font-semibold text-ro-pink transition-all hover:bg-ro-pink/20"
           >
             {"Save today's plan"}
           </button>

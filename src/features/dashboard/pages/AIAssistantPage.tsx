@@ -60,8 +60,8 @@ export default function AIAssistantPage() {
       {/* Status card */}
       <div className="ro-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-ro-pink/10 bg-ro-surface px-5 py-3">
-          <span className="font-mono text-[10px] text-ro-muted">assistant.lifeos</span>
-          <span className="flex items-center gap-1.5 rounded-full border border-ro-oracle/30 bg-ro-oracle/10 px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-widest text-ro-oracle">
+          <span className="text-xs text-ro-muted">assistant.lifeos</span>
+          <span className="flex items-center gap-1.5 rounded-full border border-ro-oracle/30 bg-ro-oracle/10 px-2.5 py-0.5 text-xs font-semibold text-ro-oracle">
             <Zap size={8} aria-hidden="true" />
             Not active yet
           </span>
@@ -78,7 +78,7 @@ export default function AIAssistantPage() {
 
       {/* Action cards */}
       <div>
-        <h2 className="mb-4 font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-ro-pink/40">
+        <h2 className="mb-4 text-xs font-bold text-ro-pink">
           Planned Abilities
         </h2>
         <ul
@@ -89,14 +89,14 @@ export default function AIAssistantPage() {
           {plannedActions.map((action) => (
             <li key={action.title}>
               <div
-                className={`rounded-xl border p-5 ${action.bg} opacity-75`}
+                className={`rounded-panel border p-5 ${action.bg} opacity-75`}
                 aria-label={`${action.title}: coming soon`}
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className={`flex h-9 w-9 items-center justify-center rounded-lg border ${action.bg}`}>
                     <action.icon size={16} className={action.color} aria-hidden="true" />
                   </span>
-                  <span className="rounded-full border border-ro-pink/20 bg-ro-card px-2 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-widest text-ro-muted">
+                  <span className="rounded-full border border-ro-pink/20 bg-ro-card px-2 py-0.5 text-xs font-semibold text-ro-muted">
                     Soon
                   </span>
                 </div>

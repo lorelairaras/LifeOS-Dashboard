@@ -5,17 +5,17 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 export const buttonVariantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-hover',
-  secondary: 'bg-surface-700 text-text-primary hover:bg-surface-600',
-  danger: 'bg-danger text-white hover:bg-red-700',
-  ghost: 'bg-transparent text-text-secondary hover:text-text-primary hover:bg-surface-700',
+  primary: 'bg-accent text-on-accent hover:bg-accent-hover',
+  secondary: 'border border-line bg-card text-ink hover:bg-hover',
+  danger: 'bg-bad text-on-accent hover:bg-bad/90',
+  ghost: 'bg-transparent text-sec hover:bg-hover hover:text-ink',
 }
 
 export const buttonSizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-base',
+  sm: 'h-8 px-2.5 text-[13px]',
+  md: 'h-9 px-3.5 text-sm',
+  lg: 'h-11 px-5 text-base',
 }
 
 export const buttonBaseClasses =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+  'inline-flex items-center justify-center gap-1.5 rounded font-medium transition-colors active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
