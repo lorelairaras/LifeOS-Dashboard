@@ -1,3 +1,4 @@
+import LogoMark from '@/components/LogoMark'
 import { useState, useEffect, useRef } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu, X, Layers, Sparkles, Briefcase, Mail, BookOpen, Home, Info } from 'lucide-react'
@@ -68,7 +69,7 @@ export default function PortfolioLayout() {
             className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
             aria-label="LifeOS - go to home"
           >
-            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded bg-sage font-display text-[13px] font-semibold text-on-accent">L</span>
+            <LogoMark size={24} />
             <span className="text-[15px] font-semibold text-ink">LifeOS</span>
             <span className="hidden text-sm text-muted sm:block">by Rory</span>
           </a>

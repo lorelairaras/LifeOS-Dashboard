@@ -277,6 +277,9 @@ const TOGGLEABLE_MODULES = [
   { path: '/dashboard/jobs', label: 'Job Tracker' },
   { path: '/dashboard/review', label: 'Weekly Review' },
   { path: '/dashboard/habits', label: 'Habits' },
+  { path: '/dashboard/food', label: 'Food' },
+  { path: '/dashboard/music', label: 'Music' },
+  { path: '/dashboard/watch', label: 'Watch & Read' },
   { path: '/dashboard/oracle', label: 'AI Assistant' },
 ]
 

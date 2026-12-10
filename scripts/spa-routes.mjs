@@ -22,6 +22,9 @@ export const SPA_ROUTES = [
   'dashboard/review',
   'dashboard/oracle',
   'dashboard/habits',
+  'dashboard/food',
+  'dashboard/music',
+  'dashboard/watch',
   'dashboard/pages',
   'dashboard/vault',
 ]

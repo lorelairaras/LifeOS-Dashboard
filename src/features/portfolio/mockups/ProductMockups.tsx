@@ -1,3 +1,4 @@
+import LogoMark from '@/components/LogoMark'
 import {
   CalendarCheck,
   CheckSquare,
@@ -119,9 +120,7 @@ export function WorkspaceMockup() {
       <div className="flex">
         <div className="hidden w-48 shrink-0 flex-col gap-px border-r border-line bg-sidebar p-2 sm:flex">
           <div className="mb-1.5 flex items-center gap-2 px-2 py-1">
-            <span className="flex h-5 w-5 items-center justify-center rounded bg-sage font-display text-[11px] font-semibold text-on-accent">
-              L
-            </span>
+            <LogoMark size={20} />
             <span className="text-[12px] font-semibold text-ink">Rory&apos;s LifeOS</span>
           </div>
           {sideRow(Search, 'Search')}

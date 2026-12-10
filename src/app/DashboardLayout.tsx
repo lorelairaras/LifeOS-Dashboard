@@ -1,3 +1,4 @@
+import LogoMark from '@/components/LogoMark'
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react'
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -307,7 +308,10 @@ function DashboardShell() {
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-          <span className="font-display text-lg font-semibold">LifeOS</span>
+          <span className="flex items-center gap-2 font-display text-lg font-semibold">
+            <LogoMark size={22} />
+            LifeOS
+          </span>
           <button
             type="button"
             aria-label="Search"
@@ -363,12 +367,7 @@ function SidebarContent({ onNavClick, onSearch }: { onNavClick?: () => void; onS
     <div className="flex min-h-0 flex-1 flex-col px-2 py-3">
       {/* Workspace header */}
       <div className="mb-2 flex items-center gap-2 px-2 py-1">
-        <span
-          aria-hidden="true"
-          className="flex h-6 w-6 items-center justify-center rounded bg-sage font-display text-sm font-semibold text-on-accent"
-        >
-          L
-        </span>
+        <LogoMark size={24} />
         <span className="truncate text-sm font-semibold">Rory&apos;s LifeOS</span>
       </div>
 

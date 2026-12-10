@@ -1,6 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  UtensilsCrossed,
+  Music,
+  Clapperboard,
   Search,
   LayoutDashboard,
   CheckSquare,
@@ -87,6 +90,27 @@ const COMMANDS: PaletteItem[] = [
     sublabel: 'Daily streaks',
     icon: Flame,
     path: '/dashboard/habits',
+  },
+  {
+    id: 'food',
+    label: 'Food',
+    sublabel: 'Favourites, meal log, what to eat next',
+    icon: UtensilsCrossed,
+    path: '/dashboard/food',
+  },
+  {
+    id: 'music',
+    label: 'Music',
+    sublabel: 'Albums, artists, what to listen to next',
+    icon: Music,
+    path: '/dashboard/music',
+  },
+  {
+    id: 'watch',
+    label: 'Watch & Read',
+    sublabel: 'Anime, manga, manhwa and more',
+    icon: Clapperboard,
+    path: '/dashboard/watch',
   },
   {
     id: 'oracle',
