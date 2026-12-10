@@ -8,13 +8,10 @@
 #
 # Notes:
 # - Builds with `--mode ghpages` so vite.config.ts sets base '/LifeOS-Dashboard/'.
-#   Vercel keeps building with the default mode (base '/') — the two deploys coexist.
-# - No Supabase env vars are provided on purpose: the public Pages site always
-#   runs in Demo Mode with the fictional "Lyra M." data. Personal data never
-#   reaches the public deployment.
+# - LifeOS is frontend-only: no server, database or secrets. Each visitor's data
+#   stays in their own browser, so nothing personal reaches the deployment.
 # - dist/index.html is copied to dist/404.html so deep links (e.g. /dashboard)
-#   load the SPA instead of GitHub's 404 page — Pages has no rewrite rules
-#   (this is the Pages equivalent of the SPA rewrite in vercel.json).
+#   load the SPA instead of GitHub's 404 page (Pages has no rewrite rules).
 
 name: Deploy to GitHub Pages
 

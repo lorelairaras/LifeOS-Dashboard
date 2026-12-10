@@ -284,3 +284,63 @@ export function PipelineMockup() {
     </WindowFrame>
   )
 }
+
+/** One small app window in the "before" scene. Positions are fixed percentages, set per window. */
+function LooseWindow({ title, className, children }: { title: string; className: string; children: React.ReactNode }) {
+  return (
+    <div className={`absolute overflow-hidden rounded-md border border-line bg-paper shadow-[0_12px_28px_-12px_rgb(var(--c-ink)/0.35)] ${className}`}>
+      <div className="flex items-center gap-1.5 border-b border-line bg-sidebar px-2 py-1">
+        <span className="h-1.5 w-1.5 rounded-full bg-line" />
+        <span className="h-1.5 w-1.5 rounded-full bg-line" />
+        <span className="ml-1 truncate text-[10px] text-muted">{title}</span>
+      </div>
+      <div className="p-2 text-[11px] leading-snug text-sec">{children}</div>
+    </div>
+  )
+}
+
+/** Before/after: the same week spread over five apps, overlapping and half out of date. */
+export function ScatteredMockup() {
+  return (
+    <div
+      role="img"
+      aria-label="Before LifeOS: tasks, job applications, budget and notes spread across five separate apps and files."
+      className="relative h-full w-full overflow-hidden rounded-panel border border-line bg-sidebar"
+    >
+      <div aria-hidden="true">
+        <LooseWindow title="todo (2).txt" className="left-[4%] top-[8%] w-[38%] -rotate-2">
+          <p>- send portfolio??</p>
+          <p>- CV update (senior)</p>
+          <p className="line-through">- call landlord</p>
+          <p>- prep interview stories!!</p>
+        </LooseWindow>
+        <LooseWindow title="applications_FINAL_v3.xlsx" className="left-[34%] top-[4%] w-[46%] rotate-1">
+          <div className="grid grid-cols-3 gap-x-2 border-b border-line pb-1 font-medium text-ink">
+            <span>Company</span>
+            <span>Status</span>
+            <span>Last</span>
+          </div>
+          <div className="grid grid-cols-3 gap-x-2 pt-1">
+            <span>Prism</span>
+            <span>applied?</span>
+            <span className="text-bad">3 wk</span>
+            <span>Obsidian</span>
+            <span>-</span>
+            <span>?</span>
+          </div>
+        </LooseWindow>
+        <LooseWindow title="Sticky note" className="left-[62%] top-[44%] w-[30%] rotate-3 !bg-ochre/15">
+          <p className="text-ink">follow up Obsidian Labs by FRIDAY</p>
+        </LooseWindow>
+        <LooseWindow title="budget dec.numbers" className="left-[8%] top-[50%] w-[40%] rotate-1">
+          <p>Rent ........ 1,450</p>
+          <p>Subscriptions ... ??</p>
+          <p className="text-bad">over by ???</p>
+        </LooseWindow>
+        <LooseWindow title="Notes: interview prep" className="left-[40%] top-[62%] w-[34%] -rotate-1">
+          <p>STAR story #2, where did I save it</p>
+        </LooseWindow>
+      </div>
+    </div>
+  )
+}

@@ -3,12 +3,9 @@ import { Navigate, createBrowserRouter } from 'react-router-dom'
 import RootLayout from '@/app/RootLayout'
 import PortfolioLayout from '@/app/PortfolioLayout'
 import DashboardLayout from '@/app/DashboardLayout'
-import ProtectedRoute from '@/components/ProtectedRoute'
 import PortfolioPage from '@/features/portfolio/pages/PortfolioPage'
 import NotFoundPage from '@/features/portfolio/pages/NotFoundPage'
 
-const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
-const SignupPage = lazy(() => import('@/features/auth/pages/SignupPage'))
 
 const DashboardHomePage    = lazy(() => import('@/features/dashboard/pages/DashboardHomePage'))
 const TasksPage            = lazy(() => import('@/features/dashboard/pages/TasksPage'))
@@ -25,7 +22,7 @@ const PagesIndexPage       = lazy(() => import('@/features/pages/routes/PagesInd
 const PageViewPage         = lazy(() => import('@/features/pages/routes/PageViewPage'))
 
 // basename follows Vite's base: '/LifeOS-Dashboard/' under --mode ghpages (GitHub Pages),
-// '/' everywhere else (dev + Vercel). See vite.config.ts.
+// '/' everywhere else (local dev). See vite.config.ts.
 export const router = createBrowserRouter(
   [
     {
@@ -36,15 +33,12 @@ export const router = createBrowserRouter(
           element: <PortfolioLayout />,
           children: [{ index: true, element: <PortfolioPage /> }],
         },
-        { path: '/login',  element: <LoginPage /> },
-        { path: '/signup', element: <SignupPage /> },
+        // Old sign-in links: there are no accounts any more, everything is in this browser.
+        { path: '/login', element: <Navigate to="/dashboard" replace /> },
+        { path: '/signup', element: <Navigate to="/dashboard" replace /> },
         {
           path: '/dashboard',
-          element: (
-            <ProtectedRoute>
-              <DashboardLayout />
-            </ProtectedRoute>
-          ),
+          element: <DashboardLayout />,
           children: [
             { index: true,         element: <DashboardHomePage /> },
             { path: 'tasks',       element: <TasksPage /> },

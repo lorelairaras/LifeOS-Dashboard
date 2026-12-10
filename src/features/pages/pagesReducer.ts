@@ -64,10 +64,12 @@ export function readDemoPages(): Page[] | null {
   }
 }
 
-export function writeDemoPages(pages: Page[]): void {
+/** Saves every page; false when storage is full or blocked (pages still work for this visit). */
+export function writeDemoPages(pages: Page[]): boolean {
   try {
     localStorage.setItem(DEMO_PAGES_KEY, JSON.stringify(pages))
+    return true
   } catch {
-    // Storage full or blocked: pages still work for this visit.
+    return false
   }
 }

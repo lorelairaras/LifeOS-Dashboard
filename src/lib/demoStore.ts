@@ -1,6 +1,6 @@
 // ============================================================
-// Demo-mode persistence: without a Supabase account, each module keeps its
-// edits in this browser's localStorage so the demo survives a reload.
+// The data layer: LifeOS is frontend-only, so every module keeps its rows in
+// this browser's localStorage. Backups are plain JSON files the user downloads.
 // Nothing here leaves the browser.
 // ============================================================
 
@@ -131,13 +131,16 @@ export function clearDemoData(): void {
     const keys: string[] = []
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i)
-      if (k?.startsWith(PREFIX)) keys.push(k)
+      if (k && (k.startsWith(PREFIX) || (TEXT_KEYS as readonly string[]).includes(k))) keys.push(k)
     }
     keys.forEach((k) => localStorage.removeItem(k))
   } catch {
     // Nothing to clear.
   }
 }
+
+/** Single text values saved outside the lists; backed up, restored and cleared with them. */
+export const TEXT_KEYS = ['lifeos:next-week-focus', 'lifeos:weekly-worked', 'lifeos:weekly-drained'] as const
 
 /** Every list the browser-only workspace keeps (pages share the same key scheme). */
 export const DEMO_LISTS = [
@@ -157,6 +160,8 @@ export interface DemoBackup {
   version: 1
   exportedAt: string
   data: Partial<Record<(typeof DEMO_LISTS)[number], unknown[]>>
+  /** Free-text answers kept outside the lists (Weekly Review). Older backups have none. */
+  texts?: Partial<Record<(typeof TEXT_KEYS)[number], string>>
 }
 
 /**
@@ -174,7 +179,16 @@ export function exportDemoData(): DemoBackup {
       // Skip an unreadable list rather than fail the whole backup.
     }
   }
-  return { app: 'lifeos', version: 1, exportedAt: new Date().toISOString(), data }
+  const texts: NonNullable<DemoBackup['texts']> = {}
+  for (const key of TEXT_KEYS) {
+    try {
+      const v = localStorage.getItem(key)
+      if (v !== null) texts[key] = v
+    } catch {
+      // Skip an unreadable value.
+    }
+  }
+  return { app: 'lifeos', version: 1, exportedAt: new Date().toISOString(), data, texts }
 }
 
 /** Replaces this browser's lists with a backup. Throws a readable Error if the file isn't one. */
@@ -199,6 +213,13 @@ export function importDemoData(json: string): number {
     cleaned.set(name, rows.map((r) => cleanRow(name, r)).filter((r) => r !== null))
   }
   if (cleaned.size === 0) throw new Error('This backup has no data in it.')
+  const texts = new Map<string, string>()
+  if (b.texts && typeof b.texts === 'object') {
+    for (const key of TEXT_KEYS) {
+      const v = (b.texts as Record<string, unknown>)[key]
+      if (typeof v === 'string') texts.set(key, v)
+    }
+  }
 
   const previous = exportDemoData()
   for (const name of DEMO_LISTS) {
@@ -218,10 +239,26 @@ export function importDemoData(json: string): number {
       throw new Error('This browser has no room to restore the backup. Nothing was changed.')
     }
   }
+  for (const key of TEXT_KEYS) {
+    try {
+      const v = texts.get(key)
+      if (v === undefined) localStorage.removeItem(key)
+      else localStorage.setItem(key, v)
+    } catch {
+      // Text answers are small; a failure here leaves the old answer in place.
+    }
+  }
   return cleaned.size
 }
 
 /** Empties every list, so the workspace starts blank instead of with example data. */
 export function startBlankWorkspace(): void {
   for (const name of DEMO_LISTS) writeDemoList(name, [])
+  for (const key of TEXT_KEYS) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      // Nothing to clear.
+    }
+  }
 }

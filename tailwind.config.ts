@@ -10,6 +10,10 @@ const config: Config = {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: {
+        // Wide screen with a mouse: hover-only effects (the landing module accordion) live here.
+        hlg: { raw: "(min-width: 1024px) and (hover: hover) and (pointer: fine)" },
+      },
       colors: {
         // --- Current tokens (use these in new code) ---
         paper: v('bg'),

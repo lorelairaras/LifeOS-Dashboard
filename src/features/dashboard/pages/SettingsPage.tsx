@@ -4,9 +4,7 @@ import PageHeader from '@/components/PageHeader'
 import { useTheme } from '@/hooks/useTheme'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 import { palette, type ThemeName } from '@/styles/palette'
-import { useAuth } from '@/hooks/useAuth'
 import { useHiddenModules } from '@/hooks/useHiddenModules'
-import { isSupabaseConfigured } from '@/lib/supabase'
 import { clearDemoData, exportDemoData, importDemoData, startBlankWorkspace } from '@/lib/demoStore'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
@@ -21,8 +19,6 @@ const THEMES: { id: ThemeName; label: string; description: string; icon: React.E
 const THEME_IDS = THEMES.map((t) => t.id)
 
 export default function SettingsPage() {
-  const { user } = useAuth()
-  const localOnly = !isSupabaseConfigured || !user
   const { theme, setTheme } = useTheme()
 
   return (
@@ -79,7 +75,7 @@ export default function SettingsPage() {
 
       <SidebarSection />
 
-      {localOnly && <LocalDataSection />}
+      <LocalDataSection />
     </div>
   )
 }
@@ -104,7 +100,7 @@ const actionCopy: Record<Exclude<PendingAction, null>, { title: string; message:
   },
 }
 
-/** Backup, restore and reset for the browser-only workspace (no account). */
+/** Backup, restore and reset. LifeOS keeps everything in this browser. */
 function LocalDataSection() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<PendingAction>(null)
@@ -146,8 +142,8 @@ function LocalDataSection() {
         Your data
       </h2>
       <p className="mb-2 max-w-lg text-sm text-sec">
-        Without an account, everything you write is saved in this browser only. Clearing site data or switching
-        browsers loses it, so download a backup now and then.
+        Everything you write is saved in this browser only. Clearing site data or switching browsers loses it, so
+        download a backup now and then. A backup also moves your work to another browser.
       </p>
 
       <div className={row}>

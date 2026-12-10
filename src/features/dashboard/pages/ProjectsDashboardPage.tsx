@@ -13,6 +13,7 @@ import ViewSwitcher from '@/components/ViewSwitcher'
 import DataTable, { type Column } from '@/components/DataTable'
 import BoardView from '@/components/BoardView'
 import { useViewMode } from '@/hooks/useViewMode'
+import { useToast } from '@/hooks/useToast'
 
 const STATUS_ORDER: ProjectStatus[] = ['idea', 'in_progress', 'complete', 'archived']
 
@@ -35,6 +36,7 @@ function Tag({ className, children }: { className: string; children: React.React
 }
 
 export default function ProjectsDashboardPage() {
+  const toast = useToast()
   const { projects, loading, error, addProject, updateProject, deleteProject } = useProjects()
   const [view, setView] = useViewMode('projects')
 
@@ -67,7 +69,10 @@ export default function ProjectsDashboardPage() {
   }
 
   const handleDeleteConfirm = () => {
-    if (deletingProject) deleteProject(deletingProject.id)
+    if (deletingProject) {
+      const undo = deleteProject(deletingProject.id)
+      toast({ message: 'Project deleted', action: { label: 'Undo', onClick: undo } })
+    }
     setDeletingProject(null)
   }
 
@@ -191,6 +196,16 @@ export default function ProjectsDashboardPage() {
               getGroup={(p) => p.status}
               getId={(p) => p.id}
               renderCard={renderCard}
+              onMoveToGroup={(id, group) => {
+                const project = projects.find((p) => p.id === id)
+                if (!project) return
+                const status = group as ProjectStatus
+                updateProject(id, { status })
+                toast({
+                  message: `Moved to ${STATUS_LABEL[status]}`,
+                  action: { label: 'Undo', onClick: () => updateProject(id, { status: project.status }) },
+                })
+              }}
               label="Project board"
               testId="project-board"
             />
@@ -212,7 +227,7 @@ export default function ProjectsDashboardPage() {
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeletingProject(null)}
         title="Delete project"
-        message={`Delete "${deletingProject?.name}"? This cannot be undone.`}
+        message={`Delete "${deletingProject?.name}"?`}
         confirmLabel="Delete"
         variant="danger"
       />

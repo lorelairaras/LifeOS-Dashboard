@@ -4,6 +4,7 @@ import type { BlockNoteEditor } from '@blocknote/core'
 import { ChevronRight, Download, FilePlus2, FileText, Trash2, X } from 'lucide-react'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useToast } from '@/hooks/useToast'
 import IconPicker from '@/features/pages/components/IconPicker'
 import TemplatePicker from '@/features/pages/components/TemplatePicker'
 import { templateTitle, type PageTemplate } from '@/features/pages/templates'
@@ -22,7 +23,8 @@ function formatEdited(iso: string): string {
 export default function PageViewPage() {
   const { pageId = '' } = useParams()
   const navigate = useNavigate()
-  const { pages, loading, error, createPage, updatePage, deletePage } = usePages()
+  const { pages, loading, error, createPage, updatePage, deletePage, restorePages } = usePages()
+  const toast = useToast()
   const page = pages.find((p) => p.id === pageId)
 
   if (loading) {
@@ -57,8 +59,18 @@ export default function PageViewPage() {
       }}
       onUpdate={updatePage}
       onDelete={async () => {
-        if (!(await deletePage(page.id))) return
+        const removed = await deletePage(page.id)
         navigate(page.parentId ? `/dashboard/pages/${page.parentId}` : '/dashboard/pages')
+        toast({
+          message: 'Page deleted',
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              restorePages(removed)
+              navigate(`/dashboard/pages/${page.id}`)
+            },
+          },
+        })
       }}
     />
   )

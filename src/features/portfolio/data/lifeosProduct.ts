@@ -84,7 +84,7 @@ export const benefits: ProductBenefit[] = [
     id: 'one-place',
     outcome: 'Everything in one place',
     detail:
-      'Stop jumping between a to-do app, a notes app, a spreadsheet, and a job tracker. LifeOS keeps seven tools under one sidebar, one search and one login.',
+      'Stop jumping between a to-do app, a notes app, a spreadsheet, and a job tracker. LifeOS keeps seven tools under one sidebar and one search.',
     icon: Gauge,
   },
   {
@@ -98,7 +98,7 @@ export const benefits: ProductBenefit[] = [
     id: 'private-by-default',
     outcome: 'Private by default',
     detail:
-      'The public page is just a showcase. Your real data sits behind login, and the demo uses a made-up persona, so no real personal information is shown.',
+      'Everything you write is saved in your own browser and never sent to a server. The sample content uses a made-up persona, and you can download a backup or clear it all from Settings.',
     icon: ShieldCheck,
   },
 ]

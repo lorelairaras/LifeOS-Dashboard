@@ -4,6 +4,7 @@ import { FileText, Files, Plus, Search, Trash2 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useToast } from '@/hooks/useToast'
 import EmptyState from '@/components/EmptyState'
 import { usePages } from '../pagesContext'
 import TemplatePicker from '../components/TemplatePicker'
@@ -20,7 +21,8 @@ function editedAgo(iso: string): string {
 /** Every page in one list, with search and tag filter. Replaces the old Notes screen. */
 export default function PagesIndexPage() {
   const navigate = useNavigate()
-  const { pages, loading, error, createPage, deletePage } = usePages()
+  const { pages, loading, error, createPage, deletePage, restorePages } = usePages()
+  const toast = useToast()
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Page | null>(null)
@@ -183,7 +185,11 @@ export default function PagesIndexPage() {
         variant="danger"
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
-          if (deleting) void deletePage(deleting.id)
+          if (deleting) {
+            void deletePage(deleting.id).then((removed) =>
+              toast({ message: 'Page deleted', action: { label: 'Undo', onClick: () => restorePages(removed) } })
+            )
+          }
           setDeleting(null)
         }}
       />

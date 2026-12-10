@@ -2,6 +2,7 @@ import { Github, Linkedin, Mail } from 'lucide-react'
 import { buttonBaseClasses, buttonVariantClasses, buttonSizeClasses } from '@/components/button.utils'
 import { valueProposition } from '@/features/portfolio/data/lifeosProduct'
 import { WorkspaceMockup } from '@/features/portfolio/mockups/ProductMockups'
+import TiltOnPointer from '@/components/TiltOnPointer'
 
 const iconLink =
   'flex h-8 w-8 items-center justify-center rounded text-muted transition-colors hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage'
@@ -34,16 +35,16 @@ export default function HeroSection() {
             </a>
           </div>
           <p className="mt-5 text-sm text-muted">
-            Free and open source. The demo needs no account: what you write stays in this browser.
+            Free and open source. No account needed: what you write stays in your browser.
           </p>
         </div>
 
         <div className="relative mt-14 sm:mt-20 motion-safe:animate-fade-in">
           {/* A mist field behind the window gives the screenshot a ground without a gradient wash. */}
           <div aria-hidden="true" className="absolute -inset-x-5 -bottom-8 top-10 rounded-panel bg-mist/60 sm:-inset-x-10" />
-          <div className="relative">
+          <TiltOnPointer className="relative">
             <WorkspaceMockup />
-          </div>
+          </TiltOnPointer>
         </div>
 
         <div className="mt-14 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-sec">

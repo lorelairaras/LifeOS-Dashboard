@@ -1,0 +1,201 @@
+# Component Guide — LifeOS Portfolio Dashboard
+
+**Version:** v0.4.0
+**Date:** 2026-12-10
+**Author:** Rory (drafted by Claude)
+**Status:** Active
+
+> Reusable components in `src/components/` and hooks in `src/hooks/`. Rule: these never import from
+> `src/features/`, and hold no business logic. Feature pages pass in columns, groups and renderers.
+> Colours come only from theme tokens (`src/styles/palette.ts`), never hex values in components.
+
+---
+
+## Database views
+
+### `ViewSwitcher`
+Table / Board tabs (`role="tablist"`, label "View"). Children render on the right as the toolbar
+(filters, primary button).
+
+```tsx
+const [mode, setMode] = useViewMode('tasks')
+<ViewSwitcher mode={mode} onChange={setMode}>
+  <FilterSelect … /> <Button>Add Task</Button>
+</ViewSwitcher>
+```
+
+Arrow keys, Home and End move between tabs (roving tabindex via `rovingKeyHandler`).
+
+### `rovingKeyHandler(ids, current, select)` (`src/hooks/rovingKeys.ts`)
+`onKeyDown` handler for a group of exclusive buttons (tabs, radios). Give the selected item
+`tabIndex={0}` and the rest `-1`. Also used by the Settings theme picker.
+
+### `useViewMode(page, fallback = 'table')`
+Returns `[mode, setMode]`; stored in `localStorage` as `lifeos-view-<page>`.
+
+### `DataTable<T>`
+| Prop | Purpose |
+|---|---|
+| `rows`, `getRowId` | Data and stable keys |
+| `columns: Column<T>[]` | `{ id, header, render, className? }`; use `className` for widths or `hidden md:table-cell` |
+| `label` | Accessible table name (required) |
+| `rowActions?` | Trailing cell; always visible on touch devices, shown on row hover/focus where the device can hover |
+| `onAdd?`, `addLabel?` | Notion-style "+ New" row |
+| `testId?` | For e2e selectors (`[data-testid=x] tbody tr`) |
+
+The table has `min-width: 560px` and scrolls sideways inside its own `relative overflow-x-auto`
+box, never the page (see BUG-UI-01).
+
+### `BoardView<T>`
+| Prop | Purpose |
+|---|---|
+| `items`, `getId` | Data |
+| `groups: BoardGroup[]` | `{ id, label, tone? }`, one column each, in order |
+| `getGroup(item)` | Which column an item belongs to |
+| `renderCard(item)` | Card content, from the feature |
+| `onAddInGroup?(groupId)` | "+ New" button per column (label `New in <group>`) |
+| `onMoveToGroup?(id, groupId)` | Turns on drag and drop. Each card gets a grip (`data-drag-handle`); dropping on another column calls this. Features show an Undo toast. The card's edit form stays the keyboard and touch way to move it. |
+| `label`, `testId?` | Accessible name, e2e hook |
+
+### `FilterSelect<T>`
+Native `<select>` styled as "Label: Value ▾"; `aria-label` is the label. Highlighted (mist) when
+not on its first option.
+
+---
+
+## Page structure
+
+### `PageHeader`
+`title`, `description?`, `icon?: React.ElementType` (shown in a mist square), `action?`.
+Title uses `.page-title` (Newsreader).
+
+### `StatCard`
+Property cell: label with icon, large value. `accent` maps to text tokens; optional `onClick`
+renders it as a button.
+
+### `EmptyState`
+Left-aligned dashed panel with a message and an optional action.
+
+---
+
+## Tags and tone
+
+### `tones.ts` → `Tone`, `toneClasses`
+`default | success | warning | danger | info | purple` → token pairs (ok, ochre, bad, dusk, rose).
+Used by `Badge` and by feature meta files (e.g. `features/tasks/taskMeta.ts`).
+
+### `Badge`
+`<Badge tone="success">Done</Badge>`
+
+---
+
+## App-wide
+
+### `useTheme()`
+`{ theme, setTheme, toggleTheme }`. Writes `data-theme` on `<html>`, the `theme-color` meta and
+`localStorage['lifeos-theme']`. `index.html` applies the saved theme before first paint.
+
+### `CommandPalette` + `openCommandPalette()`
+Mounted once in `DashboardLayout`. Opens on Ctrl/⌘K or `openCommandPalette()` (fires the
+`lifeos-open-palette` event). Combobox + listbox with arrow-key navigation.
+`extraItems?: PaletteItem[]` adds searchable entries (the dashboard passes one per page). With no
+query, only the built-in commands show.
+
+## Pages (`src/features/pages/`)
+
+Feature components, not reusable. Listed here because other features use their context.
+
+### `PagesProvider` + `usePages()`
+Wraps the dashboard layout. One shared page list for the sidebar tree, the list, the page view and
+search. `createPage(input?) → Page` (sync, optimistic), `updatePage(id, changes)`,
+`deletePage(id) → Promise<Page[]>` (removes sub-pages too and returns what it removed),
+`restorePages(removed)` (puts them back, for Undo). Saves to `localStorage['lifeos-demo-pages-v1']`
+synchronously. There is no server.
+
+### `PageTree`
+Sidebar tree with expand/collapse (open state in `lifeos-page-tree-open`), "Add a page inside",
+and auto-expansion to the current page.
+
+### `PageEditor` (lazy)
+BlockNote editor (Ariakit UI) themed by `editorTheme.css` with LifeOS tokens. Mount with
+`key={page.id}`. Saves 500 ms after typing stops, and on unmount and tab close.
+
+### `IconPicker`
+Emoji popover for a page icon. Escape or an outside click closes it and returns focus.
+
+### `pageTree.ts`
+Pure helpers: `childrenOf`, `descendantIds`, `ancestors`, `nextPosition`, `pageTitle`,
+`pagePlainText`, `pageMatches`, `exportFileName`.
+
+### `TemplatePicker` and `templates.ts`
+`PAGE_TEMPLATES` holds six page templates (`name`, `icon`, `tags`, `title` with `{date}`, `content()` blocks); `templateTitle(t)` fills the date.
+`TemplatePicker` shows them as `variant="grid"` (cards, blank page on wider screens) or `variant="chips"` (a compact row, Pages list and phones). Each item is a button named after the template.
+
+### `PageEditor` `onFirstEdit`
+Called once, on the first change the user makes (not on load or Markdown conversion). The page view uses it to hide the template picker.
+
+## Today (`src/features/today/`)
+
+### `todayPlan.ts`
+`buildTodayPlan(tasks, jobs, today)` returns `overdue`, `dueToday`, `suggested` (up to 3 when nothing is due) and `followUps` (overdue or within 7 days, active applications only). `relativeDayLabel` gives "yesterday", "in 3 days" and so on. Pure and unit-tested (TC-TD-001..005).
+
+### `useDailyNote(date)`
+Focus and reflection for one local date, stored in the `today-notes` demo list (last 90 days; included in backups).
+
+## Shared hooks and data (`src/hooks/`, `src/lib/`)
+
+### `useHiddenModules`
+`{ hidden, setHidden(path, hide) }`. Sidebar module paths the user has hidden, kept in localStorage and synced across tabs with `useSyncExternalStore`.
+
+### `useLocalCollection<T>(name, seed)`
+The whole data layer for a module: `{ rows, setRows, error, add, update, remove }`, saved to
+`lifeos-demo-<name>-v1` after every change (the first render only reads). `add` fills `id`,
+`createdAt`, `updatedAt`; `update` stamps `updatedAt`; `remove(id)` returns an undo function that
+puts the row back at its old index. `error` is `SAVE_FAILED` when the browser refuses to store.
+Replaces `useDemoSave` and the Supabase hooks (removed in v0.4.0).
+
+### `ToastProvider` + `useToast()`
+`toast({ message, action?: { label, onClick } })`. At most three toasts, each closes after 6 s;
+hover or focus pauses the timer. Ctrl/Cmd+Z runs the newest action unless the user is typing.
+The region is `role="status"`, `aria-live="polite"`. Wraps the dashboard layout.
+
+### `ShortcutsDialog` (`src/app`)
+Lists every keyboard shortcut. Opens with Ctrl/Cmd+/, the sidebar "Keyboard shortcuts" row,
+or the Ctrl+K action (window event `lifeos-open-shortcuts`).
+
+### `BeforeAfter`
+Props `before`, `after`, `beforeLabel`, `afterLabel`, `label`, `initial`. A wipe comparison driven
+by a native range input (role `slider`), so mouse, touch and arrow keys all work.
+
+### `TiltOnPointer`
+Props `maxDeg` (default 4), `className`. Leans its child toward a mouse pointer with CSS
+variables (no re-renders). Off for touch screens and reduced motion. Marked `data-tilt`.
+
+### `demoStore.ts`
+`readDemoList`, `writeDemoList`, `cleanRow` (per-module rules), `exportDemoData`, `importDemoData` (all or nothing), `startBlankWorkspace`, `clearDemoData`.
+
+### `CommandPalette` `actions` and `run`
+`actions` are listed first, with or without a query. An item with `run` calls it instead of navigating.
+
+## Landing (`src/features/portfolio/`)
+
+### `LandingSection`
+Shell for a landing section: one `h2`, an optional lede, equal side edges, paper or sidebar tone.
+
+### `mockups/ProductMockups`
+Static, accessible pictures of real screens built from theme tokens (`role="img"` + label):
+`WorkspaceMockup`, `PageEditorMockup`, `BoardMockup`, `PipelineMockup`, `ScatteredMockup` (the "before" scene). They follow light/dark.
+
+### `button.utils.ts`
+Variants `primary | secondary | danger | ghost`, sizes `sm | md | lg` (lg is 44px for touch).
+
+---
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v0.4.0 | 2026-12-10 | Frontend-only: added useLocalCollection, ToastProvider and useToast, ShortcutsDialog, BeforeAfter, TiltOnPointer, ScatteredMockup, BoardView `onMoveToGroup`; PagesProvider `restorePages`; removed useDemoSave and every auth and Supabase reference. |
+| v0.3.0 | 2026-12-10 | Added TemplatePicker and templates, PageEditor onFirstEdit, Today helpers (todayPlan, useDailyNote), useHiddenModules, useDemoSave, demoStore, CommandPalette actions. |
+| v0.2.0 | 2026-12-10 | Added CommandPalette `extraItems`, the Pages feature components (PagesProvider, PageTree, PageEditor, IconPicker, pageTree helpers) and landing LandingSection + ProductMockups. |
+| v0.1.0 | 2026-12-10 | Created: database views (ViewSwitcher, rovingKeyHandler, useViewMode, DataTable, BoardView, FilterSelect), PageHeader icon, StatCard, tones, useTheme, CommandPalette. |
