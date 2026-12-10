@@ -33,6 +33,8 @@ test.describe('Projects page', () => {
     await expect(modal).toBeVisible()
     await modal.getByLabel(/project name/i).fill('LifeOS Dashboard v2')
     await modal.getByRole('button', { name: /save changes/i }).click({ force: true })
+    // Save keeps the side panel open (LIFE-PANEL-001); close it to read the list.
+    await modal.getByRole('button', { name: 'Close panel' }).click()
     await expect(modal).not.toBeVisible()
     await expect(page.getByText('LifeOS Dashboard v2')).toBeVisible()
   })
