@@ -38,6 +38,9 @@ import { PagesProvider } from '@/features/pages/PagesProvider'
 import ToastProvider from '@/components/ToastProvider'
 import ShortcutsDialog from '@/app/ShortcutsDialog'
 import QuickCaptureDialog from '@/app/QuickCaptureDialog'
+import ConnectionNotices from '@/app/ConnectionNotices'
+import PageLoading from '@/components/PageLoading'
+import RouteErrorBoundary from '@/components/RouteErrorBoundary'
 import { PORTFOLIO_URL } from '@/lib/siteLinks'
 
 import { usePages } from '@/features/pages/pagesContext'
@@ -339,15 +342,14 @@ function DashboardShell() {
           // An open side panel (LIFE-PANEL-001) takes 440 px on the right; the page makes room for it.
           className="flex-1 px-4 py-6 sm:px-8 sm:py-10 lg:px-14 lg:[html[data-panel-open]_&]:pr-[488px]"
         >
-          <Suspense
-            fallback={
-              <div role="status" aria-live="polite" className="py-20 text-sm text-muted">
-                Loading…
-              </div>
-            }
-          >
-            <Outlet />
-          </Suspense>
+          {/* Offline, back online and blocked storage (LIFE-STATES-001). */}
+          <ConnectionNotices />
+          {/* A page that fails to load or crashes leaves the sidebar working. */}
+          <RouteErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
+          </RouteErrorBoundary>
         </main>
       </div>
 

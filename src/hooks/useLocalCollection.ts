@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { readDemoList, writeDemoList } from '@/lib/demoStore'
+import { newId } from '@/lib/storageCheck'
 
 /** Fields every saved row has; the collection sets them, callers never do. */
 export interface StoredRow {
@@ -93,7 +94,7 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
       // The spread adds exactly the StoredRow fields that Omit removed, so this is a T.
       const row = {
         ...input,
-        id: crypto.randomUUID(),
+        id: newId(),
         createdAt: now,
         updatedAt: now,
       } as unknown as T
@@ -141,5 +142,21 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
     [s, setRows]
   )
 
-  return { rows, setRows, error, add, update, remove }
+  /**
+   * Undo for "added": removes a new row only if it is unchanged since it was added, so Undo never
+   * throws away later edits (LIFE-STATES-001). Returns false when the row was kept.
+   */
+  const undoAdd = useCallback(
+    (added: T): boolean => {
+      // Every stored row has updatedAt (set here), even when its type does not list it.
+      const stored = s.rows.find((r) => r.id === added.id) as Partial<StoredRow> | undefined
+      if (!stored) return true // already gone
+      if (stored.updatedAt !== (added as Partial<StoredRow>).updatedAt) return false
+      setRows((prev) => prev.filter((r) => r.id !== added.id))
+      return true
+    },
+    [s, setRows]
+  )
+
+  return { rows, setRows, error, add, update, remove, undoAdd }
 }

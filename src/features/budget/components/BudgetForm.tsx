@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState, useEffect } from 'react'
 import type { BudgetEntry, EntryType } from '@/types'
 import type { BudgetInput } from '@/features/budget/hooks/useBudget'
@@ -94,6 +95,7 @@ export default function BudgetForm({ initialEntry, onSubmit, onCancel }: BudgetF
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
+      focusFirstInvalid(e.currentTarget)
       return
     }
 

@@ -17,6 +17,7 @@ import Select from '@/components/Select'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useToast } from '@/hooks/useToast'
 import { useLocalCollection } from '@/hooks/useLocalCollection'
+import { newId } from '@/lib/storageCheck'
 import LinkForm from './LinkForm'
 import PasteListDialog from './PasteListDialog'
 import { siteName, type ParsedLink } from './linkImport'
@@ -92,7 +93,7 @@ export default function LibraryPage() {
     const now = new Date().toISOString()
     const rows: LinkItem[] = parsed.map((p) => ({
       ...p,
-      id: crypto.randomUUID(),
+      id: newId(),
       createdAt: now,
       updatedAt: now,
       tags: [],
@@ -107,7 +108,22 @@ export default function LibraryPage() {
       message: `Added ${rows.length} link${rows.length === 1 ? '' : 's'}`,
       action: {
         label: 'Undo',
-        onClick: () => setRows((prev) => prev.filter((r) => !ids.has(r.id))),
+        // Links edited since the import keep their edits and stay.
+        onClick: () => {
+          let kept = 0
+          setRows((prev) =>
+            prev.filter((r) => {
+              if (!ids.has(r.id)) return true
+              if (r.updatedAt === now) return false
+              kept += 1
+              return true
+            })
+          )
+          if (kept > 0)
+            toast({
+              message: `Kept ${kept} link${kept === 1 ? '' : 's'} that changed after you added them`,
+            })
+        },
       },
     })
   }

@@ -23,7 +23,7 @@ test.describe('Projects page', () => {
     await modal.getByLabel(/tech stack/i).fill('Playwright, TypeScript')
     await modal.getByRole('button', { name: 'Add Project', exact: true }).click({ force: true })
     await expect(modal).not.toBeVisible()
-    await expect(page.getByText('E2E Test Project')).toBeVisible()
+    await expect(page.getByText('E2E Test Project', { exact: true })).toBeVisible()
     await expect(page.getByText('Playwright')).toBeVisible()
   })
 

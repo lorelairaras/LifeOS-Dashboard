@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState, useEffect } from 'react'
 import type { JobApplication, ApplicationStatus, JobType } from '@/types'
 import type { JobInput } from '../hooks/useJobs'
@@ -87,6 +88,7 @@ export default function JobForm({ initialJob, onSubmit, onCancel }: JobFormProps
     if (!form.role.trim()) newErrors.role = 'Role is required.'
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
+      focusFirstInvalid(e.currentTarget)
       return
     }
     onSubmit({

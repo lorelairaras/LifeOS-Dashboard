@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/useToast'
 
 export default function BudgetPage() {
   const toast = useToast()
-  const { entries, loading, error, addEntry, updateEntry, deleteEntry } = useBudget()
+  const { entries, loading, error, addEntry, updateEntry, deleteEntry, undoAddEntry } = useBudget()
 
   const [typeFilter, setTypeFilter] = useState<EntryType | 'all'>('all')
   const [formOpen, setFormOpen] = useState(false)
@@ -45,7 +45,17 @@ export default function BudgetPage() {
     if (editingEntry) {
       updateEntry(editingEntry.id, data)
     } else {
-      addEntry(data)
+      const row = addEntry(data)
+      toast({
+        message: `Entry added: ${row.title}`,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            if (!undoAddEntry(row))
+              toast({ message: `Kept "${row.title}" because it changed after you added it` })
+          },
+        },
+      })
     }
     handleFormClose()
   }

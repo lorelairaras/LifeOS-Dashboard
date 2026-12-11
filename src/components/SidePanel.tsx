@@ -68,6 +68,14 @@ export default function SidePanel({ open, title, onClose, recordKey, children }:
     return () => document.documentElement.removeAttribute('data-panel-open')
   }, [open, wide])
 
+  // On phones the panel fills the screen; messages move over the title in its header, so
+  // they never cover the form or the Close button (LIFE-STATES-001).
+  useEffect(() => {
+    if (!open || wide) return
+    document.documentElement.setAttribute('data-panel-modal', '')
+    return () => document.documentElement.removeAttribute('data-panel-modal')
+  }, [open, wide])
+
   if (!open) return null
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

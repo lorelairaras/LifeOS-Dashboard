@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState } from 'react'
 import Button from '@/components/Button'
 import FormField from '@/components/FormField'
@@ -55,6 +56,7 @@ export default function MealForm({ entries, foodId, onSubmit, onCancel }: MealFo
     ev.preventDefault()
     if (!what.trim()) {
       setError('Say what you ate.')
+      focusFirstInvalid(ev.currentTarget)
       return
     }
     onSubmit({ date, meal, what: what.trim(), foodId: link || null, groups })

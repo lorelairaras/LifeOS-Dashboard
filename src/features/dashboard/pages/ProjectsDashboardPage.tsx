@@ -60,7 +60,8 @@ function Tag({ className, children }: { className: string; children: React.React
 
 export default function ProjectsDashboardPage() {
   const toast = useToast()
-  const { projects, loading, error, addProject, updateProject, deleteProject } = useProjects()
+  const { projects, loading, error, addProject, updateProject, deleteProject, undoAddProject } =
+    useProjects()
   // View, filters and saved views, remembered in this browser (LIFE-VIEWS-001).
   const views = useSavedViews('projects', PROJECT_FILTERS)
   const { view, setView, filters } = views
@@ -105,7 +106,17 @@ export default function ProjectsDashboardPage() {
     if (editingProject) {
       updateProject(editingProject.id, data)
     } else {
-      addProject(data)
+      const row = addProject(data)
+      toast({
+        message: `Project added: ${row.name}`,
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            if (!undoAddProject(row))
+              toast({ message: `Kept "${row.name}" because it changed after you added it` })
+          },
+        },
+      })
     }
     handleFormClose()
   }

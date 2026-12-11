@@ -13,7 +13,7 @@ export type PromptInput = {
 
 /** Prompt library, saved in this browser. */
 export function usePrompts() {
-  const { rows: prompts, error, add, update, remove } = useLocalCollection<Prompt>('prompts', DEMO_PROMPTS)
+  const { rows: prompts, error, add, update, remove, undoAdd } = useLocalCollection<Prompt>('prompts', DEMO_PROMPTS)
   const updateLastUsed = useCallback((id: string) => update(id, { lastUsedAt: new Date().toISOString() }), [update])
-  return { prompts, loading: false, error, addPrompt: add, updatePrompt: update, deletePrompt: remove, updateLastUsed }
+  return { prompts, loading: false, error, addPrompt: add, updatePrompt: update, deletePrompt: remove, undoAddPrompt: undoAdd, updateLastUsed }
 }

@@ -163,7 +163,7 @@ test.describe('Job Application Tracker', () => {
     await modal.getByLabel(/role/i).fill('Test Automation Engineer')
     await modal.getByRole('button', { name: /log application/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
-    await expect(page.getByText('Acme Corp')).toBeVisible()
+    await expect(page.getByText('Acme Corp', { exact: true })).toBeVisible()
   })
 
   test('TC-JT-003: filter by status', async ({ page }) => {
@@ -184,8 +184,8 @@ test.describe('Job Application Tracker', () => {
     await expect(modal).not.toBeVisible()
 
     await page.getByRole('combobox', { name: 'Status' }).selectOption('applied')
-    await expect(page.getByText('Company B')).toBeVisible()
-    await expect(page.getByText('Company A')).not.toBeVisible()
+    await expect(page.getByText('Company B', { exact: true })).toBeVisible()
+    await expect(page.getByText('Company A', { exact: true })).not.toBeVisible()
   })
 
   test('TC-JT-004: overdue follow-up date shows amber highlight', async ({ page }) => {
@@ -266,7 +266,7 @@ test.describe('Budget Tracker', () => {
     await modal.locator('#budget-date').fill('2026-06-01')
     await modal.getByRole('button', { name: /add entry/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
-    await expect(page.getByText('Freelance payment')).toBeVisible()
+    await expect(page.getByText('Freelance payment', { exact: true })).toBeVisible()
     await expect(page.locator('[data-testid="budget-summary"]')).toBeVisible()
   })
 
@@ -279,7 +279,7 @@ test.describe('Budget Tracker', () => {
     await modal.locator('#budget-date').fill('2026-06-01')
     await modal.getByRole('button', { name: /add entry/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
-    await expect(page.getByText('Internet Bill')).toBeVisible()
+    await expect(page.getByText('Internet Bill', { exact: true })).toBeVisible()
   })
 
   test('TC-BT-004: filter by income shows only income entries', async ({ page }) => {
@@ -302,8 +302,8 @@ test.describe('Budget Tracker', () => {
     await expect(modal).not.toBeVisible()
 
     await page.getByRole('button', { name: 'Income', exact: true }).click()
-    await expect(page.getByText('Bonus Payment')).toBeVisible()
-    await expect(page.getByText('Gym Membership')).not.toBeVisible()
+    await expect(page.getByText('Bonus Payment', { exact: true })).toBeVisible()
+    await expect(page.getByText('Gym Membership', { exact: true })).not.toBeVisible()
   })
 
   test('TC-BT-005: mobile layout - no overflow at 390px', async ({ page }) => {

@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 import { Navigate, createBrowserRouter } from 'react-router-dom'
+import AppErrorScreen from '@/app/AppErrorScreen'
+import DevCrashPage from '@/app/DevCrashPage'
 import RootLayout from '@/app/RootLayout'
 import PortfolioLayout from '@/app/PortfolioLayout'
 import DashboardLayout from '@/app/DashboardLayout'
@@ -35,6 +37,7 @@ export const router = createBrowserRouter(
         {
           path: '/',
           element: <PortfolioLayout />,
+          errorElement: <AppErrorScreen />,
           children: [{ index: true, element: <PortfolioPage /> }],
         },
         // Old sign-in links: there are no accounts any more, everything is in this browser.
@@ -43,6 +46,7 @@ export const router = createBrowserRouter(
         {
           path: '/dashboard',
           element: <DashboardLayout />,
+          errorElement: <AppErrorScreen />,
           children: [
             { index: true,         element: <DashboardHomePage /> },
             { path: 'tasks',       element: <TasksPage /> },
@@ -58,6 +62,8 @@ export const router = createBrowserRouter(
             // AI Assistant hidden until its approach is decided; old links go to the dashboard.
             { path: 'oracle',      element: <Navigate to="/dashboard" replace /> },
             { path: 'habits',      element: <HabitRitualsPage /> },
+            // Development only: a page that fails on purpose, for the error-state test.
+            ...(import.meta.env.DEV ? [{ path: 'dev-crash', element: <DevCrashPage /> }] : []),
             { path: 'food',        element: <FoodPage /> },
             { path: 'music',       element: <MusicPage /> },
             { path: 'watch',       element: <WatchReadPage /> },

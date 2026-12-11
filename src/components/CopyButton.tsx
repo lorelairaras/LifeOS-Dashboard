@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Copy, Check } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Copy, Check, X } from 'lucide-react'
 
 interface CopyButtonProps {
   text: string
@@ -14,7 +14,12 @@ export default function CopyButton({
   size = 'sm',
   showLabel = true,
 }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false)
+  // "failed": the browser refused clipboard access, so say so instead of claiming success
+  // (LIFE-STATES-001).
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const copied = state === 'copied'
+  const failed = state === 'failed'
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   const handleCopy = async () => {
     try {
@@ -26,18 +31,29 @@ export default function CopyButton({
       ta.style.opacity = '0'
       document.body.appendChild(ta)
       ta.select()
-      document.execCommand('copy')
+      let ok = false
+      try {
+        ok = document.execCommand('copy')
+      } catch {
+        ok = false
+      }
       document.body.removeChild(ta)
+      // The hidden textarea took focus; give it back so keyboard users keep their place.
+      buttonRef.current?.focus()
+      if (!ok) {
+        setState('failed')
+        return
+      }
     }
-    setCopied(true)
+    setState('copied')
     onCopy?.()
   }
 
   useEffect(() => {
-    if (!copied) return
-    const t = setTimeout(() => setCopied(false), 1500)
+    if (state === 'idle') return
+    const t = setTimeout(() => setState('idle'), failed ? 4000 : 1500)
     return () => clearTimeout(t)
-  }, [copied])
+  }, [state, failed])
 
   const iconSize = size === 'sm' ? 13 : 15
   const cls =
@@ -47,23 +63,39 @@ export default function CopyButton({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
-      aria-label={copied ? 'Copied to clipboard' : 'Copy prompt to clipboard'}
+      aria-label={
+        copied
+          ? 'Copied to clipboard'
+          : failed
+            ? "Couldn't copy: the browser blocked the clipboard. Select the text and copy it instead."
+            : 'Copy prompt to clipboard'
+      }
+      title={
+        failed
+          ? 'The browser blocked the clipboard. Select the text and copy it instead.'
+          : undefined
+      }
       aria-live="polite"
       onClick={handleCopy}
       data-testid="copy-button"
       className={`${cls} ${
         copied
           ? 'bg-success/10 text-success'
-          : 'bg-surface-700 text-text-secondary hover:bg-accent hover:text-on-accent'
+          : failed
+            ? 'bg-danger/10 text-danger'
+            : 'bg-surface-700 text-text-secondary hover:bg-accent hover:text-on-accent'
       }`}
     >
       {copied ? (
         <Check size={iconSize} aria-hidden="true" />
+      ) : failed ? (
+        <X size={iconSize} aria-hidden="true" />
       ) : (
         <Copy size={iconSize} aria-hidden="true" />
       )}
-      {showLabel && (copied ? 'Copied!' : 'Copy')}
+      {showLabel && (copied ? 'Copied!' : failed ? "Couldn't copy" : 'Copy')}
     </button>
   )
 }

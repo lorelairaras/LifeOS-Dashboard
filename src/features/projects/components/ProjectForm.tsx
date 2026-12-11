@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState, useEffect } from 'react'
 import type { Project, ProjectStatus, ProjectVisibility } from '@/types'
 import type { ProjectInput } from '../hooks/useProjects'
@@ -89,6 +90,7 @@ export default function ProjectForm({ initialProject, onSubmit, onCancel }: Proj
       newErrors.liveDemoUrl = 'URL must start with http:// or https://'
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
+      focusFirstInvalid(e.currentTarget)
       return
     }
     onSubmit({

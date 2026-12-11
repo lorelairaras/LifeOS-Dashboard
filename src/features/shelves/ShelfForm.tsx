@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '@/lib/formFocus'
 import { useState } from 'react'
 import Button from '@/components/Button'
 import FormField from '@/components/FormField'
@@ -41,6 +42,7 @@ export default function ShelfForm({ config, initial, genres, onSubmit, onCancel 
     e.preventDefault()
     if (!title.trim()) {
       setError('Give it a title.')
+      focusFirstInvalid(e.currentTarget)
       return
     }
     // A total of 0 means "not known yet", the same as an empty field.
