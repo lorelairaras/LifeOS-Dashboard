@@ -77,6 +77,18 @@ const config: Config = {
     },
   },
   plugins: [
+    // motion-off / motion-on replace motion-reduce / motion-safe: they also follow the Settings choice (html[data-motion="reduced"]),
+    // not only the system setting (LIFE-A11Y-001).
+    plugin(({ addVariant }) => {
+      addVariant('motion-off', [
+        '@media (prefers-reduced-motion: reduce)',
+        'html[data-motion="reduced"] &',
+      ])
+      addVariant(
+        'motion-on',
+        '@media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduced"]) & }'
+      )
+    }),
     plugin(({ addBase }) => {
       addBase({
         ':root': { ...themeVars('light'), colorScheme: 'light' },

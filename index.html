@@ -64,6 +64,10 @@
         if (!Object.prototype.hasOwnProperty.call(BG, c)) c = 'sage'
         document.documentElement.dataset.theme = t
         document.documentElement.dataset.color = c
+        try {
+          if (localStorage.getItem('lifeos-motion') === 'reduced')
+            document.documentElement.dataset.motion = 'reduced'
+        } catch (e) {}
         var meta = document.querySelector('meta[name="theme-color"]')
         if (meta) meta.setAttribute('content', BG[c][t === 'dark' ? 1 : 0])
       })()

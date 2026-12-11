@@ -67,10 +67,10 @@ export default function PortfolioLayout() {
           <a
             href={import.meta.env.BASE_URL}
             className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
-            aria-label="LifeOS - go to home"
           >
             <LogoMark size={24} />
             <span className="text-[15px] font-semibold text-ink">LifeOS</span>
+            {' '}
             <span className="hidden text-sm text-muted sm:block">by Rory</span>
           </a>
 

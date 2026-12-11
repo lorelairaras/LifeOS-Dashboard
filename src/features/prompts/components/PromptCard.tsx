@@ -47,11 +47,13 @@ export default function PromptCard({
         <CopyButton text={prompt.body} onCopy={() => onCopy(prompt.id)} size="sm" />
       </div>
 
-      {/* Body preview */}
+      {/* Body preview: a larger click area for the same action as the title button, so it is left
+          out of the keyboard order and the accessibility tree (one control per action). */}
       <button
         type="button"
         onClick={() => onView(prompt)}
-        aria-label={`Preview: ${prompt.title}`}
+        tabIndex={-1}
+        aria-hidden="true"
         className="mt-3 w-full cursor-pointer text-left font-mono text-xs leading-relaxed text-text-muted line-clamp-3"
       >
         {prompt.body}

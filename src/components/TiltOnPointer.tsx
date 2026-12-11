@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '@/hooks/useMotion'
 import { useEffect, useRef } from 'react'
 
 interface TiltOnPointerProps {
@@ -12,15 +13,18 @@ interface TiltOnPointerProps {
  * Off for touch screens and for anyone who asks the system for reduced motion.
  * Writes CSS variables on the element instead of React state, so moving the mouse never re-renders.
  */
-export default function TiltOnPointer({ children, maxDeg = 4, className = '' }: TiltOnPointerProps) {
+export default function TiltOnPointer({
+  children,
+  maxDeg = 4,
+  className = '',
+}: TiltOnPointerProps) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (!fine.matches || reduced.matches) return
+    if (!fine.matches || prefersReducedMotion()) return
 
     let frame = 0
     const onMove = (e: PointerEvent) => {
@@ -49,7 +53,7 @@ export default function TiltOnPointer({ children, maxDeg = 4, className = '' }: 
 
   return (
     <div ref={ref} data-tilt className={`[perspective:1400px] ${className}`}>
-      <div className="transition-transform duration-300 ease-out [transform:rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] motion-reduce:transform-none">
+      <div className="transition-transform duration-300 ease-out [transform:rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] motion-off:transform-none">
         {children}
       </div>
     </div>

@@ -43,7 +43,7 @@ export default function TemplatePicker({ onPick, variant = 'grid', heading = 'St
             <button
               type="button"
               onClick={() => onPick(t)}
-              className="flex h-full w-full items-start gap-3 rounded-panel border border-line bg-card px-3 py-2.5 text-left transition-[border-color,transform] hover:-translate-y-px hover:border-sage/50 motion-reduce:hover:translate-y-0"
+              className="flex h-full w-full items-start gap-3 rounded-panel border border-line bg-card px-3 py-2.5 text-left transition-[border-color,transform] hover:-translate-y-px hover:border-sage/50 motion-off:hover:translate-y-0"
             >
               <PageIcon icon={t.icon} size={20} className="mt-0.5" />
               <span className="min-w-0">

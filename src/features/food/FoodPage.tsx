@@ -172,7 +172,7 @@ export default function FoodPage() {
                     <Button
                       size="sm"
                       onClick={() => setLogging({ foodId: s.entry.id })}
-                      aria-label={`Log ${s.entry.name} as a meal`}
+                      aria-label={`Log it: ${s.entry.name}`}
                     >
                       Log it
                     </Button>

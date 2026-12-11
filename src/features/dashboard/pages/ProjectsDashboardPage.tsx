@@ -360,6 +360,7 @@ export default function ProjectsDashboardPage() {
               }))}
               getGroup={(p) => p.status}
               getId={(p) => p.id}
+              getLabel={(p) => p.name}
               renderCard={renderCard}
               onMoveToGroup={(id, group) => {
                 const project = projects.find((p) => p.id === id)

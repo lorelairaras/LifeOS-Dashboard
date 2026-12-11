@@ -94,7 +94,7 @@ export default function WhatItDoesSection() {
         {modules.map((m) => (
           <li
             key={m.id}
-            className="group border-b border-line py-5 sm:pr-8 hlg:min-w-0 hlg:flex-1 hlg:border-b-0 hlg:py-0 hlg:pr-0 hlg:transition-[flex-grow] hlg:duration-500 hlg:ease-out hlg:hover:flex-[3] hlg:focus-within:flex-[3] motion-reduce:transition-none"
+            className="group border-b border-line py-5 sm:pr-8 hlg:min-w-0 hlg:flex-1 hlg:border-b-0 hlg:py-0 hlg:pr-0 hlg:transition-[flex-grow] hlg:duration-500 hlg:ease-out hlg:hover:flex-[3] hlg:focus-within:flex-[3] motion-off:transition-none"
           >
             <a
               href={`${base}dashboard/${m.route}`}
