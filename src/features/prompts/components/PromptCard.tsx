@@ -2,10 +2,7 @@ import { Pencil, Trash2, Sparkles } from 'lucide-react'
 import type { Prompt } from '@/types'
 import Badge from '@/components/Badge'
 import CopyButton from '@/components/CopyButton'
-import {
-  CATEGORY_LABELS,
-  CATEGORY_VARIANTS,
-} from '@/features/prompts/data/promptCategories'
+import { CATEGORY_LABELS, CATEGORY_VARIANTS } from '@/features/prompts/data/promptCategories'
 import { isAiConfigured } from '@/lib/ai/aiConfig'
 
 interface PromptCardProps {
@@ -50,7 +47,10 @@ export default function PromptCard({
       {/* Body preview: a larger pointer target for the same action as the title button, which is
           the keyboard and screen reader way in. Not a control of its own (one control per action). */}
       <div
-        onClick={() => onView(prompt)}
+        onClick={() => {
+          // Selecting text to copy part of a prompt should not open it.
+          if (!window.getSelection()?.toString()) onView(prompt)
+        }}
         className="mt-3 w-full cursor-pointer text-left font-mono text-xs leading-relaxed text-text-muted line-clamp-3"
       >
         {prompt.body}

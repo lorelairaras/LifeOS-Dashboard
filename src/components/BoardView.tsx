@@ -205,7 +205,13 @@ function MoveButton({
     const box = buttonRef.current?.getBoundingClientRect()
     if (!box) return
     // The card has scrolled out of view: close rather than leave the list floating on its own.
-    if (box.bottom < 0 || box.top > window.innerHeight) return onOpenChangeRef.current(false)
+    if (box.bottom < 0 || box.top > window.innerHeight) {
+      // Keep keyboard users' place: focus goes back to the handle if it was in the list.
+      const hadFocus = menuRef.current?.contains(document.activeElement) ?? false
+      onOpenChangeRef.current(false)
+      if (hadFocus) buttonRef.current?.focus({ preventScroll: true })
+      return
+    }
     const width = 208
     setPos({
       top: Math.max(8, Math.min(box.bottom + 4, window.innerHeight - listHeight - 8)),
@@ -284,8 +290,18 @@ function MoveButton({
         aria-expanded={open}
         title="Drag to another column, or press to choose one"
         onClick={toggle}
+        // Enter acts on key down and Space on key up, as native buttons do; otherwise the Space
+        // key-up would land on the list's first item and move the card at once in some browsers.
+        // A held key (auto-repeat) never acts.
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.key === ' ') e.preventDefault() // no page scroll
+          if (e.key === 'Enter' && !e.repeat) {
+            e.preventDefault()
+            toggle()
+          }
+        }}
+        onKeyUp={(e) => {
+          if (e.key === ' ') {
             e.preventDefault()
             toggle()
           }

@@ -164,6 +164,16 @@ test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', 
       () => document.activeElement?.closest('li')?.textContent?.length ?? 0
     )
     expect(inCard).toBeGreaterThan(0)
+    await expect(handle).not.toBeFocused()
+
+    // Space opens the list without choosing a column; Escape closes it again.
+    await handle.focus()
+    await page.keyboard.press(' ')
+    await expect(menu).toBeVisible()
+    await expect(items.first()).toBeFocused()
+    await expect(todo.getByRole('button', { name: label })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
 
     // A click on the handle opens the same list.
     await handle.click()
