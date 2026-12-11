@@ -189,3 +189,28 @@ test.describe('Interface states', () => {
     ).toBeVisible()
   })
 })
+
+test.describe('Interface states: moving between pages', () => {
+  test.skip(
+    ({ isMobile }) => isMobile,
+    'The sidebar is a drawer on phones; the desktop run covers this.'
+  )
+
+  test('TC-STATES-E09: a slow page opened from the sidebar shows loading feedback', async ({
+    page,
+  }) => {
+    test.setTimeout(45_000)
+    await page.goto('/dashboard/tasks')
+    await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
+    let release: () => void = () => undefined
+    const held = new Promise<void>((r) => (release = r))
+    await page.route(BUDGET_MODULE, async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.getByRole('link', { name: 'Budget', exact: true }).click()
+    await expect(page.getByText('Loading page…')).toBeVisible({ timeout: 5_000 })
+    release()
+    await expect(page.getByRole('heading', { level: 1, name: /Budget/ })).toBeVisible()
+  })
+})
