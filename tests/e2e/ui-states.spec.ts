@@ -182,7 +182,7 @@ test.describe('Interface states', () => {
 
     await added.getByRole('button', { name: 'Undo' }).click()
     await expect(
-      toast(page, 'Kept Draft the budget review: it was changed after it was added')
+      toast(page, 'Kept "Draft the budget review" because it changed after you added it')
     ).toBeVisible()
     await expect(
       page.getByRole('button', { name: 'Draft the budget review', exact: true })

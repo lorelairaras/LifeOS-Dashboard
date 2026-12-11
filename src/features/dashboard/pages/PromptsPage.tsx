@@ -71,7 +71,7 @@ export default function PromptsPage() {
           label: 'Undo',
           onClick: () => {
             if (!undoAddPrompt(row))
-              toast({ message: `Kept ${row.title}: it was changed after it was added` })
+              toast({ message: `Kept "${row.title}" because it changed after you added it` })
           },
         },
       })

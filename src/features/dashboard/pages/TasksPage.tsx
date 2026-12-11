@@ -150,7 +150,7 @@ export default function TasksPage() {
           label: 'Undo',
           onClick: () => {
             if (!undoAddTask(row))
-              toast({ message: `Kept ${row.title}: it was changed after it was added` })
+              toast({ message: `Kept "${row.title}" because it changed after you added it` })
           },
         },
       })

@@ -113,7 +113,7 @@ export default function ProjectsDashboardPage() {
           label: 'Undo',
           onClick: () => {
             if (!undoAddProject(row))
-              toast({ message: `Kept ${row.name}: it was changed after it was added` })
+              toast({ message: `Kept "${row.name}" because it changed after you added it` })
           },
         },
       })

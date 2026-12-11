@@ -103,7 +103,7 @@ export default function JobsPage() {
           label: 'Undo',
           onClick: () => {
             if (!undoAddJob(row))
-              toast({ message: `Kept ${row.company}: it was changed after it was added` })
+              toast({ message: `Kept "${row.company}" because it changed after you added it` })
           },
         },
       })

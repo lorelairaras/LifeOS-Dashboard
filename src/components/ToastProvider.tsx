@@ -58,10 +58,12 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
   return (
     <ToastContext.Provider value={show}>
       {children}
+      {/* Over a full-screen panel on phones, only the newest message shows, on one line, so it
+          stays within the panel header. */}
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 [html[data-panel-modal]_&]:bottom-auto [html[data-panel-modal]_&]:top-2 [html[data-panel-modal]_&]:items-start [html[data-panel-modal]_&]:pl-2 [html[data-panel-modal]_&]:pr-14"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 [html[data-panel-modal]_&]:bottom-auto [html[data-panel-modal]_&]:top-2 [html[data-panel-modal]_&]:items-start [html[data-panel-modal]_&]:pl-2 [html[data-panel-modal]_&]:pr-14 [html[data-panel-modal]_&>*:not(:last-child)]:hidden"
       >
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} dismiss={dismiss} />
@@ -89,7 +91,9 @@ function ToastItem({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => 
       onBlur={() => setPaused(false)}
       className="toast-in pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-panel bg-ink px-4 py-2.5 text-sm text-paper shadow-lg"
     >
-      <span className="min-w-0 flex-1">{toast.message}</span>
+      <span className="min-w-0 flex-1 [html[data-panel-modal]_&]:truncate" title={toast.message}>
+        {toast.message}
+      </span>
       {toast.action && (
         <button
           type="button"

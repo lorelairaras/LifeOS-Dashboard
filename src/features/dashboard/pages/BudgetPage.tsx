@@ -52,7 +52,7 @@ export default function BudgetPage() {
           label: 'Undo',
           onClick: () => {
             if (!undoAddEntry(row))
-              toast({ message: `Kept ${row.title}: it was changed after it was added` })
+              toast({ message: `Kept "${row.title}" because it changed after you added it` })
           },
         },
       })
