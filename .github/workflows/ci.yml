@@ -46,7 +46,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: End-to-end tests (desktop and phone profiles)
-        run: npx playwright test --reporter=line,html --workers=2
+        run: npx playwright test --reporter=github,line,html --workers=2
         env:
           CI: 'true'
       - name: Keep the report when tests fail
