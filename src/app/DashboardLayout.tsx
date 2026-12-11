@@ -40,6 +40,7 @@ import ShortcutsDialog from '@/app/ShortcutsDialog'
 import QuickCaptureDialog from '@/app/QuickCaptureDialog'
 import ConnectionNotices from '@/app/ConnectionNotices'
 import { useResumePlace } from '@/hooks/useStartPage'
+import { useApplyDensity } from '@/hooks/useDensity'
 import { ScrollMemoryRecorder, ScrollMemoryRestorer } from '@/app/ScrollMemory'
 import PageLoading from '@/components/PageLoading'
 import RouteErrorBoundary from '@/components/RouteErrorBoundary'
@@ -223,6 +224,7 @@ function DashboardShell() {
   const [captureOpen, setCaptureOpen] = useState(false)
   const location = useLocation()
   useResumePlace()
+  useApplyDensity()
 
   useEffect(() => {
     setSidebarOpen(false)
