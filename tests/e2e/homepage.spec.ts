@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 // ============================================================
 // TC-PF-001 to TC-PF-007 - Portfolio Homepage Smoke Tests
-// Reference: docs/qa/test-cases_v0.1.0.md
+// Reference: docs/qa/test-cases_v0.3.0.md
 // ============================================================
 
 test.describe('Portfolio homepage', () => {
