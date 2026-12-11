@@ -59,6 +59,26 @@ export default function CaseStudiesSection() {
             </div>
 
             <div className="lg:col-span-7">
+              {cs.process && cs.process.length > 0 && (
+                <ol className="mb-8 border-t border-line" aria-label="How it was made">
+                  {cs.process.map((p, i) => (
+                    <li key={p.step} className="flex gap-4 border-b border-line py-4">
+                      <span
+                        aria-hidden="true"
+                        className="w-6 shrink-0 font-display text-lg tabular-nums text-sage"
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-medium text-ink">{p.step}</span>
+                        <span className="mt-1 block text-[15px] leading-relaxed text-sec">
+                          {p.detail}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
               {cs.highlights.length > 0 && (
                 <ol className="border-t border-line" role="list" aria-label="What went into it">
                   {cs.highlights.map((h) => (

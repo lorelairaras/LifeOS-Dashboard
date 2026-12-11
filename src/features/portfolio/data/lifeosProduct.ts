@@ -30,7 +30,8 @@ export const modules: ProductModule[] = [
   {
     id: 'tasks',
     name: 'Tasks',
-    summary: 'Capture what needs doing, set priorities, and clear your list without a growing backlog.',
+    summary:
+      'Capture what needs doing, set priorities, and clear your list without a growing backlog.',
     route: 'tasks',
     icon: ListChecks,
   },
@@ -58,7 +59,8 @@ export const modules: ProductModule[] = [
   {
     id: 'projects',
     name: 'Projects',
-    summary: 'Keep side projects moving with the problem, stack, lessons, and next steps in one place.',
+    summary:
+      'Keep side projects moving with the problem, stack, lessons, and next steps in one place.',
     route: 'projects',
     icon: FolderKanban,
   },
@@ -72,7 +74,8 @@ export const modules: ProductModule[] = [
   {
     id: 'pages',
     name: 'Pages',
-    summary: 'Nested pages with a block editor: headings, to-dos, quotes and code, searchable and exportable as Markdown.',
+    summary:
+      'Nested pages with a block editor: headings, to-dos, quotes and code, searchable and exportable as Markdown.',
     route: 'pages',
     icon: FileText,
   },

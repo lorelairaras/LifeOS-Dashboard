@@ -63,7 +63,7 @@ export const intents: Intent[] = [
     id: 'services',
     keywords: ['services', 'what can you build', 'hire', 'work with', 'offer', 'help me build'],
     answer:
-      'On offer: Web Development, System Development, Graphic Design, UI/UX Design, Virtual Assistance, Chatbots & AI Assistants, Business Systems Analysis, and Automation & Integrations. Want detail on any one?',
+      'Services are listed on Rory’s professional portfolio (lorelairaras.github.io/Professional-Portfolio): web development, system development, graphic design, UI/UX design, virtual assistance, chatbots and AI assistants, business systems analysis, and automation. Want detail on any one?',
   },
   {
     id: 'chatbot-service',

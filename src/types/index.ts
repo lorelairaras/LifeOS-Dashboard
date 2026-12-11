@@ -186,6 +186,8 @@ export interface CaseStudy {
   solution: string
   techStack: string[]
   highlights: string[]
+  /** The steps it was made in, in order (shown as a numbered sequence). */
+  process?: { step: string; detail: string }[]
   githubUrl?: string
   liveDemoUrl?: string
   featured?: boolean

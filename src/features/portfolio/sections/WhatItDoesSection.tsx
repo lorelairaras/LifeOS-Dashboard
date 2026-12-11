@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import { modules } from '@/features/portfolio/data/lifeosProduct'
-import { BoardMockup, PageEditorMockup, PipelineMockup } from '@/features/portfolio/mockups/ProductMockups'
+import {
+  BoardMockup,
+  PageEditorMockup,
+  PipelineMockup,
+} from '@/features/portfolio/mockups/ProductMockups'
+import ConnectedViewsDemo from '@/features/portfolio/mockups/ConnectedViewsDemo'
 import LandingSection from './LandingSection'
 
 interface Spotlight {
@@ -52,11 +57,18 @@ export default function WhatItDoesSection() {
       title="What it does"
       lede="Seven tools share one sidebar and one look, with Ctrl+K to jump anywhere. These three carry most of the day."
     >
-      <div className="flex flex-col gap-20 sm:gap-28">
+      <div className="flex flex-col gap-16 sm:gap-20">
         {spotlights.map((s, i) => (
-          <article key={s.id} aria-labelledby={`spot-${s.id}`} className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <article
+            key={s.id}
+            aria-labelledby={`spot-${s.id}`}
+            className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
+          >
             <div className={`lg:col-span-5 ${i % 2 === 1 ? 'lg:order-2' : ''}`}>
-              <h3 id={`spot-${s.id}`} className="font-display text-2xl font-medium text-ink sm:text-[1.75rem]">
+              <h3
+                id={`spot-${s.id}`}
+                className="font-display text-2xl font-medium text-ink sm:text-[1.75rem]"
+              >
                 {s.title}
               </h3>
               <p className="mt-3 max-w-md text-base leading-relaxed text-sec">{s.body}</p>
@@ -75,44 +87,51 @@ export default function WhatItDoesSection() {
                 {s.linkLabel}
               </a>
             </div>
-            <div className={`min-w-0 lg:col-span-7 ${i % 2 === 1 ? 'lg:order-1' : ''}`}>{s.mockup}</div>
+            <div className={`min-w-0 lg:col-span-7 ${i % 2 === 1 ? 'lg:order-1' : ''}`}>
+              {s.mockup}
+            </div>
           </article>
         ))}
       </div>
 
-      <h3 className="mt-24 text-sm font-semibold text-ink">Everything in the sidebar</h3>
-      {/*
-        Accordion on wide screens with a mouse: each module is a panel that opens on hover or keyboard focus,
-        showing its summary. Without a mouse, or below 1024px, it is a plain list with every summary visible, so nothing
-        depends on hover. Panels grow with flex-grow, which reduced motion turns into an instant change.
-      */}
+      <div className="mt-20 grid items-start gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="lg:col-span-5">
+          <h3 className="font-display text-2xl font-medium text-ink sm:text-[1.75rem]">
+            One set of records, any view
+          </h3>
+          <p className="mt-3 max-w-md text-base leading-relaxed text-sec">
+            A task is stored once. The board, the table and the list are ways of looking at it, so a
+            change in one shows in all of them. Try it: switch views, then change a status.
+          </p>
+        </div>
+        <div className="min-w-0 lg:col-span-7">
+          <ConnectedViewsDemo />
+        </div>
+      </div>
+
+      <h3 className="mt-20 text-sm font-semibold text-ink">Everything in the sidebar</h3>
       <ul
-        className="mt-4 grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-3 hlg:flex hlg:h-48 hlg:gap-2 hlg:border-t-0"
+        className="mt-4 grid grid-cols-1 border-t border-line sm:grid-cols-2 lg:grid-cols-3"
         role="list"
         aria-label="LifeOS modules"
       >
         {modules.map((m) => (
-          <li
-            key={m.id}
-            className="group border-b border-line py-5 sm:pr-8 hlg:min-w-0 hlg:flex-1 hlg:border-b-0 hlg:py-0 hlg:pr-0 hlg:transition-[flex-grow] hlg:duration-500 hlg:ease-out hlg:hover:flex-[3] hlg:focus-within:flex-[3] motion-off:transition-none"
-          >
+          <li key={m.id} className="border-b border-line">
             <a
               href={`${base}dashboard/${m.route}`}
-              className="flex gap-3 hlg:relative hlg:h-full hlg:flex-col hlg:justify-start hlg:gap-10 hlg:overflow-hidden hlg:rounded-panel hlg:border hlg:border-line hlg:bg-paper hlg:p-4 hlg:transition-colors hlg:group-hover:border-sage/50 hlg:group-hover:bg-mist/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage"
+              className="group flex gap-3 py-4 sm:pr-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sage"
             >
               <m.icon
                 size={18}
                 strokeWidth={1.75}
-                className="mt-0.5 shrink-0 text-sage hlg:h-7 hlg:w-7"
+                className="mt-0.5 shrink-0 text-sage"
                 aria-hidden="true"
               />
-              <span className="min-w-0 hlg:w-full">
-                <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4 hlg:truncate hlg:text-lg hlg:group-hover:no-underline">
+              <span className="min-w-0">
+                <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">
                   {m.name}
                 </span>
-                <span className="mt-1 block text-sm leading-relaxed text-sec hlg:w-52 hlg:opacity-0 hlg:transition-opacity hlg:duration-300 hlg:group-focus-within:opacity-100 hlg:group-hover:opacity-100">
-                  {m.summary}
-                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-sec">{m.summary}</span>
               </span>
             </a>
           </li>

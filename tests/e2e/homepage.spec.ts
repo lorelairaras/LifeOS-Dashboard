@@ -22,19 +22,19 @@ test.describe('Portfolio homepage', () => {
   })
 
   // Phase 24: section nav reflects the product narrative
-  // (What it does / How it helps / Services / Case Studies / About / Contact).
+  // (What it does / How it helps / Case Studies / About / Contact).
   test('TC-PF-003: navigation links are present', async ({ page }) => {
     const hamburger = page.getByRole('button', { name: /open navigation menu/i })
     if (await hamburger.isVisible()) {
       await hamburger.click()
       const mobileNav = page.locator('[aria-label="Mobile navigation"]')
-      for (const label of ['What it does', 'Services', 'Contact']) {
+      for (const label of ['What it does', 'Case Studies', 'Contact']) {
         await expect(mobileNav.getByRole('link', { name: label })).toBeVisible()
       }
     } else {
       const sectionNav = page.locator('[aria-label="Section navigation"]')
       await expect(sectionNav).toBeVisible()
-      for (const label of ['What it does', 'Services', 'Contact']) {
+      for (const label of ['What it does', 'Case Studies', 'Contact']) {
         await expect(sectionNav.getByRole('link', { name: new RegExp(label, 'i') })).toBeVisible()
       }
     }
@@ -63,13 +63,12 @@ test.describe('Portfolio homepage', () => {
     }
   })
 
-  // Phase 24: Skills section replaced by the product Services section.
-  test('TC-PF-007: services section renders service cards', async ({ page }) => {
-    await page.evaluate(() => document.querySelector('#services')?.scrollIntoView())
-    const serviceList = page.locator('ul[aria-label="Services offered"]')
-    await expect(serviceList).toBeVisible()
-    const serviceCards = serviceList.locator('> li')
-    await expect(serviceCards).toHaveCount(8)
+  // Services moved to the professional portfolio (LIFE-LANDING-001): LifeOS links to it.
+  test('TC-PF-007: services point to the professional portfolio', async ({ page }) => {
+    await expect(page.locator('#services')).toHaveCount(0)
+    const link = page.locator('#contact').getByRole('link', { name: 'professional portfolio' })
+    await expect(link).toHaveAttribute('href', /Professional-Portfolio/)
+    await expect(link).toHaveAttribute('rel', /noopener/)
   })
 })
 
@@ -156,7 +155,10 @@ test.describe('Job Application Tracker', () => {
   })
 
   test('TC-JT-002: create application successfully', async ({ page }) => {
-    await page.getByRole('button', { name: /add application/i }).first().click()
+    await page
+      .getByRole('button', { name: /add application/i })
+      .first()
+      .click()
     const modal = page.getByRole('dialog')
     await expect(modal).toBeVisible()
     await modal.getByLabel(/company/i).fill('Acme Corp')
@@ -167,14 +169,20 @@ test.describe('Job Application Tracker', () => {
   })
 
   test('TC-JT-003: filter by status', async ({ page }) => {
-    await page.getByRole('button', { name: /add application/i }).first().click()
+    await page
+      .getByRole('button', { name: /add application/i })
+      .first()
+      .click()
     let modal = page.getByRole('dialog')
     await modal.getByLabel(/company/i).fill('Company A')
     await modal.getByLabel(/role/i).fill('Engineer')
     await modal.getByRole('button', { name: /log application/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
 
-    await page.getByRole('button', { name: /add application/i }).first().click()
+    await page
+      .getByRole('button', { name: /add application/i })
+      .first()
+      .click()
     modal = page.getByRole('dialog')
     await modal.getByLabel(/company/i).fill('Company B')
     await modal.getByLabel(/role/i).fill('Designer')
@@ -189,7 +197,10 @@ test.describe('Job Application Tracker', () => {
   })
 
   test('TC-JT-004: overdue follow-up date shows amber highlight', async ({ page }) => {
-    await page.getByRole('button', { name: /add application/i }).first().click()
+    await page
+      .getByRole('button', { name: /add application/i })
+      .first()
+      .click()
     const modal = page.getByRole('dialog')
     await modal.getByLabel(/company/i).fill('OverdueInc')
     await modal.getByLabel(/role/i).fill('Dev')
@@ -204,7 +215,10 @@ test.describe('Job Application Tracker', () => {
   })
 
   test('TC-JT-006: clearing an optional field on edit persists', async ({ page }) => {
-    await page.getByRole('button', { name: /add application/i }).first().click()
+    await page
+      .getByRole('button', { name: /add application/i })
+      .first()
+      .click()
     let modal = page.getByRole('dialog')
     await modal.getByLabel(/company/i).fill('ClearField Co')
     await modal.getByLabel(/role/i).fill('QA Engineer')
@@ -212,7 +226,9 @@ test.describe('Job Application Tracker', () => {
     await modal.getByRole('button', { name: /log application/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
 
-    const card = page.locator('[data-testid="job-list"] tbody tr').filter({ hasText: 'ClearField Co' })
+    const card = page
+      .locator('[data-testid="job-list"] tbody tr')
+      .filter({ hasText: 'ClearField Co' })
     await expect(card.getByText('Remote (Mars)')).toBeVisible()
 
     await card.getByRole('button', { name: 'Edit application: ClearField Co' }).click()
@@ -257,7 +273,10 @@ test.describe('Budget Tracker', () => {
   })
 
   test('TC-BT-002: create an income entry', async ({ page }) => {
-    await page.getByRole('button', { name: /add entry/i }).first().click()
+    await page
+      .getByRole('button', { name: /add entry/i })
+      .first()
+      .click()
     const modal = page.getByRole('dialog')
     await expect(modal).toBeVisible()
     await modal.getByLabel(/title/i).fill('Freelance payment')
@@ -271,7 +290,10 @@ test.describe('Budget Tracker', () => {
   })
 
   test('TC-BT-003: create an expense entry', async ({ page }) => {
-    await page.getByRole('button', { name: /add entry/i }).first().click()
+    await page
+      .getByRole('button', { name: /add entry/i })
+      .first()
+      .click()
     const modal = page.getByRole('dialog')
     await modal.getByLabel(/title/i).fill('Internet Bill')
     await modal.locator('#budget-amount').fill('60')
@@ -283,7 +305,10 @@ test.describe('Budget Tracker', () => {
   })
 
   test('TC-BT-004: filter by income shows only income entries', async ({ page }) => {
-    await page.getByRole('button', { name: /add entry/i }).first().click()
+    await page
+      .getByRole('button', { name: /add entry/i })
+      .first()
+      .click()
     let modal = page.getByRole('dialog')
     await modal.getByLabel(/title/i).fill('Bonus Payment')
     await modal.locator('#budget-amount').fill('3000')
@@ -292,7 +317,10 @@ test.describe('Budget Tracker', () => {
     await modal.getByRole('button', { name: /add entry/i }).click({ force: true })
     await expect(modal).not.toBeVisible()
 
-    await page.getByRole('button', { name: /add entry/i }).first().click()
+    await page
+      .getByRole('button', { name: /add entry/i })
+      .first()
+      .click()
     modal = page.getByRole('dialog')
     await modal.getByLabel(/title/i).fill('Gym Membership')
     await modal.locator('#budget-amount').fill('150')

@@ -24,9 +24,12 @@ export default function HowItHelpsSection() {
       </dl>
 
       <div className="mt-20">
-        <h3 className="font-display text-2xl font-medium text-ink sm:text-[1.75rem]">One week, before and after</h3>
+        <h3 className="font-display text-2xl font-medium text-ink sm:text-[1.75rem]">
+          One week, before and after
+        </h3>
         <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-sec">
-          Drag the handle, or focus it and use the arrow keys, to compare five scattered apps with one workspace.
+          Drag the handle, or focus it and use the arrow keys, to compare five scattered apps with
+          one workspace.
         </p>
         <div className="mt-8">
           <BeforeAfter
