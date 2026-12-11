@@ -389,7 +389,7 @@ const TOGGLEABLE_MODULES = [
   { path: '/dashboard/library', label: 'Library' },
 ]
 
-/** Show or hide modules in the sidebar, so it only lists what this person uses. */
+/** Where LifeOS opens: Home, or the last page used on this device. */
 const startChoices: Choice<StartChoice>[] = [
   {
     id: 'home',
@@ -416,7 +416,7 @@ function StartSection() {
         When LifeOS opens
       </h2>
       <p className="mb-4 mt-2 max-w-lg text-sm text-sec">
-        Scroll position and open records are always kept when you go back to a page.
+        Going Back returns you to where you were on the page.
       </p>
       <ChoiceCards
         label="When LifeOS opens"
@@ -429,6 +429,7 @@ function StartSection() {
   )
 }
 
+/** Show or hide modules in the sidebar, so it only lists what this person uses. */
 function SidebarSection() {
   const { hidden, setHidden } = useHiddenModules()
   return (

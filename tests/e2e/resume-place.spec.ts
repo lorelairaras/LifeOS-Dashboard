@@ -39,7 +39,8 @@ test.describe('Return to your place', () => {
     await page.setViewportSize({ width: 1280, height: 500 })
     await page.goto('/dashboard/settings')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, 600))
+    await page.evaluate(() => document.fonts.ready) // late fonts reflow the page
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     const before = await page.evaluate(() => window.scrollY)
 
@@ -61,7 +62,8 @@ test.describe('Return to your place', () => {
     await page.setViewportSize({ width: 1280, height: 500 })
     await page.goto('/dashboard/settings')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, 600))
+    await page.evaluate(() => document.fonts.ready) // late fonts reflow the page
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     const before = await page.evaluate(() => window.scrollY)
     await page.getByRole('link', { name: 'Tasks', exact: true }).click()
@@ -73,5 +75,29 @@ test.describe('Return to your place', () => {
     await expect
       .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before))
       .toBeLessThanOrEqual(2)
+
+    // A link to a page visited before still opens it at the top.
+    await page.getByRole('link', { name: 'Tasks', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
+    await page.getByRole('link', { name: 'Settings', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+  })
+
+  test('TC-RESUME-E05: opening a record keeps the list where it was', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await page.goto('/dashboard/settings')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.evaluate(() => document.fonts.ready) // late fonts reflow the page
+    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+    const before = await page.evaluate(() => window.scrollY)
+    // A query-only change, as the side panel makes with ?open=.
+    await page.evaluate(() => {
+      history.pushState(history.state, '', location.pathname + '?open=x')
+      dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
+    })
+    await page.waitForTimeout(200)
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(2)
   })
 })

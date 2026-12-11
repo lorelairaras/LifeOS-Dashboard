@@ -87,8 +87,3 @@ export function useResumePlace() {
     // Runs on every page change; navigate is stable.
   }, [path, location.pathname, navigate])
 }
-
-/** For tests only: start a new visit. */
-export function resetVisitForTests() {
-  firstPageOfVisit = true
-}
