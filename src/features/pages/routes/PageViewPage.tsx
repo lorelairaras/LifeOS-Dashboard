@@ -1,17 +1,24 @@
 import PageIcon from '@/features/pages/components/PageIcon'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { BlockNoteEditor } from '@blocknote/core'
-import { ChevronRight, Download, FilePlus2, Trash2, X } from 'lucide-react'
+import { ChevronRight, Columns2, Download, FilePlus2, Trash2, X } from 'lucide-react'
 import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useToast } from '@/hooks/useToast'
 import IconPicker from '@/features/pages/components/IconPicker'
+import ReferencePane from '@/features/pages/components/ReferencePane'
 import TemplatePicker from '@/features/pages/components/TemplatePicker'
 import { templateTitle, type PageTemplate } from '@/features/pages/templates'
 import type { PartialBlock } from '@blocknote/core'
 import { usePages } from '@/features/pages/pagesContext'
-import { ancestors, childrenOf, descendantIds, exportFileName, pageTitle } from '@/features/pages/pageTree'
+import {
+  ancestors,
+  childrenOf,
+  descendantIds,
+  exportFileName,
+  pageTitle,
+} from '@/features/pages/pageTree'
 import type { Page } from '@/types'
 
 const PageEditor = lazy(() => import('../components/PageEditor'))
@@ -27,6 +34,21 @@ export default function PageViewPage() {
   const { pages, loading, error, createPage, updatePage, deletePage, restorePages } = usePages()
   const toast = useToast()
   const page = pages.find((p) => p.id === pageId)
+  // Split view (LIFE-SPLIT-001): ?beside=<page id> shows another page for reading. Kept in the
+  // address, so Back, a reload and "where I left off" keep it.
+  const [params, setParams] = useSearchParams()
+  const besideOpen = params.has('beside')
+  const besideId = params.get('beside') || null
+  const setBeside = (id: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (id === null) next.delete('beside')
+        else next.set('beside', id)
+        return next
+      },
+      { replace: besideOpen && id !== null }
+    )
 
   if (loading) {
     return (
@@ -41,7 +63,10 @@ export default function PageViewPage() {
       <div className="mx-auto max-w-[720px] py-16">
         <h1 className="page-title">Page not found</h1>
         <p className="mt-2 text-sec">This page doesn’t exist, or it was deleted.</p>
-        <Link to="/dashboard/pages" className="mt-6 inline-block text-accent underline underline-offset-2">
+        <Link
+          to="/dashboard/pages"
+          className="mt-6 inline-block text-accent underline underline-offset-2"
+        >
           Go to all pages
         </Link>
       </div>
@@ -49,31 +74,44 @@ export default function PageViewPage() {
   }
 
   return (
-    <PageView
-      key={page.id}
-      page={page}
-      pages={pages}
-      error={error}
-      onCreateChild={() => {
-        const child = createPage({ parentId: page.id })
-        navigate(`/dashboard/pages/${child.id}`)
-      }}
-      onUpdate={updatePage}
-      onDelete={async () => {
-        const removed = await deletePage(page.id)
-        navigate(page.parentId ? `/dashboard/pages/${page.parentId}` : '/dashboard/pages')
-        toast({
-          message: 'Page deleted',
-          action: {
-            label: 'Undo',
-            onClick: () => {
-              restorePages(removed)
-              navigate(`/dashboard/pages/${page.id}`)
+    <div className={besideOpen ? 'xl:flex xl:items-start xl:gap-6' : undefined}>
+      <PageView
+        key={page.id}
+        page={page}
+        pages={pages}
+        error={error}
+        besideOpen={besideOpen}
+        onOpenBeside={() => setBeside('')}
+        onCreateChild={() => {
+          const child = createPage({ parentId: page.id })
+          navigate(`/dashboard/pages/${child.id}`)
+        }}
+        onUpdate={updatePage}
+        onDelete={async () => {
+          const removed = await deletePage(page.id)
+          navigate(page.parentId ? `/dashboard/pages/${page.parentId}` : '/dashboard/pages')
+          toast({
+            message: 'Page deleted',
+            action: {
+              label: 'Undo',
+              onClick: () => {
+                restorePages(removed)
+                navigate(`/dashboard/pages/${page.id}`)
+              },
             },
-          },
-        })
-      }}
-    />
+          })
+        }}
+      />
+      {besideOpen && (
+        <ReferencePane
+          currentId={page.id}
+          pages={pages}
+          referenceId={besideId}
+          onChoose={(id) => setBeside(id)}
+          onClose={() => setBeside(null)}
+        />
+      )}
+    </div>
   )
 }
 
@@ -84,9 +122,20 @@ interface PageViewProps {
   onCreateChild: () => void
   onUpdate: ReturnType<typeof usePages>['updatePage']
   onDelete: () => Promise<void>
+  besideOpen: boolean
+  onOpenBeside: () => void
 }
 
-function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: PageViewProps) {
+function PageView({
+  page,
+  pages,
+  error,
+  onCreateChild,
+  onUpdate,
+  onDelete,
+  besideOpen,
+  onOpenBeside,
+}: PageViewProps) {
   const trail = ancestors(pages, page.id)
   const children = childrenOf(pages, page.id)
   const editorRef = useRef<BlockNoteEditor | null>(null)
@@ -108,21 +157,22 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
     }, 400)
     return () => clearTimeout(t)
   }, [title, page.id, page.title, onUpdate])
-  useEffect(() => {
-    const flushTitle = () => {
-      if (pendingTitle.current !== null) {
-        const t = pendingTitle.current
-        pendingTitle.current = null
-        void onUpdate(page.id, { title: t })
+  useEffect(
+    () => {
+      const flushTitle = () => {
+        if (pendingTitle.current !== null) {
+          const t = pendingTitle.current
+          pendingTitle.current = null
+          void onUpdate(page.id, { title: t })
+        }
       }
-    }
-    // Closing the tab never unmounts React, so save there too.
-    window.addEventListener('beforeunload', flushTitle)
-    return () => {
-      window.removeEventListener('beforeunload', flushTitle)
-      flushTitle()
-    }
-  },
+      // Closing the tab never unmounts React, so save there too.
+      window.addEventListener('beforeunload', flushTitle)
+      return () => {
+        window.removeEventListener('beforeunload', flushTitle)
+        flushTitle()
+      }
+    },
     // Unmount only (this view is keyed by page id).
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
@@ -165,11 +215,32 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
   // A brand-new page (no title, nothing written) offers templates, like Notion.
   // Hidden as soon as the user types, so the page never jumps under their cursor.
   const [touched, setTouched] = useState(false)
-  const isBlank = !touched && !title && Array.isArray(page.content) && page.content.length === 0 && !page.contentMd
+
+  // When the reading pane closes, continue from the button that opens it again, or from the
+  // title where that button is hidden (narrow screens).
+  const wasBesideOpen = useRef(besideOpen)
+  useEffect(() => {
+    if (wasBesideOpen.current && !besideOpen) {
+      const button = document.querySelector<HTMLElement>('[data-open-beside]')
+      if (button && button.offsetParent !== null) button.focus()
+      else document.getElementById('page-title-input')?.focus()
+    }
+    wasBesideOpen.current = besideOpen
+  }, [besideOpen])
+  const isBlank =
+    !touched &&
+    !title &&
+    Array.isArray(page.content) &&
+    page.content.length === 0 &&
+    !page.contentMd
   const applyTemplate = (t: PageTemplate) => {
     const next = templateTitle(t)
     setTitle(next)
-    void onUpdate(page.id, { title: next, icon: page.icon ?? t.icon, tags: [...new Set([...page.tags, ...t.tags])] })
+    void onUpdate(page.id, {
+      title: next,
+      icon: page.icon ?? t.icon,
+      tags: [...new Set([...page.tags, ...t.tags])],
+    })
     const editor = editorRef.current
     // Replacing the blocks fires the editor's change event, which saves the content.
     if (editor) editor.replaceBlocks(editor.document, t.content() as PartialBlock[])
@@ -181,7 +252,10 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
   }
 
   return (
-    <article className="mx-auto max-w-[860px] pb-24" aria-label={pageTitle({ title })}>
+    <article
+      className={`mx-auto max-w-[860px] pb-24 ${besideOpen ? 'xl:min-w-0 xl:flex-1' : ''}`}
+      aria-label={pageTitle({ title })}
+    >
       {/* Top bar: where you are, and page actions */}
       <div className="mb-8 flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
@@ -194,7 +268,10 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
             {trail.map((p) => (
               <li key={p.id} className="flex items-center gap-1">
                 <ChevronRight size={12} aria-hidden="true" />
-                <Link to={`/dashboard/pages/${p.id}`} className="max-w-[160px] truncate rounded px-1 hover:bg-hover hover:text-ink">
+                <Link
+                  to={`/dashboard/pages/${p.id}`}
+                  className="max-w-[160px] truncate rounded px-1 hover:bg-hover hover:text-ink"
+                >
                   {p.icon && <PageIcon icon={p.icon} size={12} className="mr-1 align-[-1px]" />}
                   {pageTitle(p)}
                 </Link>
@@ -202,16 +279,42 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
             ))}
             <li className="flex items-center gap-1">
               <ChevronRight size={12} aria-hidden="true" />
-              <span aria-current="page" className="max-w-[200px] truncate px-1 text-sec">{pageTitle({ title })}</span>
+              <span aria-current="page" className="max-w-[200px] truncate px-1 text-sec">
+                {pageTitle({ title })}
+              </span>
             </li>
           </ol>
         </nav>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={exportMarkdown} aria-label="Export page as Markdown">
+          {!besideOpen && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onOpenBeside}
+              className="hidden xl:inline-flex"
+              data-open-beside
+              title="Read another page beside this one"
+            >
+              <Columns2 size={14} aria-hidden="true" />
+              Open beside
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={exportMarkdown}
+            aria-label="Export page as Markdown"
+          >
             <Download size={14} aria-hidden="true" />
             <span className="hidden sm:inline">Export</span>
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setConfirmOpen(true)} aria-label="Delete page" className="hover:text-bad">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setConfirmOpen(true)}
+            aria-label="Delete page"
+            className="hover:text-bad"
+          >
             <Trash2 size={14} aria-hidden="true" />
             <span className="hidden sm:inline">Delete</span>
           </Button>
@@ -219,7 +322,10 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
       </div>
 
       {error && (
-        <div role="alert" className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+        <div
+          role="alert"
+          className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad"
+        >
           {error}
         </div>
       )}
@@ -250,7 +356,10 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
           <span className="text-muted">Tags</span>
           {page.tags.map((tag) => (
-            <span key={tag} className="inline-flex items-center gap-0.5 rounded bg-mist px-1.5 py-px text-xs text-accent">
+            <span
+              key={tag}
+              className="inline-flex items-center gap-0.5 rounded bg-mist px-1.5 py-px text-xs text-accent"
+            >
               {tag}
               <button
                 type="button"
@@ -284,10 +393,18 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
         <div className="mt-5 px-[var(--page-gutter)]">
           {/* Cards on wider screens; a compact row on phones keeps the editor in view. */}
           <div className="hidden sm:block">
-            <TemplatePicker variant="grid" heading="Start from a template, or just type below" onPick={applyTemplate} />
+            <TemplatePicker
+              variant="grid"
+              heading="Start from a template, or just type below"
+              onPick={applyTemplate}
+            />
           </div>
           <div className="sm:hidden">
-            <TemplatePicker variant="chips" heading="Start from a template:" onPick={applyTemplate} />
+            <TemplatePicker
+              variant="chips"
+              heading="Start from a template:"
+              onPick={applyTemplate}
+            />
           </div>
         </div>
       )}
@@ -311,7 +428,10 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
 
       {/* Sub-pages */}
       <section aria-labelledby="subpages-heading" className="mt-10 px-[var(--page-gutter)]">
-        <h2 id="subpages-heading" className="mb-2 border-b border-line pb-1.5 text-sm font-semibold text-ink">
+        <h2
+          id="subpages-heading"
+          className="mb-2 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+        >
           Sub-pages
         </h2>
         {children.length > 0 && (
@@ -325,7 +445,9 @@ function PageView({ page, pages, error, onCreateChild, onUpdate, onDelete }: Pag
                   <span aria-hidden="true" className="w-5 text-center">
                     <PageIcon icon={child.icon} size={15} />
                   </span>
-                  <span className="truncate underline decoration-line underline-offset-4">{pageTitle(child)}</span>
+                  <span className="truncate underline decoration-line underline-offset-4">
+                    {pageTitle(child)}
+                  </span>
                 </Link>
               </li>
             ))}
