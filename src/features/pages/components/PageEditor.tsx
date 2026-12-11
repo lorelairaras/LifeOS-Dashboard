@@ -20,6 +20,8 @@ interface PageEditorProps {
   onFirstEdit?: () => void
   /** Show the page for reading only (the split-view reference pane): no editing, no saving. */
   readOnly?: boolean
+  /** When set, a link to another page calls this instead of opening it in place. */
+  onOpenPage?: (pageId: string) => void
 }
 
 /**
@@ -32,6 +34,7 @@ export default function PageEditor({
   onReady,
   onFirstEdit,
   readOnly = false,
+  onOpenPage,
 }: PageEditorProps) {
   const { theme } = useTheme()
   const initialContent =
@@ -88,6 +91,8 @@ export default function PageEditor({
   // link to each other). Ctrl/Cmd/Shift-click and web links keep the browser's own behaviour.
   const navigate = useNavigate()
   const wrap = useRef<HTMLDivElement>(null)
+  const onOpenPageRef = useRef(onOpenPage)
+  onOpenPageRef.current = onOpenPage
   useEffect(() => {
     const el = wrap.current
     if (!el) return
@@ -101,7 +106,9 @@ export default function PageEditor({
       if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix)) return
       e.preventDefault()
       e.stopPropagation()
-      navigate(url.pathname.slice(import.meta.env.BASE_URL.length - 1))
+      if (onOpenPageRef.current)
+        onOpenPageRef.current(decodeURIComponent(url.pathname.slice(prefix.length)))
+      else navigate(url.pathname.slice(import.meta.env.BASE_URL.length - 1))
     }
     el.addEventListener('click', onClick, true)
     return () => el.removeEventListener('click', onClick, true)

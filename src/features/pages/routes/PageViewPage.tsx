@@ -74,7 +74,7 @@ export default function PageViewPage() {
   }
 
   return (
-    <div className={besideOpen ? 'lg:flex lg:items-start lg:gap-6' : undefined}>
+    <div className={besideOpen ? 'xl:flex xl:items-start xl:gap-6' : undefined}>
       <PageView
         key={page.id}
         page={page}
@@ -108,13 +108,7 @@ export default function PageViewPage() {
           pages={pages}
           referenceId={besideId}
           onChoose={(id) => setBeside(id)}
-          onClose={() => {
-            setBeside(null)
-            // The pane is gone: continue from the button that opens it again.
-            requestAnimationFrame(() =>
-              document.querySelector<HTMLElement>('[data-open-beside]')?.focus()
-            )
-          }}
+          onClose={() => setBeside(null)}
         />
       )}
     </div>
@@ -221,6 +215,18 @@ function PageView({
   // A brand-new page (no title, nothing written) offers templates, like Notion.
   // Hidden as soon as the user types, so the page never jumps under their cursor.
   const [touched, setTouched] = useState(false)
+
+  // When the reading pane closes, continue from the button that opens it again, or from the
+  // title where that button is hidden (narrow screens).
+  const wasBesideOpen = useRef(besideOpen)
+  useEffect(() => {
+    if (wasBesideOpen.current && !besideOpen) {
+      const button = document.querySelector<HTMLElement>('[data-open-beside]')
+      if (button && button.offsetParent !== null) button.focus()
+      else document.getElementById('page-title-input')?.focus()
+    }
+    wasBesideOpen.current = besideOpen
+  }, [besideOpen])
   const isBlank =
     !touched &&
     !title &&
@@ -247,7 +253,7 @@ function PageView({
 
   return (
     <article
-      className={`mx-auto max-w-[860px] pb-24 ${besideOpen ? 'lg:min-w-0 lg:flex-1' : ''}`}
+      className={`mx-auto max-w-[860px] pb-24 ${besideOpen ? 'xl:min-w-0 xl:flex-1' : ''}`}
       aria-label={pageTitle({ title })}
     >
       {/* Top bar: where you are, and page actions */}
@@ -285,7 +291,7 @@ function PageView({
               variant="ghost"
               size="sm"
               onClick={onOpenBeside}
-              className="hidden lg:inline-flex"
+              className="hidden xl:inline-flex"
               data-open-beside
               title="Read another page beside this one"
             >

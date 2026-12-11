@@ -43,7 +43,7 @@ export default function ReferencePane({
   return (
     <aside
       aria-label={reference ? `Reading: ${pageTitle(reference)}` : 'Reading pane'}
-      className="mt-10 rounded-lg border border-line bg-surface lg:sticky lg:top-4 lg:mt-0 lg:max-h-[calc(100vh-2rem)] lg:w-[42%] lg:shrink-0 lg:overflow-y-auto"
+      className="mt-10 rounded-lg border border-line bg-surface xl:sticky xl:top-4 xl:mt-0 xl:max-h-[calc(100vh-2rem)] xl:w-[42%] xl:shrink-0 xl:overflow-y-auto"
     >
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
         <label htmlFor={selectId} className="text-sm text-sec">
@@ -95,12 +95,19 @@ export default function ReferencePane({
               </p>
             }
           >
-            <PageEditor key={reference.id} page={reference} onSave={() => undefined} readOnly />
+            {/* A link in the page being read opens in this pane, not in place of your page. */}
+            <PageEditor
+              key={reference.id}
+              page={reference}
+              onSave={() => undefined}
+              readOnly
+              onOpenPage={(id) => id !== currentId && onChoose(id)}
+            />
           </Suspense>
         </div>
       ) : (
         <p className="px-4 py-8 text-sm text-sec">
-          {referenceId
+          {referenceId && referenceId !== currentId
             ? 'That page no longer exists. Choose another page to read.'
             : 'Choose a page to read beside this one.'}
         </p>
