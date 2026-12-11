@@ -35,18 +35,18 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     needs: quality
+    # Microsoft's Playwright image has the browsers and their system libraries installed.
+    # Its version must match @playwright/test, pinned exactly in package.json (installing them on the
+    # runner with --with-deps failed on every run).
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
       - name: End-to-end tests (desktop and phone profiles)
-        run: npx playwright test --reporter=line,html --workers=2
+        run: npx playwright test --reporter=github,line,html --workers=2
         env:
           CI: 'true'
       - name: Keep the report when tests fail

@@ -164,7 +164,7 @@ function DashboardShell() {
         sublabel: 'Start a blank page',
         icon: FilePlus2,
         path: '/dashboard/pages',
-        run: () => navigate(`/dashboard/pages/${createPage().id}`),
+        run: () => navigate(`/dashboard/pages/${createPage().id}`, { flushSync: true }),
       },
       {
         id: 'new-task',
@@ -204,7 +204,8 @@ function DashboardShell() {
         path: '/dashboard/pages',
         run: () =>
           navigate(
-            `/dashboard/pages/${createPage({ title: templateTitle(t), icon: t.icon, tags: t.tags, content: t.content() }).id}`
+            `/dashboard/pages/${createPage({ title: templateTitle(t), icon: t.icon, tags: t.tags, content: t.content() }).id}`,
+            { flushSync: true }
           ),
       })),
       ...pages.map((p) => ({
@@ -352,7 +353,11 @@ function DashboardShell() {
           <ScrollMemoryRecorder />
           {/* A page that fails to load or crashes leaves the sidebar working. */}
           <RouteErrorBoundary resetKey={location.pathname}>
-            <Suspense fallback={<PageLoading />}>
+            {/* Keyed by module: router navigations run as transitions, and React keeps the old
+                page on screen while a lazy page loads unless the boundary is new. A new boundary
+                per module shows "Loading page" on a slow connection instead of an unresponsive
+                screen (LIFE-STATES-001). Moves within a module keep the same boundary. */}
+            <Suspense key={location.pathname.split('/')[2] ?? ''} fallback={<PageLoading />}>
               <Outlet />
               <ScrollMemoryRestorer />
             </Suspense>

@@ -129,7 +129,7 @@ docs/             Product, requirements, architecture, UI/UX, QA, deployment
 
 ## Documentation
 
-Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.0.0.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.1.0.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
+Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.0.1.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.1.1.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
 
 ## Contributing
 
@@ -145,6 +145,7 @@ No license has been chosen yet, and the repo has no `LICENSE` file. Until one is
 
 | Version | Date       | Change                                                                                                                                                                                        |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v2.0.2  | 2026-12-11 | Links point to document index v1.0.1 and remaining work plan v0.1.1.                                                                                                                          |
 | v2.0.1  | 2026-12-11 | Documentation section points to document index v1.0.0, the remaining work plan and the archive.                                                                                               |
 | v2.0.0  | 2026-12-10 | Rewrite for the frontend-only app: browser storage instead of Supabase, no sign-up, GitHub Pages only (Vercel removed), Pages module, undo, shortcuts, board drag and drop, current structure |
 | v1.0.0  | 2026-12-10 | Full rewrite: 11 modules, Supabase auth, GitHub Pages live demo, updated contact, fixed clone URL                                                                                             |
