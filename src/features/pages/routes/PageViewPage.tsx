@@ -84,7 +84,9 @@ export default function PageViewPage() {
         onOpenBeside={() => setBeside('')}
         onCreateChild={() => {
           const child = createPage({ parentId: page.id })
-          navigate(`/dashboard/pages/${child.id}`)
+          // Render the new page at once, not as a background transition: otherwise the parent
+          // stays on screen for a moment and a quickly typed title renames the parent.
+          navigate(`/dashboard/pages/${child.id}`, { flushSync: true })
         }}
         onUpdate={updatePage}
         onDelete={async () => {

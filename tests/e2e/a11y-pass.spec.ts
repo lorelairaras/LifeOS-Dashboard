@@ -38,12 +38,25 @@ test.describe('Accessibility pass (LIFE-A11Y-001)', () => {
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 800 })
         await page.goto(route)
-        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+        // A freshly started dev server compiles each page on first request, which can take
+        // several seconds in CI; the built site does not have this delay.
+        await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({
+          timeout: 15_000,
+        })
         const overflow = await page.evaluate(() => {
           const el = document.scrollingElement as HTMLElement
           return el.scrollWidth - el.clientWidth
         })
         if (overflow > 0) problems.push(`${width}px: scrolls sideways by ${overflow}px`)
+
+        // Measure the settled page: wait for finite animations and transitions to finish.
+        await page.waitForFunction(() =>
+          document
+            .getAnimations()
+            .every(
+              (a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity
+            )
+        )
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

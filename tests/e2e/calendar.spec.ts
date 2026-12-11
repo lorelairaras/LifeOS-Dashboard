@@ -87,6 +87,8 @@ test.describe('Calendar', () => {
     const days = page.getByRole('list', { name: 'Days' }).getByRole('button')
     // Whole weeks: 28 to 42 cells.
     expect((await days.count()) % 7).toBe(0)
+    // The URL changes before the month view renders; read the title once it names a month.
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(/^[A-Z][a-z]+ \d{4}$/)
     const monthTitle = await page.getByRole('heading', { level: 2 }).textContent()
 
     const today = page.getByRole('button', { name: /, today: / })

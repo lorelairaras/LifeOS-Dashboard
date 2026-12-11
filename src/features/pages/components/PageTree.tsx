@@ -54,7 +54,8 @@ export default function PageTree({ onNavigate }: PageTreeProps) {
     const page = createPage({ parentId })
     if (parentId) setOpen((prev) => persist({ ...prev, [parentId]: true }))
     onNavigate?.()
-    navigate(`/dashboard/pages/${page.id}`)
+    // Render the new page at once so typing goes to it, not the page still on screen.
+    navigate(`/dashboard/pages/${page.id}`, { flushSync: true })
   }
 
   const renderLevel = (parentId: string | null, depth: number) => {

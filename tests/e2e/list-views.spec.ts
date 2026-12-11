@@ -52,6 +52,8 @@ test.describe('List view and saved filters', () => {
     await list.getByRole('button', { name: 'Refactor Budget page filters', exact: true }).click()
     await expect(page).toHaveURL(/open=/)
     await page.getByRole('button', { name: 'Close panel', exact: true }).click()
+    // Wait for the panel to finish closing: its form has its own Category field.
+    await expect(page.getByRole('dialog')).toHaveCount(0)
 
     // Filters: search, category, priority.
     await page.getByLabel('Category', { exact: true }).selectOption('work')

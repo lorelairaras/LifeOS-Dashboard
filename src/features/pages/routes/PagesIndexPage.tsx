@@ -41,13 +41,18 @@ export default function PagesIndexPage() {
   )
 
   const fromTemplate = (t: PageTemplate) => {
-    const page = createPage({ title: templateTitle(t), icon: t.icon, tags: t.tags, content: t.content() })
-    navigate(`/dashboard/pages/${page.id}`)
+    const page = createPage({
+      title: templateTitle(t),
+      icon: t.icon,
+      tags: t.tags,
+      content: t.content(),
+    })
+    navigate(`/dashboard/pages/${page.id}`, { flushSync: true })
   }
 
   const newPage = () => {
     const page = createPage()
-    navigate(`/dashboard/pages/${page.id}`)
+    navigate(`/dashboard/pages/${page.id}`, { flushSync: true })
   }
 
   const deletingCount = deleting ? descendantIds(pages, deleting.id).length : 0
@@ -62,7 +67,11 @@ export default function PagesIndexPage() {
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] flex-1">
-          <Search size={15} aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+          <Search
+            size={15}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted"
+          />
           <input
             type="search"
             value={query}
@@ -113,7 +122,10 @@ export default function PagesIndexPage() {
       )}
 
       {error && (
-        <div role="alert" className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
+        <div
+          role="alert"
+          className="mb-4 rounded border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad"
+        >
           {error}
         </div>
       )}
@@ -140,13 +152,21 @@ export default function PagesIndexPage() {
             const path = ancestors(pages, page.id)
             const preview = pagePlainText(page).slice(0, 160)
             return (
-              <li key={page.id} className="group relative flex items-start gap-3 py-3 pr-10 hover:bg-hover/50">
-                <span aria-hidden="true" className="mt-0.5 w-6 shrink-0 pl-1 text-center text-lg leading-none">
+              <li
+                key={page.id}
+                className="group relative flex items-start gap-3 py-3 pr-10 hover:bg-hover/50"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 w-6 shrink-0 pl-1 text-center text-lg leading-none"
+                >
                   <PageIcon icon={page.icon} size={17} />
                 </span>
                 <div className="min-w-0 flex-1">
                   {path.length > 0 && (
-                    <p className="truncate text-xs text-muted">{path.map((p) => pageTitle(p)).join(' / ')}</p>
+                    <p className="truncate text-xs text-muted">
+                      {path.map((p) => pageTitle(p)).join(' / ')}
+                    </p>
                   )}
                   <Link
                     to={`/dashboard/pages/${page.id}`}
@@ -194,7 +214,10 @@ export default function PagesIndexPage() {
         onConfirm={() => {
           if (deleting) {
             void deletePage(deleting.id).then((removed) =>
-              toast({ message: 'Page deleted', action: { label: 'Undo', onClick: () => restorePages(removed) } })
+              toast({
+                message: 'Page deleted',
+                action: { label: 'Undo', onClick: () => restorePages(removed) },
+              })
             )
           }
           setDeleting(null)
