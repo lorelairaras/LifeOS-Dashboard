@@ -10,12 +10,18 @@ interface LandingSectionProps {
 }
 
 /** Shared shell for landing sections: one heading, an optional lede, equal side edges. */
-export default function LandingSection({ id, title, lede, tone = 'paper', children }: LandingSectionProps) {
+export default function LandingSection({
+  id,
+  title,
+  lede,
+  tone = 'paper',
+  children,
+}: LandingSectionProps) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={`scroll-mt-14 border-t border-line py-20 sm:py-28 ${tone === 'sidebar' ? 'bg-sidebar' : 'bg-paper'}`}
+      className={`scroll-mt-14 border-t border-line py-16 sm:py-20 ${tone === 'sidebar' ? 'bg-sidebar' : 'bg-paper'}`}
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <h2
@@ -24,8 +30,10 @@ export default function LandingSection({ id, title, lede, tone = 'paper', childr
         >
           {title}
         </h2>
-        {lede && <p className="mt-4 max-w-xl text-base leading-relaxed text-sec sm:text-[17px]">{lede}</p>}
-        <div className="mt-12 sm:mt-14">{children}</div>
+        {lede && (
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-sec sm:text-[17px]">{lede}</p>
+        )}
+        <div className="mt-10 sm:mt-12">{children}</div>
       </div>
     </section>
   )

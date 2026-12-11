@@ -102,7 +102,8 @@ export const services: Service[] = [
     id: 'business-analysis',
     tag: 'Analysis',
     title: 'Business Systems Analysis',
-    benefit: 'Turn a vague idea into a spec engineers can build and QA can test, without rework later.',
+    benefit:
+      'Turn a vague idea into a spec engineers can build and QA can test, without rework later.',
     capabilities: [
       'Functional specifications written to a clear standard',
       'User stories, acceptance criteria, and Given/When/Then test cases',

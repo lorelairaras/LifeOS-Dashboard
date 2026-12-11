@@ -1,19 +1,22 @@
 import LogoMark from '@/components/LogoMark'
 import { useState, useEffect, useRef } from 'react'
 import { Outlet } from 'react-router-dom'
-import { Menu, X, Layers, Sparkles, Briefcase, Mail, BookOpen, Home, Info } from 'lucide-react'
-import { buttonBaseClasses, buttonVariantClasses, buttonSizeClasses } from '@/components/button.utils'
+import { Menu, X, Layers, Sparkles, Mail, BookOpen, Home, Info } from 'lucide-react'
+import {
+  buttonBaseClasses,
+  buttonVariantClasses,
+  buttonSizeClasses,
+} from '@/components/button.utils'
 import ChatWidget from '@/features/chatbot/ChatWidget'
 import { PORTFOLIO_URL } from '@/lib/siteLinks'
 
 const sidebarAnchors = [
-  { id: 'hero',         label: 'Home',          Icon: Home },
-  { id: 'what',         label: 'What it does',  Icon: Layers },
-  { id: 'how',          label: 'How it helps',  Icon: Sparkles },
-  { id: 'services',     label: 'Services',      Icon: Briefcase },
-  { id: 'case-studies', label: 'Case Studies',  Icon: BookOpen },
-  { id: 'about',        label: 'About',         Icon: Info },
-  { id: 'contact',      label: 'Contact',       Icon: Mail },
+  { id: 'hero', label: 'Home', Icon: Home },
+  { id: 'what', label: 'What it does', Icon: Layers },
+  { id: 'how', label: 'How it helps', Icon: Sparkles },
+  { id: 'case-studies', label: 'Case Studies', Icon: BookOpen },
+  { id: 'about', label: 'About', Icon: Info },
+  { id: 'contact', label: 'Contact', Icon: Mail },
 ]
 
 const mobileNavLinks = sidebarAnchors.map((a) => ({ href: `#${a.id}`, label: a.label }))
@@ -33,7 +36,7 @@ function useActiveSection(ids: string[]) {
           }
         }
       },
-      { rootMargin: '-20% 0px -70% 0px', threshold: 0 },
+      { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
     )
     ids.forEach((id) => {
       const el = document.getElementById(id)
@@ -69,8 +72,7 @@ export default function PortfolioLayout() {
             className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
           >
             <LogoMark size={24} />
-            <span className="text-[15px] font-semibold text-ink">LifeOS</span>
-            {' '}
+            <span className="text-[15px] font-semibold text-ink">LifeOS</span>{' '}
             <span className="hidden text-sm text-muted sm:block">by Rory</span>
           </a>
 
@@ -81,7 +83,11 @@ export default function PortfolioLayout() {
             </a>
             <a
               href={`${import.meta.env.BASE_URL}dashboard`}
-              className={[buttonBaseClasses, buttonVariantClasses.primary, buttonSizeClasses.sm].join(' ')}
+              className={[
+                buttonBaseClasses,
+                buttonVariantClasses.primary,
+                buttonSizeClasses.sm,
+              ].join(' ')}
             >
               Enter the dashboard
             </a>
@@ -179,11 +185,7 @@ export default function PortfolioLayout() {
         </aside>
 
         {/* Main scrollable content */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="min-w-0 flex-1 md:ml-14"
-        >
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 md:ml-14">
           <Outlet />
         </main>
       </div>

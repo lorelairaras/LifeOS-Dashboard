@@ -85,9 +85,16 @@ export default function ChatWidget() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3" aria-live="polite" aria-atomic="false">
+          <div
+            className="flex-1 space-y-3 overflow-y-auto px-4 py-3"
+            aria-live="polite"
+            aria-atomic="false"
+          >
             {messages.map((m) => (
-              <div key={m.id} className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}>
+              <div
+                key={m.id}
+                className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
+              >
                 <p
                   className={
                     m.role === 'user'
@@ -119,7 +126,10 @@ export default function ChatWidget() {
           </div>
 
           {/* Input */}
-          <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-ro-pink/10 bg-ro-surface px-3 py-2.5">
+          <form
+            onSubmit={onSubmit}
+            className="flex items-center gap-2 border-t border-ro-pink/10 bg-ro-surface px-3 py-2.5"
+          >
             <label htmlFor="chat-input" className="sr-only">
               Type a message
             </label>

@@ -1,7 +1,6 @@
 import HeroSection from '@/features/portfolio/sections/HeroSection'
 import WhatItDoesSection from '@/features/portfolio/sections/WhatItDoesSection'
 import HowItHelpsSection from '@/features/portfolio/sections/HowItHelpsSection'
-import ServicesSection from '@/features/portfolio/sections/ServicesSection'
 import CaseStudiesSection from '@/features/portfolio/sections/CaseStudiesSection'
 import AboutSection from '@/features/portfolio/sections/AboutSection'
 import ContactSection from '@/features/portfolio/sections/ContactSection'
@@ -10,11 +9,10 @@ export default function PortfolioPage() {
   return (
     <>
       {/* Product-led landing: what LifeOS is, what it does, how it helps,
-          services, flagship case study, why it exists, contact. */}
+          flagship case study, why it exists, contact. */}
       <HeroSection />
       <WhatItDoesSection />
       <HowItHelpsSection />
-      <ServicesSection />
       <CaseStudiesSection />
       <AboutSection />
       <ContactSection />
