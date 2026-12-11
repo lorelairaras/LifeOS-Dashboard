@@ -11,8 +11,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
-    // Emulate reduced motion so any transitions stay inert during tests.
-    reducedMotion: 'reduce',
+    // Emulate reduced motion so animations stay inert during tests. It must sit in contextOptions:
+    // a top-level reducedMotion key is not a Playwright option and was silently ignored.
+    contextOptions: { reducedMotion: 'reduce' },
   },
 
   projects: [

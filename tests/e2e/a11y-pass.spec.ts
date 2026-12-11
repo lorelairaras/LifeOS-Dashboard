@@ -205,7 +205,7 @@ test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', 
   // The config asks every test for reduced motion; this one needs a device that does not, or
   // the system rule would hide whether the Settings choice works.
   test.describe(() => {
-    test.use({ reducedMotion: 'no-preference' })
+    test.use({ contextOptions: { reducedMotion: 'no-preference' } })
     test('TC-A11Y-E05: Reduce motion in Settings turns animation off and is remembered', async ({
       page,
     }) => {

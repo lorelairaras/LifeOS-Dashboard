@@ -36,11 +36,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: quality
     # Microsoft's Playwright image has the browsers and their system libraries installed.
-    # Its version must match @playwright/test in package-lock.json (installing them on the
+    # Its version must match @playwright/test, pinned exactly in package.json (installing them on the
     # runner with --with-deps failed on every run).
     container:
       image: mcr.microsoft.com/playwright:v1.60.0-noble
-      options: --user 1001
+      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies
