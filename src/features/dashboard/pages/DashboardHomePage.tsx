@@ -24,6 +24,8 @@ import { isOverdue } from '@/utils/dateUtils'
 import { calculateTotals, formatCurrency, filterCurrentMonth } from '@/utils/budgetUtils'
 import { useWeeklyFocus } from '@/hooks/useWeeklyFocus'
 import { taskStatusLabel, taskStatusTone } from '@/features/tasks/taskMeta'
+import HomeWidgets from '@/features/dashboard/components/HomeWidgets'
+import type { HomeWidgetId } from '@/features/dashboard/homeLayout'
 
 function computeMomentumScore(
   tasksCompleted: number,
@@ -122,42 +124,11 @@ export default function DashboardHomePage() {
   const recentPrompts = [...prompts].sort(byUpdated).slice(0, 4)
   const activeProjectList = projects.filter((p) => p.status === 'in_progress').slice(0, 4)
 
-  return (
-    <div className="mx-auto max-w-[1100px]">
-      {/* Page header */}
-      <header className="mb-8">
-        <span
-          aria-hidden="true"
-          className="mb-3 flex h-12 w-12 items-center justify-center rounded-panel bg-mist text-accent"
-        >
-          <Sun size={26} strokeWidth={1.5} />
-        </span>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <div>
-            <h1 className="page-title">{getGreeting()}, Rory</h1>
-            <p className="mt-1.5 text-[15px] text-sec">
-              {formatTodayDate()}. <span>Your daily overview</span>
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={openCommandPalette}
-            aria-keyshortcuts="Control+K Meta+K"
-          >
-            <Search size={14} aria-hidden="true" />
-            Search
-            <kbd aria-hidden="true" className="ml-1 text-[11px] text-muted">
-              ⌘K
-            </kbd>
-          </Button>
-        </div>
-      </header>
-
-      {/* Focus callout */}
+  const blocks: Record<HomeWidgetId, React.ReactNode> = {
+    focus: (
       <Link
         to="/dashboard/today"
-        className="group mb-8 flex items-start gap-3 rounded-panel bg-sidebar px-4 py-3.5 transition-colors hover:bg-hover"
+        className="group flex items-start gap-3 rounded-panel bg-sidebar px-4 py-3.5 transition-colors hover:bg-hover"
       >
         <Leaf
           size={18}
@@ -176,9 +147,9 @@ export default function DashboardHomePage() {
           </span>
         </span>
       </Link>
-
-      {/* Property strip */}
-      <section aria-labelledby="stats-heading" className="mb-10">
+    ),
+    stats: (
+      <section aria-labelledby="stats-heading">
         <h2 id="stats-heading" className="sr-only">
           Summary statistics
         </h2>
@@ -236,129 +207,163 @@ export default function DashboardHomePage() {
           </span>
         </div>
       </section>
-
-      <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
-        {/* Recent tasks */}
-        <section aria-labelledby="recent-tasks-heading">
-          <SectionHeading id="recent-tasks-heading" title="Recent tasks" to="/dashboard/tasks" />
-          {recentTasks.length === 0 ? (
-            <p className="py-3 text-sm text-muted">No tasks yet. Add one from Tasks.</p>
-          ) : (
-            <ul role="list">
-              {recentTasks.map((task) => (
-                <li key={task.id}>
-                  <Link
-                    to="/dashboard/tasks"
-                    className="flex min-h-[40px] items-center gap-2.5 rounded px-1.5 py-1.5 hover:bg-hover"
+    ),
+    tasks: (
+      <section aria-labelledby="recent-tasks-heading">
+        <SectionHeading id="recent-tasks-heading" title="Recent tasks" to="/dashboard/tasks" />
+        {recentTasks.length === 0 ? (
+          <p className="py-3 text-sm text-muted">No tasks yet. Add one from Tasks.</p>
+        ) : (
+          <ul role="list">
+            {recentTasks.map((task) => (
+              <li key={task.id}>
+                <Link
+                  to="/dashboard/tasks"
+                  className="flex min-h-[40px] items-center gap-2.5 rounded px-1.5 py-1.5 hover:bg-hover"
+                >
+                  {task.status === 'done' ? (
+                    <CheckCircle2 size={16} className="shrink-0 text-ok" aria-hidden="true" />
+                  ) : (
+                    <Circle size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                  )}
+                  <span
+                    className={`flex-1 truncate text-sm ${task.status === 'done' ? 'text-muted line-through' : 'text-ink'}`}
                   >
-                    {task.status === 'done' ? (
-                      <CheckCircle2 size={16} className="shrink-0 text-ok" aria-hidden="true" />
-                    ) : (
-                      <Circle size={16} className="shrink-0 text-muted" aria-hidden="true" />
-                    )}
-                    <span
-                      className={`flex-1 truncate text-sm ${task.status === 'done' ? 'text-muted line-through' : 'text-ink'}`}
-                    >
-                      {task.title}
-                    </span>
-                    <span
-                      className={`shrink-0 rounded px-1.5 py-px text-xs ${taskStatusTone[task.status]}`}
-                    >
-                      {taskStatusLabel[task.status]}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* Recent prompts */}
-        <section aria-labelledby="recent-prompts-heading">
-          <SectionHeading
-            id="recent-prompts-heading"
-            title="Recent prompts"
-            to="/dashboard/prompts"
-          />
-          {recentPrompts.length === 0 ? (
-            <p className="py-3 text-sm text-muted">No prompts yet. Save one from Prompts.</p>
-          ) : (
-            <ul role="list">
-              {recentPrompts.map((prompt) => (
-                <li key={prompt.id}>
-                  <Link
-                    to="/dashboard/prompts"
-                    className="flex min-h-[40px] items-center gap-2.5 rounded px-1.5 py-1.5 hover:bg-hover"
+                    {task.title}
+                  </span>
+                  <span
+                    className={`shrink-0 rounded px-1.5 py-px text-xs ${taskStatusTone[task.status]}`}
                   >
-                    <Sparkles size={16} className="shrink-0 text-muted" aria-hidden="true" />
-                    <span className="flex-1 truncate text-sm text-ink">{prompt.title}</span>
-                    <span className="shrink-0 text-xs capitalize text-muted">
-                      {prompt.category.replace(/_/g, ' ')}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                    {taskStatusLabel[task.status]}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ),
+    prompts: (
+      <section aria-labelledby="recent-prompts-heading">
+        <SectionHeading
+          id="recent-prompts-heading"
+          title="Recent prompts"
+          to="/dashboard/prompts"
+        />
+        {recentPrompts.length === 0 ? (
+          <p className="py-3 text-sm text-muted">No prompts yet. Save one from Prompts.</p>
+        ) : (
+          <ul role="list">
+            {recentPrompts.map((prompt) => (
+              <li key={prompt.id}>
+                <Link
+                  to="/dashboard/prompts"
+                  className="flex min-h-[40px] items-center gap-2.5 rounded px-1.5 py-1.5 hover:bg-hover"
+                >
+                  <Sparkles size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                  <span className="flex-1 truncate text-sm text-ink">{prompt.title}</span>
+                  <span className="shrink-0 text-xs capitalize text-muted">
+                    {prompt.category.replace(/_/g, ' ')}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ),
+    projects: (
+      <section aria-labelledby="projects-heading">
+        <SectionHeading id="projects-heading" title="Active projects" to="/dashboard/projects" />
+        {activeProjectList.length === 0 ? (
+          <p className="py-3 text-sm text-muted">
+            Nothing in progress. Start a project from Projects.
+          </p>
+        ) : (
+          <ul role="list">
+            {activeProjectList.map((project) => (
+              <li key={project.id}>
+                <Link
+                  to="/dashboard/projects"
+                  className="flex min-h-[40px] items-center gap-2.5 rounded px-1.5 py-1.5 hover:bg-hover"
+                >
+                  <FolderKanban size={16} className="shrink-0 text-muted" aria-hidden="true" />
+                  <span className="flex-1 truncate text-sm text-ink">{project.name}</span>
+                  <span className="hidden shrink-0 text-xs text-muted sm:inline">
+                    {project.techStack.slice(0, 2).join(', ')}
+                  </span>
+                  <span className="shrink-0 rounded bg-dusk/10 px-1.5 py-px text-xs text-dusk">
+                    {PROJECT_STATUS_LABEL[project.status]}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ),
+    actions: (
+      <section aria-labelledby="quick-actions-heading">
+        <div className="mb-3 border-b border-line pb-1.5">
+          <h2 id="quick-actions-heading" className="text-sm font-semibold text-ink">
+            Quick actions
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/tasks')}>
+            <Plus size={14} aria-hidden="true" />
+            New task
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/prompts')}>
+            <Plus size={14} aria-hidden="true" />
+            New prompt
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/jobs')}>
+            <Plus size={14} aria-hidden="true" />
+            Log application
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/budget')}>
+            <Plus size={14} aria-hidden="true" />
+            Add budget entry
+          </Button>
+        </div>
+      </section>
+    ),
+  }
 
-        {/* Active projects */}
-        <section aria-labelledby="projects-heading">
-          <SectionHeading id="projects-heading" title="Active projects" to="/dashboard/projects" />
-          {activeProjectList.length === 0 ? (
-            <p className="py-3 text-sm text-muted">
-              Nothing in progress. Start a project from Projects.
+  return (
+    <div className="mx-auto max-w-[1100px]">
+      {/* Page header */}
+      <header className="mb-8">
+        <span
+          aria-hidden="true"
+          className="mb-3 flex h-12 w-12 items-center justify-center rounded-panel bg-mist text-accent"
+        >
+          <Sun size={26} strokeWidth={1.5} />
+        </span>
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div>
+            <h1 className="page-title">{getGreeting()}, Rory</h1>
+            <p className="mt-1.5 text-[15px] text-sec">
+              {formatTodayDate()}. <span>Your daily overview</span>
             </p>
-          ) : (
-            <ul role="list">
-              {activeProjectList.map((project) => (
-                <li key={project.id}>
-                  <Link
-                    to="/dashboard/projects"
-                    className="flex min-h-[40px] items-center gap-2.5 rounded px-1.5 py-1.5 hover:bg-hover"
-                  >
-                    <FolderKanban size={16} className="shrink-0 text-muted" aria-hidden="true" />
-                    <span className="flex-1 truncate text-sm text-ink">{project.name}</span>
-                    <span className="hidden shrink-0 text-xs text-muted sm:inline">
-                      {project.techStack.slice(0, 2).join(', ')}
-                    </span>
-                    <span className="shrink-0 rounded bg-dusk/10 px-1.5 py-px text-xs text-dusk">
-                      {PROJECT_STATUS_LABEL[project.status]}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={openCommandPalette}
+            aria-keyshortcuts="Control+K Meta+K"
+          >
+            <Search size={14} aria-hidden="true" />
+            Search
+            <kbd aria-hidden="true" className="ml-1 text-[11px] text-muted">
+              ⌘K
+            </kbd>
+          </Button>
+        </div>
+      </header>
 
-        {/* Quick actions */}
-        <section aria-labelledby="quick-actions-heading">
-          <div className="mb-3 border-b border-line pb-1.5">
-            <h2 id="quick-actions-heading" className="text-sm font-semibold text-ink">
-              Quick actions
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/tasks')}>
-              <Plus size={14} aria-hidden="true" />
-              New task
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/prompts')}>
-              <Plus size={14} aria-hidden="true" />
-              New prompt
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/jobs')}>
-              <Plus size={14} aria-hidden="true" />
-              Log application
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => navigate('/dashboard/budget')}>
-              <Plus size={14} aria-hidden="true" />
-              Add budget entry
-            </Button>
-          </div>
-        </section>
-      </div>
+      <HomeWidgets blocks={blocks} />
     </div>
   )
 }
