@@ -18,13 +18,21 @@ interface PageEditorProps {
   onReady?: (editor: BlockNoteEditor) => void
   /** Called on the first change the user makes (not on load or conversion). */
   onFirstEdit?: () => void
+  /** Show the page for reading only (the split-view reference pane): no editing, no saving. */
+  readOnly?: boolean
 }
 
 /**
  * The block editor for one page. Mount it with `key={page.id}`: it reads the page
  * only on mount, then owns the document until unmount (pending saves are flushed).
  */
-export default function PageEditor({ page, onSave, onReady, onFirstEdit }: PageEditorProps) {
+export default function PageEditor({
+  page,
+  onSave,
+  onReady,
+  onFirstEdit,
+  readOnly = false,
+}: PageEditorProps) {
   const { theme } = useTheme()
   const initialContent =
     Array.isArray(page.content) && page.content.length > 0
@@ -104,7 +112,8 @@ export default function PageEditor({ page, onSave, onReady, onFirstEdit }: PageE
       <BlockNoteView
         editor={editor}
         theme={theme}
-        data-testid="page-editor"
+        editable={!readOnly}
+        data-testid={readOnly ? 'reference-editor' : 'page-editor'}
         onChange={() => {
           if (converting.current) return
           if (!edited.current) {

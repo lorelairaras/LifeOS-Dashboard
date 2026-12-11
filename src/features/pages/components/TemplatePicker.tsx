@@ -9,7 +9,11 @@ interface TemplatePickerProps {
 }
 
 /** A row of page templates. Each one is a plain button that names what it creates. */
-export default function TemplatePicker({ onPick, variant = 'grid', heading = 'Start from a template' }: TemplatePickerProps) {
+export default function TemplatePicker({
+  onPick,
+  variant = 'grid',
+  heading = 'Start from a template',
+}: TemplatePickerProps) {
   const headingId = `templates-${variant}`
   if (variant === 'chips') {
     return (

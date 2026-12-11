@@ -62,9 +62,7 @@ export default function PageTree({ onNavigate }: PageTreeProps) {
     if (items.length === 0) return null
     return (
       <ul aria-label={depth === 0 ? 'Pages' : undefined} className="flex flex-col gap-px">
-        {items.map((page) => (
-          renderRow(page, depth)
-        ))}
+        {items.map((page) => renderRow(page, depth))}
       </ul>
     )
   }
@@ -76,7 +74,10 @@ export default function PageTree({ onNavigate }: PageTreeProps) {
     return (
       <li key={page.id}>
         {/* Inline style: indent depends on nesting depth (unbounded). */}
-        <div className="group flex min-h-[30px] items-center rounded pr-1 hover:bg-hover" style={{ paddingLeft: depth * 12 }}>
+        <div
+          className="group flex min-h-[30px] items-center rounded pr-1 hover:bg-hover"
+          style={{ paddingLeft: depth * 12 }}
+        >
           {hasChildren ? (
             <button
               type="button"
@@ -85,7 +86,11 @@ export default function PageTree({ onNavigate }: PageTreeProps) {
               onClick={() => toggle(page.id)}
               className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted hover:bg-line"
             >
-              <ChevronRight size={12} aria-hidden="true" className={`transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+              <ChevronRight
+                size={12}
+                aria-hidden="true"
+                className={`transition-transform ${isOpen ? 'rotate-90' : ''}`}
+              />
             </button>
           ) : (
             <span aria-hidden="true" className="w-6 shrink-0" />
