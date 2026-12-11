@@ -24,6 +24,14 @@ export default defineConfig({
       name: 'mobile-chrome',
       use: { ...devices['Pixel 5'] },
     },
+    // On request only (ALL_BROWSERS=1): Firefox and Safari's engine, for browser-specific
+    // behaviour such as drag and drop (LIFE-A11Y-001). Kept out of the default run for speed.
+    ...(process.env.ALL_BROWSERS
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        ]
+      : []),
   ],
 
   // Spin up Vite dev server before running tests

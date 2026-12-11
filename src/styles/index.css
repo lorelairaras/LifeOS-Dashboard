@@ -50,6 +50,8 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      /* Run once: a looping spinner at this speed would jump to a new angle every frame. */
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -60,6 +62,7 @@
   html[data-motion='reduced'] *::before,
   html[data-motion='reduced'] *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

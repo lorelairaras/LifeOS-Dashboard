@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { GripVertical } from 'lucide-react'
 
 export interface BoardGroup {
@@ -54,7 +55,7 @@ export default function BoardView<T>({
   useEffect(() => {
     if (!focusAfterMove) return
     rootRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-move-for="${CSS.escape(focusAfterMove)}"]`)
+      ?.querySelector<HTMLElement>(`[data-move-for="${CSS.escape(focusAfterMove)}"]`)
       ?.focus()
     setFocusAfterMove(null)
   }, [focusAfterMove, items])
@@ -190,7 +191,7 @@ function MoveButton({
   onOpenChange: (open: boolean) => void
   onMove: (groupId: string) => void
 }) {
-  const buttonRef = useRef<HTMLButtonElement>(null)
+  const buttonRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   const targets = groups.filter((g) => g.id !== current.id)
@@ -203,9 +204,11 @@ function MoveButton({
   const place = useCallback(() => {
     const box = buttonRef.current?.getBoundingClientRect()
     if (!box) return
+    // The card has scrolled out of view: close rather than leave the list floating on its own.
+    if (box.bottom < 0 || box.top > window.innerHeight) return onOpenChangeRef.current(false)
     const width = 208
     setPos({
-      top: Math.max(8, Math.min(box.bottom + 4, window.innerHeight - listHeight)),
+      top: Math.max(8, Math.min(box.bottom + 4, window.innerHeight - listHeight - 8)),
       left: Math.max(8, Math.min(box.left, window.innerWidth - width - 8)),
     })
   }, [listHeight])
@@ -235,7 +238,7 @@ function MoveButton({
         onOpenChangeRef.current(false)
       }
     }
-    // Follow the button when the page or the board scrolls, rather than closing.
+    // Follow the button when the page or the board scrolls.
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
@@ -254,7 +257,8 @@ function MoveButton({
       e.stopPropagation()
       close(true)
     } else if (e.key === 'Tab') {
-      close(false)
+      // Back to the handle first, so Tab continues from the card, not from the top of the page.
+      close(true)
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault()
       const step = e.key === 'ArrowDown' ? 1 : -1
@@ -267,9 +271,12 @@ function MoveButton({
 
   return (
     <>
-      <button
+      {/* A div with button behaviour, not a <button>: Firefox does not start a drag from a
+          <button>, and this handle must both drag and open the list. */}
+      <div
         ref={buttonRef}
-        type="button"
+        role="button"
+        tabIndex={0}
         data-drag-handle
         data-move-for={id}
         aria-label={`Move ${name} (now in ${current.label})`}
@@ -277,37 +284,48 @@ function MoveButton({
         aria-expanded={open}
         title="Drag to another column, or press to choose one"
         onClick={toggle}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            toggle()
+          }
+        }}
         className="flex w-6 shrink-0 cursor-grab items-center justify-center rounded text-muted/70 hover:bg-hover hover:text-sec focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing"
       >
         <GripVertical size={14} aria-hidden="true" className="pointer-events-none" />
-      </button>
-      {open && pos && (
-        <div
-          ref={menuRef}
-          role="menu"
-          aria-label={`Move ${name} to`}
-          onKeyDown={onMenuKey}
-          // Inline style needed: the position comes from the button's place on screen.
-          style={{ top: pos.top, left: pos.left }}
-          className="fixed z-[55] w-52 rounded-panel border border-line bg-card p-1 shadow-lg"
-        >
-          <p className="px-2 pb-1 pt-1.5 text-xs text-muted" aria-hidden="true">
-            Move to
-          </p>
-          {targets.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              onClick={() => onMove(g.id)}
-              className="flex min-h-[36px] w-full items-center rounded px-2 text-left text-sm text-ink hover:bg-hover focus:bg-hover focus:outline-none"
-            >
-              {g.label}
-            </button>
-          ))}
-        </div>
-      )}
+      </div>
+      {open &&
+        pos &&
+        // Rendered at the page root: inside the draggable card, pressing an item could start a
+        // drag of the whole card.
+        createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label={`Move ${name} to`}
+            onKeyDown={onMenuKey}
+            // Inline style needed: the position comes from the button's place on screen.
+            style={{ top: pos.top, left: pos.left }}
+            className="fixed z-[55] w-52 rounded-panel border border-line bg-card p-1 shadow-lg"
+          >
+            <p className="px-2 pb-1 pt-1.5 text-xs text-muted" aria-hidden="true">
+              Move to
+            </p>
+            {targets.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                onClick={() => onMove(g.id)}
+                className="flex min-h-[36px] w-full items-center rounded px-2 text-left text-sm text-ink hover:bg-hover focus:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              >
+                {g.label}
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
     </>
   )
 }

@@ -138,8 +138,36 @@ test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', 
     await expect(menu).toHaveCount(0)
     await expect(handle).toBeFocused()
 
-    // Arrow keys choose a column; Enter moves the card there.
+    // Arrow keys, End and Home move through the columns and wrap; the open list passes axe.
     await page.keyboard.press('Enter')
+    const items = menu.getByRole('menuitem')
+    const count = await items.count()
+    expect(count).toBeGreaterThan(1)
+    await page.keyboard.press('ArrowDown')
+    await expect(items.nth(1)).toBeFocused()
+    await page.keyboard.press('End')
+    await expect(items.nth(count - 1)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(items.first()).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(items.nth(count - 1)).toBeFocused()
+    const axe = await new AxeBuilder({ page })
+      .include('[role="menu"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(axe.violations.map((v) => v.id)).toEqual([])
+
+    // Tab closes the list and continues from the card, not from the top of the page.
+    await page.keyboard.press('Tab')
+    await expect(menu).toHaveCount(0)
+    const inCard = await page.evaluate(
+      () => document.activeElement?.closest('li')?.textContent?.length ?? 0
+    )
+    expect(inCard).toBeGreaterThan(0)
+
+    // A click on the handle opens the same list.
+    await handle.click()
+    await expect(menu).toBeVisible()
     await page.keyboard.press('Home')
     await expect(menu.getByRole('menuitem', { name: 'In progress' })).toBeFocused()
     await page.keyboard.press('Enter')
@@ -151,32 +179,40 @@ test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', 
     await expect(page.getByRole('status').getByText('Moved to In progress')).toBeVisible()
   })
 
-  test('TC-A11Y-E05: Reduce motion in Settings turns animation off and is remembered', async ({
-    page,
-  }) => {
-    await page.goto('/dashboard/settings')
-    const group = page.getByRole('radiogroup', { name: 'Motion' })
-    await expect(group.getByRole('radio', { name: /Match device/ })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
-    await group.getByRole('radio', { name: /Reduce motion/ }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-    const duration = () =>
-      page.evaluate(
-        () => getComputedStyle(document.querySelector('main button') as Element).transitionDuration
+  // The config asks every test for reduced motion; this one needs a device that does not, or
+  // the system rule would hide whether the Settings choice works.
+  test.describe(() => {
+    test.use({ reducedMotion: 'no-preference' })
+    test('TC-A11Y-E05: Reduce motion in Settings turns animation off and is remembered', async ({
+      page,
+    }) => {
+      await page.goto('/dashboard/settings')
+      const group = page.getByRole('radiogroup', { name: 'Motion' })
+      const duration = () =>
+        page.evaluate(
+          () =>
+            getComputedStyle(document.querySelector('[role="radio"]') as Element).transitionDuration
+        )
+      await expect(group.getByRole('radio', { name: /Match device/ })).toHaveAttribute(
+        'aria-checked',
+        'true'
       )
-    expect(await duration()).toBe('1e-05s')
+      // The device does not ask for reduced motion here (see test.use), so buttons animate.
+      expect(await duration()).not.toBe('1e-05s')
+      await group.getByRole('radio', { name: /Reduce motion/ }).click()
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+      expect(await duration()).toBe('1e-05s')
 
-    await page.reload()
-    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-    await expect(group.getByRole('radio', { name: /Reduce motion/ })).toHaveAttribute(
-      'aria-checked',
-      'true'
-    )
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+      await expect(group.getByRole('radio', { name: /Reduce motion/ })).toHaveAttribute(
+        'aria-checked',
+        'true'
+      )
 
-    await group.getByRole('radio', { name: /Match device/ }).click()
-    await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'reduced')
-    expect(await duration()).not.toBe('1e-05s')
+      await group.getByRole('radio', { name: /Match device/ }).click()
+      await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'reduced')
+      expect(await duration()).not.toBe('1e-05s')
+    })
   })
 })
