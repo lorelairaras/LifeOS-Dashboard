@@ -9,10 +9,13 @@ import {
   RotateCcw,
   Sparkles,
   Pause,
+  House,
+  History,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { useTheme, useColorTheme } from '@/hooks/useTheme'
 import { useMotion, type MotionChoice } from '@/hooks/useMotion'
+import { useStartPage, type StartChoice } from '@/hooks/useStartPage'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 import {
   colorThemes,
@@ -199,6 +202,7 @@ export default function SettingsPage() {
 
       <AppearanceSection />
 
+      <StartSection />
       <SidebarSection />
 
       <LocalDataSection />
@@ -386,6 +390,45 @@ const TOGGLEABLE_MODULES = [
 ]
 
 /** Show or hide modules in the sidebar, so it only lists what this person uses. */
+const startChoices: Choice<StartChoice>[] = [
+  {
+    id: 'home',
+    label: 'Home',
+    description: 'Open on the home page every time',
+    icon: House,
+  },
+  {
+    id: 'last',
+    label: 'Where I left off',
+    description: 'Open the last page you had open on this device',
+    icon: History,
+  },
+]
+
+function StartSection() {
+  const { start, setStart } = useStartPage()
+  return (
+    <section aria-labelledby="settings-start" className="mb-10">
+      <h2
+        id="settings-start"
+        className="mb-1 border-b border-line pb-1.5 text-sm font-semibold text-ink"
+      >
+        When LifeOS opens
+      </h2>
+      <p className="mb-4 mt-2 max-w-lg text-sm text-sec">
+        Scroll position and open records are always kept when you go back to a page.
+      </p>
+      <ChoiceCards
+        label="When LifeOS opens"
+        choices={startChoices}
+        value={start}
+        onChange={setStart}
+        columns="sm:grid-cols-2"
+      />
+    </section>
+  )
+}
+
 function SidebarSection() {
   const { hidden, setHidden } = useHiddenModules()
   return (
