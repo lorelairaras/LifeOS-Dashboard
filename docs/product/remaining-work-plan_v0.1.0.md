@@ -67,7 +67,7 @@ Reason for the order: Focus mode is useful every day and needs nothing new. Link
 |---|---|
 | FR-LINK-01 | A "Linked" section on each record's detail view lists its links, grouped by type, each opening the record. |
 | FR-LINK-02 | "Add link" searches all records by title (reusing the command menu search) and adds the link. "Remove" deletes it. |
-| FR-LINK-03 | Links are stored once, as pairs, in their own store (`lifeos-links-v1`). Both records show the link; neither record's own data changes. |
+| FR-LINK-03 | Links are stored once, as pairs, in their own list (`record-links`, added to `DEMO_LISTS` in `src/lib/demoStore.ts` so backups include it; distinct from the Link Library's `links`). Both records show the link; neither record's own data changes. |
 | FR-LINK-04 | Deleting a record removes its links; Undo restores them. |
 | FR-LINK-05 | Backup export and import include links. Links to records that no longer exist are dropped on import and counted in the import summary. |
 | FR-LINK-06 | Typing `[[` in a page offers the same search and inserts a link to the record. |
@@ -126,7 +126,7 @@ Reason for the order: Focus mode is useful every day and needs nothing new. Link
 | FR-ROOM-01 | Off by default; turned on in Settings. When on, it is a tab on Home beside the usual blocks. |
 | FR-ROOM-02 | One SVG illustration that follows the colour theme. Each object is a real link with a visible label on hover and focus, and a text list of the same links below. |
 | FR-ROOM-03 | Works with keyboard and screen reader in the same order as the text list. |
-| FR-ROOM-04 | No motion beyond a short focus highlight; respects reduced motion. |
+| FR-ROOM-04 | No motion beyond a focus highlight of 200 ms or less; none at all with reduced motion. |
 
 **Entry criteria:** steps 1–4 have been in use for at least four weeks. The artwork needs the owner's approval of style before building.
 
@@ -144,10 +144,14 @@ Each item gets its own spec and branch when its turn comes. Statuses here replac
 | ID | Item | Status | Next action |
 |---|---|---|---|
 | LP-01 | Show the real product in the landing hero | Not started | After step 1: reuse the landing views demo pattern with sample data. |
-| VT-04 | Collections as covers (Library) | Partial | Shelves already use covers; give Library the same card option. Small; can go any time. |
-| VT-05 / R4 | Career Hub and Learning Academy (learning paths, STAR stories, resume versions) | Planned | After step 3, since it relies on links. Needs a design discussion. |
-| R5 / BL-05 | Project studio and goals linked to projects and tasks | Planned | After step 2. |
-| R6 / BL-04, BL-06 | Journal and mood; subscriptions in Budget; routines | Planned | Independent; small items. |
+| VT-04 | Collections as covers (Shelves and Library) | Partial | Shelves use a card grid without cover images; Library is a list. Add an optional cover image to shelf cards and a card view to Library. Small; can go any time. |
+| R3 | Favourites and recently opened | Planned | With step 2: star any record; a "Recent" list in the command menu and on Home. Small. |
+| R3 | Sidebar groups Work / Growth / Life / Knowledge | Planned | The sidebar today groups Work / Life / Reflect / More. Regroup after step 2, when Pages, Links map and Board need a home. Owner confirms the group names. |
+| UX-07 | Reorder pages by dragging, with a keyboard alternative | Backlog | Board cards already support this; pages use a "Move to" action only. Small. |
+| UX-13 | Resize Home blocks | Dropped | Blocks already adapt to the screen width; left out in LIFE-HOME-001. Revisit only if asked. |
+| VT-05 / R4 | Career Hub and Learning Academy: experience ledger, STAR story bank, resume versions, job comparison, learning paths with six mastery levels | Planned | After step 3, since it relies on links. Needs a design discussion. |
+| R5 / BL-05 | Project studio (brief, MVP, risks, decisions, milestones) and goals linked to projects and tasks | Planned | After step 2. |
+| R6 / BL-04, BL-06 | Journal and mood; budget goals and subscriptions (recurring costs); routines; life admin (renewals, documents, appointments) | Planned | Independent; small items, one spec each. |
 | BL-01 | Install and offline (Progressive Web App) | Next suggested | Independent; can go any time. |
 | BL-03 | Password-protected backups and a backup reminder | Backlog | Independent. Uses the browser's built-in Web Crypto (free). |
 | BL-07 | Flashcards with spaced repetition | Backlog | Part of R4. |
@@ -156,7 +160,7 @@ Each item gets its own spec and branch when its turn comes. Statuses here replac
 | R7 | Optional AI | Later | Only after the data is reliable; never required. |
 | R8 | Continuous improvement | Ongoing | Driven by real use. |
 
-Planning prompts from earlier phases (`product/phase-25-improvement-meta-prompt_v0.1.0.md` and the other meta prompts) are historical. Anything still open from them is covered by this table.
+Planning prompts from earlier phases (`archive/product/phase-25-improvement-meta-prompt_v0.1.0.md` and the other meta prompts in `docs/archive/product/`) are historical. Anything still open from them is covered by this table.
 
 ## 6. Checks owed on merged work
 
@@ -189,7 +193,7 @@ Planning prompts from earlier phases (`product/phase-25-improvement-meta-prompt_
 
 | Document | Standard followed | Can be generated without approval? |
 |---|---|---|
-| Feature specs for steps 1–3 | Owner's Confluence spec order; WCAG 2.2 | Yes, drafted; owner reviews scope |
+| Feature specs for steps 1–3 | The feature spec template used by existing specs (for example `requirements/features/home-layout_v0.1.0.md`); WCAG 2.2 | Yes, drafted; owner reviews scope |
 | DEC-034 Board library decision | ISO 27001 A.5.19 | Draft yes; owner approves |
 | QA log, bug log, document index entries | ISO 9001 7.5 document control | Yes |
 | Art direction for the home view | — | No; owner decides |
@@ -198,4 +202,4 @@ Planning prompts from earlier phases (`product/phase-25-improvement-meta-prompt_
 
 | Version | Date | Change |
 |---|---|---|
-| v0.1.0 | 2026-12-11 | Created: plan for Focus mode, links, Links map, Board, home view; consolidated backlog; owed checks; owner decisions. |
+| v0.1.0 | 2026-12-11 | Created: plan for Focus mode, links, Links map, Board, home view; consolidated backlog (including favourites, recents, sidebar groups, page reordering, dropped block resizing); owed checks; owner decisions. Independent review fixes applied before merge. |

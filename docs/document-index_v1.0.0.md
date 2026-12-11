@@ -17,6 +17,7 @@
 - **Versions:** a change creates a new file with a higher version number (MAJOR.MINOR.PATCH). The previous version moves to `docs/archive/` with the same path. Nothing is deleted.
 - **Changelog:** every document ends with one.
 - **IDs:** requirements, tests and bugs have unique IDs (FR-, TC-, BUG-). Entry numbers below are stable and are not reused.
+- **Status column:** shows the current state. A file's own header may show the status it had when it was last edited (early specs say "Draft" though the feature is built).
 
 ---
 
@@ -62,7 +63,7 @@
 | 17 | Job Tracker | `docs/requirements/features/job-tracker_v0.1.0.md` | Built | v0.1.0 |
 | 18 | Budget | `docs/requirements/features/budget-tracker_v0.1.0.md` | Built | v0.1.0 |
 | 19 | Projects | `docs/requirements/features/projects_v0.1.0.md` | Built | v0.1.0 |
-| 50 | LifeOS Product Landing (Services part replaced by entry 68) | `docs/requirements/features/lifeos-product-landing_v0.1.1.md` | Built, partly superseded | v0.1.1 |
+| 50 | LifeOS Product Landing (Services part replaced by entry 68) | `docs/requirements/features/lifeos-product-landing_v0.1.2.md` | Built, partly superseded | v0.1.2 |
 | 52 | LIFE-IMPORT-001 Markdown Folder Import | `docs/requirements/features/markdown-folder-import_v0.1.0.md` | Built | v0.1.0 |
 | 53 | LIFE-INBOX-001 Quick Capture | `docs/requirements/features/quick-capture_v0.1.0.md` | Built | v0.1.0 |
 | 54 | LIFE-FOOD-001 Food Tracker | `docs/requirements/features/food-tracker_v0.1.1.md` | Built | v0.1.1 |
@@ -140,7 +141,7 @@
 | # | Document | Path | Status | Version |
 |---|---|---|---|---|
 | 41 | Deployment Plan | `docs/deployment/deployment-plan_v0.2.0.md` | Active | v0.2.0 |
-| 70 | GitHub Pages Deployment Guide | `docs/deployment/github-pages-deployment-guide_v0.1.0.md` | Active | v0.1.0 |
+| 70 | GitHub Pages Deployment Guide | `docs/deployment/github-pages-deployment-guide_v0.1.1.md` | Active | v0.1.1 |
 
 ## Security (`docs/security/`)
 
@@ -188,8 +189,8 @@ Older versions of every document above, plus these documents that later decision
 ## Changelog
 
 | Version | Date | Change |
-| v1.0.0 | 2026-12-11 | Structural overhaul: superseded versions and replaced documents moved to `docs/archive/`; index rebuilt with one row per current document and an Archive section. Added the remaining work plan (69), the GitHub Pages guide (70, previously missing) and the Phase 25 prompt (71). Fixed: design system path (v0.2.0 never existed), stale version cells, duplicate entry numbers 48 and 49 (archived prompts renumbered 72 and 73; week planner 74). Roadmap v0.4.0, design direction v0.1.9, QA log v0.46.0. |
 |---|---|---|
+| v1.0.0 | 2026-12-11 | Structural overhaul: superseded versions and replaced documents moved to `docs/archive/`; index rebuilt with one row per current document and an Archive section. Added the remaining work plan (69), the GitHub Pages guide (70, previously missing) and the Phase 25 prompt (71). Fixed: design system path (v0.2.0 never existed), stale version cells, duplicate entry numbers 48 and 49 (archived prompts renumbered 72 and 73; week planner 74). Roadmap v0.4.0, design direction v0.1.9, QA log v0.46.0, GitHub Pages guide v0.1.1 (Supabase and Vercel references removed), landing spec v0.1.2. |
 | v0.40.0 | 2026-12-11 | LIFE-LANDING-001 spec (68); landing spec v0.1.1 (Services superseded); QA log v0.45.0, bug log v0.21.0. |
 | v0.39.0 | 2026-12-11 | LIFE-HOME-001 spec (67); QA log v0.44.0, bug log v0.20.0, design direction v0.1.8, component guide v0.13.0. |
 | v0.38.0 | 2026-12-11 | LIFE-SPLIT-001 spec (66); QA log v0.43.0, bug log v0.19.0, design direction v0.1.7, component guide v0.12.0. |

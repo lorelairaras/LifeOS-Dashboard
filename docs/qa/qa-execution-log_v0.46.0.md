@@ -4,14 +4,9 @@
 **Date:** 2026-12-11
 **Author:** Rory (logged by Claude)
 **Status:** Active
-**Supersedes:** qa-execution-log_v0.36.0.md
+**Supersedes:** qa-execution-log_v0.45.0.md (in `docs/archive/qa/`)
 
-> Scope:
-> - Frontend only: Supabase, auth and Vercel removed; every module saves to browser storage.
-> - Interactivity: undo toasts, keyboard shortcuts dialog, board drag and drop.
-> - Landing: before/after comparison, module accordion, hero pointer tilt.
->
-> Branch: `chore/frontend-only`.
+> Newest phase first. Each phase lists its gates, new tests and what was not verified.
 
 ---
 
@@ -27,9 +22,13 @@
 | Every index path exists; every current document is listed | Pass (scripted check) |
 | Paths to `docs/` in code, tests, README and workflows | All resolve |
 | Unmerged remote branch `docs/phase-25-meta-prompt` | Merged; its prompt archived |
-| TypeScript, ESLint, unit tests, build | See gate table below |
+| TypeScript | 0 errors |
+| ESLint | Pass, 0 warnings |
+| Unit (Vitest) | 696 passed |
+| Build | Pass |
+| E2E (chromium + mobile, 378 listed) | 348 passed, 0 failed, 30 skipped by design |
 
-Plan: `product/remaining-work-plan_v0.1.0.md` lists every open item. A separate review agent checked the plan and the reorganization.
+Plan: `product/remaining-work-plan_v0.1.0.md` lists every open item. A separate review agent checked the plan and the reorganization: file moves, index paths and code claims passed; it found plan gaps (favourites, recents, sidebar groups, R4 and R6 details, page reordering, block resizing), a store name clash, an inaccurate "covers" claim, a broken index table, and three links into the archive. All fixed before merge.
 
 ## Phase 45 — Landing page update (LIFE-LANDING-001)
 
