@@ -11,7 +11,7 @@ export default function HeroSection() {
   return (
     <section id="hero" aria-labelledby="hero-heading" className="scroll-mt-14 overflow-hidden bg-paper">
       <div className="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pb-24 sm:pt-24">
-        <div className="max-w-3xl motion-safe:animate-fade-in">
+        <div className="max-w-3xl motion-on:animate-fade-in">
           <h1
             id="hero-heading"
             className="font-display text-[2.6rem] font-medium leading-[1.04] tracking-[-0.02em] text-ink sm:text-6xl lg:text-[4.4rem]"
@@ -39,7 +39,7 @@ export default function HeroSection() {
           </p>
         </div>
 
-        <div className="relative mt-14 sm:mt-20 motion-safe:animate-fade-in">
+        <div className="relative mt-14 sm:mt-20 motion-on:animate-fade-in">
           {/* A mist field behind the window gives the screenshot a ground without a gradient wash. */}
           <div aria-hidden="true" className="absolute -inset-x-5 -bottom-8 top-10 rounded-panel bg-mist/60 sm:-inset-x-10" />
           <TiltOnPointer className="relative">

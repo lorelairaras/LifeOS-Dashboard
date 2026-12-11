@@ -17,14 +17,14 @@ export default function ContactSection() {
       title="Want something like this built?"
       lede="Open to freelance work and collaboration. Send a line about what you need and what it should do."
     >
-      <ul className="grid gap-3 sm:grid-cols-3" role="list">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="list">
         {contactLinks.map((link) => (
-          <li key={link.label}>
+          <li key={link.label} className="min-w-0">
             <a
               href={link.href}
               target={link.external ? '_blank' : undefined}
               rel={link.external ? 'noopener noreferrer' : undefined}
-              className="flex items-center gap-3 rounded-panel border border-line bg-card px-4 py-4 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-sage/50 motion-reduce:hover:translate-y-0"
+              className="flex items-center gap-3 rounded-panel border border-line bg-card px-4 py-4 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-sage/50 motion-off:hover:translate-y-0"
             >
               <link.icon size={18} strokeWidth={1.75} className="shrink-0 text-sage" aria-hidden="true" />
               <span className="min-w-0">

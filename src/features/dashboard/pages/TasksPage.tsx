@@ -394,6 +394,7 @@ export default function TasksPage() {
                 }))}
                 getGroup={(t) => t.status}
                 getId={(t) => t.id}
+                getLabel={(t) => t.title}
                 renderCard={renderCard}
                 onMoveToGroup={(id, group) => {
                   const task = tasks.find((t) => t.id === id)

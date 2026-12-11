@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '@/hooks/useMotion'
 import { useRef, useCallback } from 'react'
 
 interface Card3DProps {
@@ -8,20 +9,17 @@ interface Card3DProps {
 
 export default function Card3D({ children, className, intensity = 10 }: Card3DProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const prefersReducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reducedMotion = prefersReducedMotion()
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
-      if (prefersReducedMotion || !ref.current) return
+      if (reducedMotion || !ref.current) return
       const rect = ref.current.getBoundingClientRect()
       const x = (e.clientX - rect.left) / rect.width - 0.5
       const y = (e.clientY - rect.top) / rect.height - 0.5
-      ref.current.style.transform =
-        `perspective(800px) rotateY(${x * intensity}deg) rotateX(${y * -intensity}deg) scale(1.02)`
+      ref.current.style.transform = `perspective(800px) rotateY(${x * intensity}deg) rotateX(${y * -intensity}deg) scale(1.02)`
     },
-    [prefersReducedMotion, intensity],
+    [reducedMotion, intensity]
   )
 
   const handleMouseLeave = useCallback(() => {

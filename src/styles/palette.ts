@@ -43,7 +43,7 @@ export const palette: Record<ThemeName, Record<TokenName, string>> = {
     accent: '#56684F', // Sage, deepened for AA text contrast
     'accent-hover': '#475840',
     'on-accent': '#FFFFFF',
-    rose: '#825E6C', // Rose, deepened for AA text contrast
+    rose: '#76525F', // Rose, deepened for AA text contrast on tinted tags (LIFE-A11Y-001)
     dusk: '#51667A',
     ochre: '#80602A',
     ok: '#3F6B46',

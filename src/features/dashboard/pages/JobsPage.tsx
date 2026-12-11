@@ -352,6 +352,7 @@ export default function JobsPage() {
                 }))}
                 getGroup={(j) => j.status}
                 getId={(j) => j.id}
+                getLabel={(j) => `${j.company}, ${j.role}`}
                 renderCard={renderCard}
                 onMoveToGroup={(id, group) => {
                   const job = jobs.find((j) => j.id === id)

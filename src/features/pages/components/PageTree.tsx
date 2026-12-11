@@ -83,12 +83,12 @@ export default function PageTree({ onNavigate }: PageTreeProps) {
               aria-expanded={isOpen}
               aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
               onClick={() => toggle(page.id)}
-              className="flex h-6 w-5 shrink-0 items-center justify-center rounded text-muted hover:bg-line"
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted hover:bg-line"
             >
               <ChevronRight size={12} aria-hidden="true" className={`transition-transform ${isOpen ? 'rotate-90' : ''}`} />
             </button>
           ) : (
-            <span aria-hidden="true" className="w-5 shrink-0" />
+            <span aria-hidden="true" className="w-6 shrink-0" />
           )}
           <NavLink
             to={`/dashboard/pages/${page.id}`}

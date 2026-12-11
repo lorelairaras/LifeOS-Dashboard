@@ -143,11 +143,13 @@ export default function DashboardHomePage() {
             variant="secondary"
             size="sm"
             onClick={openCommandPalette}
-            aria-label="Search (⌘K)"
+            aria-keyshortcuts="Control+K Meta+K"
           >
             <Search size={14} aria-hidden="true" />
             Search
-            <kbd className="ml-1 text-[11px] text-muted">⌘K</kbd>
+            <kbd aria-hidden="true" className="ml-1 text-[11px] text-muted">
+              ⌘K
+            </kbd>
           </Button>
         </div>
       </header>

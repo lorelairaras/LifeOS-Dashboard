@@ -35,7 +35,7 @@ test.describe('Food', () => {
       .getByRole('listitem')
       .filter({ hasText: 'Khao soi' })
     await expect(card.getByText(/want-to-try list since/)).toBeVisible()
-    await card.getByRole('button', { name: 'Log Khao soi as a meal' }).click()
+    await card.getByRole('button', { name: 'Log it: Khao soi' }).click()
     const dialog = page.getByRole('dialog', { name: 'Log a meal' })
     await expect(dialog.getByLabel('What you ate')).toHaveValue('Khao soi')
     await dialog.getByRole('button', { name: 'Log meal' }).click()

@@ -1,7 +1,18 @@
 import { useRef, useState } from 'react'
-import { Settings, Sun, Moon, Download, Upload, Eraser, RotateCcw } from 'lucide-react'
+import {
+  Settings,
+  Sun,
+  Moon,
+  Download,
+  Upload,
+  Eraser,
+  RotateCcw,
+  Sparkles,
+  Pause,
+} from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { useTheme, useColorTheme } from '@/hooks/useTheme'
+import { useMotion, type MotionChoice } from '@/hooks/useMotion'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 import {
   colorThemes,
@@ -26,7 +37,8 @@ interface Choice<T extends string> {
   label: string
   description: string
   icon?: React.ElementType
-  swatch: string[]
+  /** Colour preview; left out for choices that are not about colour. */
+  swatch?: string[]
 }
 
 /** A radio group of preview cards (used for mode and colour theme). */
@@ -65,15 +77,17 @@ function ChoiceCards<T extends string>({
               checked ? 'border-accent bg-mist/60' : 'border-line bg-card hover:bg-hover'
             }`}
           >
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-14 shrink-0 overflow-hidden rounded border border-line"
-            >
-              {swatch.map((c, i) => (
-                // Inline style needed: preview colours of a theme that may not be active.
-                <span key={i} className="flex-1" style={{ backgroundColor: c }} />
-              ))}
-            </span>
+            {swatch && (
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-14 shrink-0 overflow-hidden rounded border border-line"
+              >
+                {swatch.map((c, i) => (
+                  // Inline style needed: preview colours of a theme that may not be active.
+                  <span key={i} className="flex-1" style={{ backgroundColor: c }} />
+                ))}
+              </span>
+            )}
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
                 {Icon && <Icon size={14} aria-hidden="true" />}
@@ -92,9 +106,25 @@ function ChoiceCards<T extends string>({
   )
 }
 
+const motionChoices: Choice<MotionChoice>[] = [
+  {
+    id: 'system',
+    label: 'Match device',
+    description: 'Follow the reduced-motion setting of this device',
+    icon: Sparkles,
+  },
+  {
+    id: 'reduced',
+    label: 'Reduce motion',
+    description: 'Turn off animations and moving effects in LifeOS',
+    icon: Pause,
+  },
+]
+
 function AppearanceSection() {
   const { theme, setTheme } = useTheme()
   const { color, setColor } = useColorTheme()
+  const { motion, setMotion } = useMotion()
 
   const modes: Choice<ThemeName>[] = [
     {
@@ -128,7 +158,8 @@ function AppearanceSection() {
         Appearance
       </h2>
       <p className="mb-4 mt-2 text-sm text-sec">
-        Pick light or dark, then a colour theme. LifeOS remembers both on this device.
+        Pick light or dark, a colour theme and how much movement you want. LifeOS remembers these on
+        this device.
       </p>
       <ChoiceCards
         label="Mode"
@@ -144,6 +175,14 @@ function AppearanceSection() {
         value={color}
         onChange={setColor}
         columns="sm:grid-cols-2 lg:grid-cols-3"
+      />
+      <h3 className="mb-2 mt-6 text-sm font-medium text-ink">Motion</h3>
+      <ChoiceCards
+        label="Motion"
+        choices={motionChoices}
+        value={motion}
+        onChange={setMotion}
+        columns="sm:grid-cols-2"
       />
     </section>
   )

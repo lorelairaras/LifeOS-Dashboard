@@ -40,7 +40,7 @@ export default function PageLoading({ fullScreen = false }: PageLoadingProps) {
             <LoaderCircle
               size={16}
               aria-hidden="true"
-              className="animate-spin motion-reduce:animate-none"
+              className="animate-spin motion-off:animate-none"
             />
             Loading page…
           </span>
