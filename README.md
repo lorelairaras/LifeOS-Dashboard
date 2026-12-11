@@ -49,18 +49,18 @@ Working faster:
 
 All tools are free.
 
-| Layer            | Tool                                                    |
-| ---------------- | ------------------------------------------------------- |
-| Framework        | React 18 + Vite + TypeScript (strict)                   |
-| Styling          | Tailwind CSS                                            |
-| Routing          | React Router v6 (dashboard pages lazy-loaded)           |
-| Page editor      | BlockNote                                               |
-| Storage          | Browser localStorage (no server, no database)           |
-| Icons            | lucide-react                                            |
-| Unit tests       | Vitest                                                  |
-| End-to-end tests | Playwright (desktop Chromium and a Pixel 5 phone)       |
-| Code quality     | ESLint + Prettier                                       |
-| CI and hosting   | GitHub Actions, deploying to GitHub Pages               |
+| Layer            | Tool                                              |
+| ---------------- | ------------------------------------------------- |
+| Framework        | React 18 + Vite + TypeScript (strict)             |
+| Styling          | Tailwind CSS                                      |
+| Routing          | React Router v6 (dashboard pages lazy-loaded)     |
+| Page editor      | BlockNote                                         |
+| Storage          | Browser localStorage (no server, no database)     |
+| Icons            | lucide-react                                      |
+| Unit tests       | Vitest                                            |
+| End-to-end tests | Playwright (desktop Chromium and a Pixel 5 phone) |
+| Code quality     | ESLint + Prettier                                 |
+| CI and hosting   | GitHub Actions, deploying to GitHub Pages         |
 
 ---
 
@@ -129,7 +129,7 @@ docs/             Product, requirements, architecture, UI/UX, QA, deployment
 
 ## Documentation
 
-Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v0.25.0.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older documents about Supabase and Vercel are kept for history and marked as superseded in the index.
+Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.0.0.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.1.0.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
 
 ## Contributing
 
@@ -143,8 +143,9 @@ No license has been chosen yet, and the repo has no `LICENSE` file. Until one is
 
 ## Changelog
 
-| Version | Date       | Change                                                                                                                                                                                       |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version | Date       | Change                                                                                                                                                                                        |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v2.0.1  | 2026-12-11 | Documentation section points to document index v1.0.0, the remaining work plan and the archive.                                                                                               |
 | v2.0.0  | 2026-12-10 | Rewrite for the frontend-only app: browser storage instead of Supabase, no sign-up, GitHub Pages only (Vercel removed), Pages module, undo, shortcuts, board drag and drop, current structure |
-| v1.0.0  | 2026-12-10 | Full rewrite: 11 modules, Supabase auth, GitHub Pages live demo, updated contact, fixed clone URL                                                                                              |
-| v0.2.0  | 2026-06-03 | Phases 0–9 complete                                                                                                                                                                          |
+| v1.0.0  | 2026-12-10 | Full rewrite: 11 modules, Supabase auth, GitHub Pages live demo, updated contact, fixed clone URL                                                                                             |
+| v0.2.0  | 2026-06-03 | Phases 0–9 complete                                                                                                                                                                           |
