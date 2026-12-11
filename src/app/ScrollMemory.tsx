@@ -48,7 +48,11 @@ export function ScrollMemoryRecorder() {
       if (recordingFor !== null) save(recordingFor, window.scrollY)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      // Pages outside the workspace keep the browser's own behaviour.
+      if ('scrollRestoration' in history) history.scrollRestoration = 'auto'
+    }
   }, [])
   return null
 }
@@ -61,14 +65,28 @@ export function ScrollMemoryRecorder() {
 export function ScrollMemoryRestorer() {
   const { pathname, key } = useLocation()
   const type = useNavigationType()
-  const lastPath = useRef<string | null>(null)
+  // The last move handled. The same move can run twice (React's development checks, a page
+  // shown again after loading): a finished one is not repeated, an interrupted one is redone.
+  const last = useRef<{ path: string; key: string; samePage: boolean; finished: boolean } | null>(
+    null
+  )
 
   useLayoutEffect(() => {
-    const samePage = lastPath.current === pathname
-    lastPath.current = pathname
+    const prev = last.current
+    const rerun = prev?.key === key
+    if (rerun && prev.finished) {
+      recordingFor = pathname
+      return () => {
+        recordingFor = null
+      }
+    }
+    const samePage = rerun ? prev.samePage : prev?.path === pathname
+    const move = { path: pathname, key, samePage, finished: false }
+    last.current = move
     let frame = 0
     let cleanupInput = () => {}
     const done = () => {
+      move.finished = true
       recordingFor = pathname
     }
     const saved = readAll()[pathname]

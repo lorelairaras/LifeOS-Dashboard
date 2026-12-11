@@ -84,20 +84,41 @@ test.describe('Return to your place', () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   })
 
-  test('TC-RESUME-E05: opening a record keeps the list where it was', async ({ page }) => {
+  test('TC-RESUME-E05: opening and closing a record keeps the list where it was', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 400 })
+    await page.goto('/dashboard/tasks')
+    const row = page.getByRole('button', { name: 'Refactor Budget page filters', exact: true })
+    await row.scrollIntoViewIfNeeded()
+    await page.evaluate(() => window.scrollBy({ top: 60, behavior: 'instant' }))
+    const before = await page.evaluate(() => window.scrollY)
+    expect(before).toBeGreaterThan(0)
+    const near = async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)
+
+    await row.click() // a link-style move: ?open= is added
+    await expect(page).toHaveURL(/open=/)
+    await expect.poll(near).toBeLessThanOrEqual(2)
+    await page.waitForTimeout(300) // nothing moves it a moment later either
+    expect(await near()).toBeLessThanOrEqual(2)
+
+    await page.goBack() // Back closes the record
+    await expect(page).not.toHaveURL(/open=/)
+    await page.waitForTimeout(300)
+    expect(await near()).toBeLessThanOrEqual(2)
+  })
+
+  test('TC-RESUME-E06: a reload returns to the same scroll position', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 500 })
     await page.goto('/dashboard/settings')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.evaluate(() => document.fonts.ready) // late fonts reflow the page
-    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }))
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300)
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     const before = await page.evaluate(() => window.scrollY)
-    // A query-only change, as the side panel makes with ?open=.
-    await page.evaluate(() => {
-      history.pushState(history.state, '', location.pathname + '?open=x')
-      dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
-    })
-    await page.waitForTimeout(200)
-    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(2)
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect
+      .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before))
+      .toBeLessThanOrEqual(2)
   })
 })
