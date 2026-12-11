@@ -39,6 +39,8 @@ import ToastProvider from '@/components/ToastProvider'
 import ShortcutsDialog from '@/app/ShortcutsDialog'
 import QuickCaptureDialog from '@/app/QuickCaptureDialog'
 import ConnectionNotices from '@/app/ConnectionNotices'
+import { useResumePlace } from '@/hooks/useStartPage'
+import { ScrollMemoryRecorder, ScrollMemoryRestorer } from '@/app/ScrollMemory'
 import PageLoading from '@/components/PageLoading'
 import RouteErrorBoundary from '@/components/RouteErrorBoundary'
 import { PORTFOLIO_URL } from '@/lib/siteLinks'
@@ -220,6 +222,7 @@ function DashboardShell() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
   const [captureOpen, setCaptureOpen] = useState(false)
   const location = useLocation()
+  useResumePlace()
 
   useEffect(() => {
     setSidebarOpen(false)
@@ -344,10 +347,12 @@ function DashboardShell() {
         >
           {/* Offline, back online and blocked storage (LIFE-STATES-001). */}
           <ConnectionNotices />
+          <ScrollMemoryRecorder />
           {/* A page that fails to load or crashes leaves the sidebar working. */}
           <RouteErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageLoading />}>
               <Outlet />
+              <ScrollMemoryRestorer />
             </Suspense>
           </RouteErrorBoundary>
         </main>
