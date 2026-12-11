@@ -21,6 +21,15 @@
     }
   }
 
+  /* Layout density (LIFE-DENSITY-001): set on the workspace only. Percentages keep the
+     browser's own text-size setting. */
+  html[data-density='compact'] {
+    font-size: 93.75%;
+  }
+  html[data-density='spacious'] {
+    font-size: 106.25%;
+  }
+
   body {
     background-color: theme('colors.paper');
     color: theme('colors.ink');

@@ -11,11 +11,15 @@ import {
   Pause,
   House,
   History,
+  Rows2,
+  Rows3,
+  Rows4,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
 import { useTheme, useColorTheme } from '@/hooks/useTheme'
 import { useMotion, type MotionChoice } from '@/hooks/useMotion'
 import { useStartPage, type StartChoice } from '@/hooks/useStartPage'
+import { useDensity, type Density } from '@/hooks/useDensity'
 import { rovingKeyHandler } from '@/hooks/rovingKeys'
 import {
   colorThemes,
@@ -124,10 +128,32 @@ const motionChoices: Choice<MotionChoice>[] = [
   },
 ]
 
+const densityChoices: Choice<Density>[] = [
+  {
+    id: 'compact',
+    label: 'Compact',
+    description: 'Smaller text and spacing; more fits on screen',
+    icon: Rows4,
+  },
+  {
+    id: 'comfortable',
+    label: 'Comfortable',
+    description: 'The standard size',
+    icon: Rows3,
+  },
+  {
+    id: 'spacious',
+    label: 'Spacious',
+    description: 'Larger text and more room between items',
+    icon: Rows2,
+  },
+]
+
 function AppearanceSection() {
   const { theme, setTheme } = useTheme()
   const { color, setColor } = useColorTheme()
   const { motion, setMotion } = useMotion()
+  const { density, setDensity } = useDensity()
 
   const modes: Choice<ThemeName>[] = [
     {
@@ -186,6 +212,14 @@ function AppearanceSection() {
         value={motion}
         onChange={setMotion}
         columns="sm:grid-cols-2"
+      />
+      <h3 className="mb-2 mt-6 text-sm font-medium text-ink">Density</h3>
+      <ChoiceCards
+        label="Density"
+        choices={densityChoices}
+        value={density}
+        onChange={setDensity}
+        columns="sm:grid-cols-3"
       />
     </section>
   )

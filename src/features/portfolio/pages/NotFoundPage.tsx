@@ -1,7 +1,13 @@
+import { useLayoutEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '@/components/Button'
 
 export default function NotFoundPage() {
+  // A mistyped workspace address lands here, outside the workspace: drop the workspace's
+  // density, which the early script in index.html may have applied (LIFE-DENSITY-001).
+  useLayoutEffect(() => {
+    delete document.documentElement.dataset.density
+  }, [])
   return (
     <main
       id="main-content"
