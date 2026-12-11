@@ -6,8 +6,11 @@ const CHANGE_EVENT = 'lifeos-home-layout-change'
 // Cached by the stored text, so useSyncExternalStore gets the same object until it changes.
 let lastRaw: string | null | undefined
 let lastLayout: HomeLayout = normalizeHomeLayout(null)
+// Used when storage is blocked: changes still apply for this visit.
+let memory: HomeLayout | null = null
 
 function read(): HomeLayout {
+  if (memory) return memory
   let raw: string | null = null
   try {
     raw = localStorage.getItem(HOME_LAYOUT_KEY)
@@ -46,8 +49,10 @@ export function useHomeLayout() {
     try {
       if (next) localStorage.setItem(HOME_LAYOUT_KEY, JSON.stringify(next))
       else localStorage.removeItem(HOME_LAYOUT_KEY)
+      memory = null
     } catch {
-      // Storage blocked: the change cannot be kept; the connection notice already says so.
+      // Storage blocked: keep the change for this visit; the connection notice says it is not saved.
+      memory = next ?? normalizeHomeLayout(null)
     }
     window.dispatchEvent(new Event(CHANGE_EVENT))
   }, [])

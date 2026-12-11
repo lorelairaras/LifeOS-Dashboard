@@ -13,7 +13,7 @@ import { useHomeLayout } from '@/features/dashboard/useHomeLayout'
 const info = (id: HomeWidgetId) => HOME_WIDGETS.find((w) => w.id === id)!
 
 const controlClass =
-  'inline-flex min-h-[32px] items-center gap-1 rounded px-2 text-[13px] text-sec hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
+  'inline-flex min-h-[36px] items-center gap-1 rounded px-2 text-[13px] text-sec hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent'
 
 /**
  * The blocks on Home in the owner's order (LIFE-HOME-001). "Customize home" shows buttons to
@@ -43,21 +43,39 @@ export default function HomeWidgets({ blocks }: { blocks: Record<HomeWidgetId, R
 
   const visible = layout.order.filter((id) => !layout.hidden.includes(id))
   const hidden = layout.order.filter((id) => layout.hidden.includes(id))
+  // Two columns on wide screens, filled in order: a narrow block without a narrow neighbour
+  // takes the full width, so no row is left half empty. Order on screen stays the page order.
+  const spanFull: boolean[] = []
+  let column = 0
+  visible.forEach((id, i) => {
+    const nextNarrow = i + 1 < visible.length && !info(visible[i + 1]).wide
+    if (info(id).wide || (column === 0 && !nextNarrow)) {
+      spanFull.push(true)
+      column = 0
+    } else {
+      spanFull.push(false)
+      column = column === 0 ? 1 : 0
+    }
+  })
   const isDefault = JSON.stringify(layout) === JSON.stringify(DEFAULT_HOME_LAYOUT)
 
+  // Messages carry the new position or count, so a repeated action is still announced.
   const move = (id: HomeWidgetId, step: -1 | 1) => {
     setLayout(moveHomeWidget(layout, id, step))
-    setAnnouncement(`${info(id).label} moved ${step < 0 ? 'up' : 'down'}.`)
+    const next = moveHomeWidget(layout, id, step).order.filter((x) => !layout.hidden.includes(x))
+    setAnnouncement(
+      `${info(id).label} moved ${step < 0 ? 'up' : 'down'}, ${next.indexOf(id) + 1} of ${next.length}.`
+    )
     setRefocus(`${id}:${step < 0 ? 'up' : 'down'}`)
   }
   const hide = (id: HomeWidgetId) => {
     setLayout(setHomeWidgetHidden(layout, id, true))
-    setAnnouncement(`${info(id).label} hidden.`)
+    setAnnouncement(`${info(id).label} hidden. ${visible.length - 1} blocks shown.`)
     setRefocus(`${id}:show`)
   }
   const show = (id: HomeWidgetId) => {
     setLayout(setHomeWidgetHidden(layout, id, false))
-    setAnnouncement(`${info(id).label} shown.`)
+    setAnnouncement(`${info(id).label} shown. ${visible.length + 1} blocks shown.`)
     setRefocus(`${id}:hide`)
   }
 
@@ -76,6 +94,8 @@ export default function HomeWidgets({ blocks }: { blocks: Record<HomeWidgetId, R
             onClick={() => {
               setLayout(null)
               setAnnouncement('Home layout reset.')
+              // This button disappears once the layout is the default again.
+              setRefocus('done')
             }}
           >
             Reset layout
@@ -84,7 +104,7 @@ export default function HomeWidgets({ blocks }: { blocks: Record<HomeWidgetId, R
         <Button
           variant={editing ? 'primary' : 'ghost'}
           size="sm"
-          aria-pressed={editing}
+          data-control="done"
           onClick={() => setEditing((e) => !e)}
         >
           <LayoutGrid size={14} aria-hidden="true" />
@@ -98,13 +118,15 @@ export default function HomeWidgets({ blocks }: { blocks: Record<HomeWidgetId, R
 
       {visible.length === 0 && (
         <p className="py-6 text-sm text-sec">
-          All blocks are hidden. Choose Customize home to show them again.
+          {editing
+            ? 'All blocks are hidden. Show them again from the list below.'
+            : 'All blocks are hidden. Choose Customize home to show them again.'}
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
         {visible.map((id, i) => (
-          <div key={id} className={info(id).wide ? 'lg:col-span-2' : undefined}>
+          <div key={id} className={spanFull[i] ? 'lg:col-span-2' : undefined}>
             {editing && (
               <div
                 role="group"
