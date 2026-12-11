@@ -18,7 +18,7 @@ test.describe('Landing page', () => {
     // Change a status on the board.
     await demo.getByLabel('Status of Practice SQL joins').selectOption('done')
     await expect(demo.getByText('2 of 4 done')).toBeVisible()
-    await expect(demo.getByRole('region', { name: 'Done, 2' })).toContainText('Practice SQL joins')
+    await expect(demo.getByRole('group', { name: 'Done · 2' })).toContainText('Practice SQL joins')
 
     // The table shows the same change, and a change there shows in the list.
     await demo.getByRole('button', { name: 'Table' }).click()
@@ -42,6 +42,23 @@ test.describe('Landing page', () => {
     await sel.focus()
     await sel.selectOption('planned') // the native control, as a keyboard user would set it
     await expect(demo.getByText('0 of 4 done')).toBeVisible()
+  })
+
+  test('TC-LAND-E05: on the board, focus stays on a card status after it moves column', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const demo = page.getByRole('group', { name: 'My current work' })
+    const sel = demo.getByLabel('Status of Research product discovery')
+    await sel.focus()
+    await sel.selectOption('in_progress')
+    await expect(demo.getByRole('group', { name: 'In progress · 3' })).toContainText(
+      'Research product discovery'
+    )
+    await expect(sel).toBeFocused()
+    await sel.selectOption('done')
+    await expect(sel).toBeFocused()
+    await expect(demo.getByText('2 of 4 done')).toBeVisible()
   })
 
   test('TC-LAND-E03: modules are plain links; the case study lists how it was made', async ({

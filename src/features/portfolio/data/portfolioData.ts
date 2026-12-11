@@ -48,7 +48,7 @@ export const caseStudies: CaseStudy[] = [
       {
         step: 'Discovery',
         detail:
-          'Compared how Notion, Linear, Obsidian and Raycast handle pages, views, linking and search, and kept the patterns that suit a one-person workspace.',
+          'Compared how Notion and Obsidian handle pages, views, linking and search, and kept the patterns that suit a one-person workspace.',
       },
       {
         step: 'Design',
@@ -58,7 +58,7 @@ export const caseStudies: CaseStudy[] = [
       {
         step: 'Architecture',
         detail:
-          'React, TypeScript and Vite, served from GitHub Pages. There is no server or account: records are stored in the browser, so nothing leaves the device.',
+          'React, TypeScript and Vite, served from GitHub Pages. There is no server or account: records are stored in the browser. The optional AI prompt helper, off on the public site, sends only the prompt you choose to its provider.',
       },
       {
         step: 'Iteration',

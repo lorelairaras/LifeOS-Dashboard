@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Columns3, List, Table2 } from 'lucide-react'
 
 // Landing page demo (LIFE-LANDING-001): one set of records shown as a board, a table or a
@@ -51,9 +51,10 @@ function StatusSelect({
   return (
     <select
       aria-label={`Status of ${item.title}`}
+      data-item={item.id}
       value={item.status}
       onChange={(e) => onChange(item.id, e.target.value as Status)}
-      className={`min-h-[36px] rounded border border-line px-2 text-[13px] ${tone[item.status]}`}
+      className={`min-h-[36px] rounded border border-muted px-2 text-[13px] ${tone[item.status]}`}
     >
       {STATUSES.map((s) => (
         <option key={s} value={s}>
@@ -69,11 +70,26 @@ export default function ConnectedViewsDemo() {
   const [view, setView] = useState<View>('board')
   const headingId = useId()
   const done = items.filter((i) => i.status === 'done').length
-  const setStatus = (id: string, status: Status) =>
+  const rootRef = useRef<HTMLDivElement>(null)
+  const changed = useRef<string | null>(null)
+  const setStatus = (id: string, status: Status) => {
+    changed.current = id
     setItems((all) => all.map((i) => (i.id === id ? { ...i, status } : i)))
+  }
+
+  // On the board a status change moves the card to another column, which remounts its select.
+  // Put focus back on it so a keyboard user can keep changing the status.
+  useLayoutEffect(() => {
+    const id = changed.current
+    changed.current = null
+    const active = document.activeElement
+    if (!id || (active && active !== document.body)) return
+    rootRef.current?.querySelector<HTMLSelectElement>(`select[data-item="${id}"]`)?.focus()
+  }, [items])
 
   return (
     <div
+      ref={rootRef}
       role="group"
       aria-labelledby={headingId}
       className="overflow-hidden rounded-panel border border-line bg-paper shadow-sm"
@@ -115,8 +131,8 @@ export default function ConnectedViewsDemo() {
             {STATUSES.map((s) => {
               const inColumn = items.filter((i) => i.status === s)
               return (
-                <section key={s} aria-label={`${STATUS_LABEL[s]}, ${inColumn.length}`}>
-                  <h4 className="mb-2 text-[13px] font-medium text-sec">
+                <div key={s} role="group" aria-labelledby={`${headingId}-${s}`}>
+                  <h4 id={`${headingId}-${s}`} className="mb-2 text-[13px] font-medium text-sec">
                     {STATUS_LABEL[s]} · {inColumn.length}
                   </h4>
                   <ul role="list" className="flex min-h-[3rem] flex-col gap-2">
@@ -130,7 +146,7 @@ export default function ConnectedViewsDemo() {
                       </li>
                     ))}
                   </ul>
-                </section>
+                </div>
               )
             })}
           </div>

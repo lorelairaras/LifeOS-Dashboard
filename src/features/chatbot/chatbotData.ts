@@ -15,17 +15,17 @@ export interface Intent {
 export const CONTACT_EMAIL = 'lorelairaras@gmail.com'
 
 export const greeting =
-  "Hi! I'm a small demo assistant for LifeOS. Ask me what LifeOS is, what it does, the services on offer, or how to get in touch."
+  "Hi! I'm a small demo assistant for LifeOS. Ask me what LifeOS is, what it does, Rory’s services, or how to get in touch."
 
 export const quickReplies = [
   'What is LifeOS?',
-  'What services do you offer?',
+  'What services does Rory offer?',
   'Is it free?',
   'How do I get in touch?',
 ]
 
 export const fallback =
-  "I'm a scripted demo, so I only know a few things: LifeOS, what it does, the services on offer, and how to reach Rory. Try one of those, or email " +
+  "I'm a scripted demo, so I only know a few things: LifeOS, what it does, Rory’s services, and how to reach Rory. Try one of those, or email " +
   CONTACT_EMAIL +
   '.'
 
