@@ -1,4 +1,4 @@
-import { Pencil, Sparkles } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import type { Prompt } from '@/types'
 import Modal from '@/components/Modal'
 import Badge from '@/components/Badge'
@@ -8,7 +8,6 @@ import {
   CATEGORY_LABELS,
   CATEGORY_VARIANTS,
 } from '@/features/prompts/data/promptCategories'
-import { isAiConfigured } from '@/lib/ai/aiConfig'
 
 interface PromptDetailProps {
   prompt: Prompt | null
@@ -16,7 +15,6 @@ interface PromptDetailProps {
   onClose: () => void
   onEdit: (prompt: Prompt) => void
   onCopy: (id: string) => void
-  onImprove?: (prompt: Prompt) => void
 }
 
 export default function PromptDetail({
@@ -25,7 +23,6 @@ export default function PromptDetail({
   onClose,
   onEdit,
   onCopy,
-  onImprove,
 }: PromptDetailProps) {
   if (!prompt) return null
 
@@ -81,21 +78,6 @@ export default function PromptDetail({
             size="md"
           />
           <div className="flex items-center gap-2">
-            {onImprove && (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!isAiConfigured}
-                title={isAiConfigured ? 'Improve with AI' : 'Add VITE_AI_API_KEY to enable'}
-                onClick={() => {
-                  onClose()
-                  onImprove(prompt)
-                }}
-              >
-                <Sparkles size={14} aria-hidden="true" />
-                Improve
-              </Button>
-            )}
             <Button
               variant="secondary"
               size="sm"
