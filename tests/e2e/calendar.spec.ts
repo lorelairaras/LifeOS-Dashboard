@@ -32,7 +32,7 @@ test.describe('Calendar', () => {
     await page.goto('/dashboard/calendar?view=week')
     const label = page.getByRole('heading', { level: 2 })
     const thisWeek = await label.textContent()
-    await expect(page.getByRole('button', { name: 'Today' })).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeDisabled()
 
     await page.getByRole('button', { name: 'Next week' }).click()
     await expect(label).not.toHaveText(thisWeek ?? '')
@@ -45,7 +45,7 @@ test.describe('Calendar', () => {
       .first()
     await expect(firstHabit).toBeDisabled()
 
-    await page.getByRole('button', { name: 'Today' }).click()
+    await page.getByRole('button', { name: 'Today', exact: true }).click()
     await expect(label).toHaveText(thisWeek ?? '')
     const habit = todayColumn(page)
       .getByRole('group', { name: 'Habits' })
@@ -107,8 +107,8 @@ test.describe('Calendar', () => {
     await expect(page.getByRole('heading', { level: 2 })).not.toHaveText(monthTitle ?? '')
     // Next month's grid can still show this week's padding days (late in a month), so check
     // that Today is offered rather than that today's cell is gone.
-    await expect(page.getByRole('button', { name: 'Today' })).toBeEnabled()
-    await page.getByRole('button', { name: 'Today' }).click()
+    await expect(page.getByRole('button', { name: 'Today', exact: true })).toBeEnabled()
+    await page.getByRole('button', { name: 'Today', exact: true }).click()
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(monthTitle ?? '')
     await expect(page.getByRole('tabpanel')).toBeFocused()
   })
