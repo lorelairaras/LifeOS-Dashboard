@@ -4,7 +4,7 @@
 
 **Live demo:** https://lorelairaras.github.io/LifeOS-Dashboard/
 **Author:** Rory · **Contact:** lorelairaras@gmail.com · **GitHub:** [@lorelairaras](https://github.com/lorelairaras)
-**README version:** v2.0.0
+**README version:** v2.1.0
 
 ---
 
@@ -25,14 +25,20 @@ LifeOS is **frontend only**. There is no server, database or account. Everything
 | -------- | ------------- | ----------------------------------------------------------------------- |
 | Overview | Home          | Today's numbers, your weekly focus and quick actions                    |
 | Overview | Today         | A short daily plan: what's due, habits to tick, a daily note            |
+| Overview | Calendar      | Month, week and day views of tasks, follow-ups, habits and meals        |
 | Pages    | Pages         | Nested pages with a block editor (type `/`), templates, Markdown export |
 | Work     | Tasks         | Table or board view, priorities, due dates, drag cards between columns  |
 | Work     | Prompts       | Save, tag, search and copy your best AI prompts                         |
 | Work     | Projects      | Track projects from idea to done, as a table or a board                 |
+| Work     | Goals         | Goals with progress worked out from linked tasks and projects           |
 | Life     | Budget        | Log income and expenses and see the monthly balance                     |
 | Life     | Job Tracker   | Follow applications from saved to offer, with follow-up dates           |
 | Reflect  | Weekly Review | Look back on the week's wins and blockers                               |
 | Reflect  | Habits        | Track daily habits and streaks                                          |
+| Life     | Food          | Foods you like, and a log of meals                                      |
+| Life     | Music         | Albums, songs and artists to hear or keep                               |
+| Life     | Watch & Read  | Films, shows and books, from wish list to finished                      |
+| Life     | Library       | Saved links in collections, with paste-a-list import                    |
 | More     | AI Assistant  | Placeholder only, planned for later                                     |
 
 Working faster:
@@ -129,7 +135,7 @@ docs/             Product, requirements, architecture, UI/UX, QA, deployment
 
 ## Documentation
 
-Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.0.1.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.1.1.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
+Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.1.0.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.2.0.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
 
 ## Contributing
 
@@ -145,6 +151,7 @@ No license has been chosen yet, and the repo has no `LICENSE` file. Until one is
 
 | Version | Date       | Change                                                                                                                                                                                        |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v2.1.0  | 2026-12-28 | Features table lists Goals, Calendar, Food, Music, Watch & Read and Library. Links to document index v1.1.0 and remaining work plan v0.2.0.                                                   |
 | v2.0.2  | 2026-12-11 | Links point to document index v1.0.1 and remaining work plan v0.1.1.                                                                                                                          |
 | v2.0.1  | 2026-12-11 | Documentation section points to document index v1.0.0, the remaining work plan and the archive.                                                                                               |
 | v2.0.0  | 2026-12-10 | Rewrite for the frontend-only app: browser storage instead of Supabase, no sign-up, GitHub Pages only (Vercel removed), Pages module, undo, shortcuts, board drag and drop, current structure |

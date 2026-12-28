@@ -1,0 +1,73 @@
+# Privacy and Data Notes — LifeOS
+
+**Version:** v1.0.0
+**Date:** 2026-12-28
+**Author:** Rory (drafted by Claude)
+**Status:** Draft, awaiting owner approval
+**Supersedes:** privacy-and-data-notes_v0.2.0.md (in `docs/archive/security/`)
+**Standards reference:** ISO 27001 (A.5.12, A.5.34, A.8.13, A.8.24), DPTM, SOC 2 (CC6, confidentiality)
+
+---
+
+## 1. Overview
+
+LifeOS runs entirely in the browser (DEC-030). There is no account, server or database, and no analytics. What you write stays on your device unless you download a backup or export a page.
+
+## 2. What is stored, and where
+
+| Data | Where | Sensitivity |
+|---|---|---|
+| Pages, tasks, projects, goals, prompts, daily notes, weekly review | Browser local storage | Depends on what you write |
+| Job applications | Browser local storage | Medium |
+| Budget entries | Browser local storage | High |
+| Habits, food, meals, music, watch and read, saved links | Browser local storage | Low to medium |
+| Theme, density, sidebar, home layout, start page | Browser local storage | Low |
+| Scroll positions | Browser session storage, cleared when the tab closes | Low |
+
+Anyone who can use your browser profile can read this data. It is not encrypted by LifeOS.
+
+## 3. What leaves the device
+
+| Event | What is sent |
+|---|---|
+| Opening the site | GitHub Pages receives a normal web request (IP address, browser type, time) |
+| Opening a saved link | The other site receives a normal visit, without the LifeOS address |
+| Showing an image added to a page by web address | The site hosting that image receives a request |
+| AI prompt improvement | Nothing. It is off, because no key is set in the published build |
+
+## 4. Backups
+
+A backup is a `.json` file with everything you wrote. It is readable text, so keep it somewhere private. Password protection is planned (BL-03). Keep only the backups you need and delete old ones.
+
+## 5. Your controls
+
+| Want to | Use |
+|---|---|
+| See or take your data | Settings, Download a backup |
+| Move to another browser | Restore from a backup |
+| Remove everything | Settings, Start blank, or clear the site's data in the browser |
+
+## 6. Rules for developers
+
+1. Never commit personal data, backups or keys.
+2. Tests, screenshots and sample data use made-up content.
+3. Never put a secret in a `VITE_` variable: Vite copies it into the public files.
+4. Do not write record content to the console or into error messages.
+5. Any new outside request needs an entry in section 3 before it ships.
+
+## 7. Standards readiness
+
+| Gap | Standard | Severity | Next step |
+|---|---|---|---|
+| Backups are readable text | ISO 27001 A.8.24, SOC 2 confidentiality | Medium | BL-03 |
+| No retention period for backup files | DPTM | Low | Owner decides |
+| Browser AI key path exists in the code | ISO 27001 A.8.24 | High if used | SEC-A1 in the audit |
+| No incident response note | ISO 27001 A.5.24 | Low | Short note if certification is pursued |
+
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v1.0.0 | 2026-12-28 | Rewritten for the browser-only app. The Supabase, Vercel and login sections no longer applied. |
+| v0.2.0 | 2026-06-08 | Added Supabase data handling. |
+| v0.1.0 | 2026-06-03 | Created. |
