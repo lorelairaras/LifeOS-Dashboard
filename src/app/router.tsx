@@ -20,6 +20,7 @@ const TodayRitualPage      = lazy(() => import('@/features/dashboard/pages/Today
 const CalendarPage         = lazy(() => import('@/features/calendar/CalendarPage'))
 const WeeklyReviewPage     = lazy(() => import('@/features/dashboard/pages/WeeklyReviewPage'))
 const HabitRitualsPage     = lazy(() => import('@/features/dashboard/pages/HabitRitualsPage'))
+const GoalsPage            = lazy(() => import('@/features/goals/GoalsPage'))
 const PagesIndexPage       = lazy(() => import('@/features/pages/routes/PagesIndexPage'))
 const PageViewPage         = lazy(() => import('@/features/pages/routes/PageViewPage'))
 const FoodPage             = lazy(() => import('@/features/food/FoodPage'))
@@ -54,6 +55,7 @@ export const router = createBrowserRouter(
             { path: 'jobs',        element: <JobsPage /> },
             { path: 'budget',      element: <BudgetPage /> },
             { path: 'projects',    element: <ProjectsDashboardPage /> },
+            { path: 'goals',       element: <GoalsPage /> },
             { path: 'settings',    element: <SettingsPage /> },
             { path: 'today',       element: <TodayRitualPage /> },
             { path: 'calendar',    element: <CalendarPage /> },

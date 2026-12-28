@@ -29,7 +29,13 @@ import {
   type ThemeName,
 } from '@/styles/palette'
 import { useHiddenModules } from '@/hooks/useHiddenModules'
-import { clearDemoData, exportDemoData, importDemoData, startBlankWorkspace } from '@/lib/demoStore'
+import {
+  clearDemoData,
+  exportDemoData,
+  importDemoData,
+  listsLostByRestore,
+  startBlankWorkspace,
+} from '@/lib/demoStore'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
 // Swatches preview themes that may not be active, so they read hex values from the palette
@@ -253,7 +259,7 @@ const actionCopy: Record<
   restore: {
     title: 'Restore this backup?',
     message:
-      'The backup replaces what this browser holds now. Anything it leaves out goes back to the example data. Download a backup first if you want to keep it.',
+      'The backup replaces what this browser holds now. Anything it leaves out goes back to how it was on your first visit. Download a backup first if you want to keep it.',
     confirm: 'Restore',
   },
   blank: {
@@ -275,6 +281,11 @@ function LocalDataSection() {
   const [pending, setPending] = useState<PendingAction>(null)
   const [backupText, setBackupText] = useState<string | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null)
+
+  const lost = pending === 'restore' && backupText ? listsLostByRestore(backupText) : []
+  const lostText = lost.length
+    ? ` This file is missing: ${lost.join(', ')}. What you have there now will be lost.`
+    : ''
 
   const download = () => {
     const backup = exportDemoData()
@@ -328,7 +339,8 @@ function LocalDataSection() {
         <span>
           <span className="block text-sm text-ink">Download a backup</span>
           <span className="block text-xs text-muted">
-            One .json file with your pages, tasks, prompts, jobs, budget, projects and habits.
+            One .json file with everything you wrote in every module. Anyone who opens the file can read
+            it, so keep it somewhere private.
           </span>
         </span>
         <button type="button" onClick={download} className={btn}>
@@ -398,7 +410,7 @@ function LocalDataSection() {
       <ConfirmDialog
         isOpen={pending !== null}
         title={pending ? actionCopy[pending].title : ''}
-        message={pending ? actionCopy[pending].message : ''}
+        message={pending ? actionCopy[pending].message + lostText : ''}
         confirmLabel={pending ? actionCopy[pending].confirm : 'OK'}
         variant="danger"
         onCancel={() => setPending(null)}
@@ -413,6 +425,7 @@ const TOGGLEABLE_MODULES = [
   { path: '/dashboard/tasks', label: 'Tasks' },
   { path: '/dashboard/prompts', label: 'Prompts' },
   { path: '/dashboard/projects', label: 'Projects' },
+  { path: '/dashboard/goals', label: 'Goals' },
   { path: '/dashboard/budget', label: 'Budget' },
   { path: '/dashboard/jobs', label: 'Job Tracker' },
   { path: '/dashboard/review', label: 'Weekly Review' },

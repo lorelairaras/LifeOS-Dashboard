@@ -30,6 +30,13 @@ interface RowRule {
 
 const DATE = /^\d{4}-\d{2}-\d{2}/
 
+/** A calendar day that exists, as YYYY-MM-DD (rejects 2026-02-31). */
+export const isRealDay = (v: unknown) => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false
+  const d = new Date(`${v}T00:00:00Z`)
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+}
+
 const wholeNumber = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0
 
 /** Music and Watch & Read items share one shape. */
@@ -111,6 +118,20 @@ const RULES: Record<string, RowRule> = {
     enums: {
       status: { allowed: ['idea', 'in_progress', 'complete', 'archived'], fallback: 'idea' },
       visibility: { allowed: ['public', 'private'], fallback: 'private' },
+    },
+  },
+  // LIFE-GOALS-001
+  goals: {
+    required: ['id', 'title'],
+    texts: ['why'],
+    lists: ['taskIds', 'projectIds'],
+    enums: {
+      period: { allowed: ['month', 'quarter', 'year'], fallback: 'quarter' },
+      status: { allowed: ['active', 'paused', 'done'], fallback: 'active' },
+    },
+    check: (r) => {
+      if (!isRealDay(r.targetDate)) r.targetDate = null
+      return true
     },
   },
   habits: { required: ['id', 'name'] },
@@ -249,6 +270,7 @@ export const DEMO_LISTS = [
   'music',
   'watch',
   'links',
+  'goals',
 ] as const
 
 export interface DemoBackup {
@@ -285,6 +307,48 @@ export function exportDemoData(): DemoBackup {
     }
   }
   return { app: 'lifeos', version: 1, exportedAt: new Date().toISOString(), data, texts }
+}
+
+const LIST_LABEL: Record<(typeof DEMO_LISTS)[number], string> = {
+  pages: 'Pages',
+  tasks: 'Tasks',
+  prompts: 'Prompts',
+  jobs: 'Jobs',
+  budget: 'Budget',
+  projects: 'Projects',
+  habits: 'Habits',
+  'habit-checks': 'Habit history',
+  'today-notes': 'Daily notes',
+  food: 'Food',
+  meals: 'Meals',
+  music: 'Music',
+  watch: 'Watch & Read',
+  links: 'Library',
+  goals: 'Goals',
+}
+
+/**
+ * Names of lists that hold saved rows here but are not in the backup, so restoring it would
+ * lose them (an older backup has no Goals, for example). Empty when the file is not readable:
+ * importDemoData reports that.
+ */
+export function listsLostByRestore(json: string): string[] {
+  let backup: Partial<DemoBackup> | null
+  try {
+    backup = JSON.parse(json) as Partial<DemoBackup> | null
+  } catch {
+    return []
+  }
+  const data = backup?.data
+  if (!data || typeof data !== 'object') return []
+  const saved = exportDemoData()
+  const lost = DEMO_LISTS.filter((n) => saved.data[n]?.length && !(n in data)).map(
+    (n) => LIST_LABEL[n]
+  )
+  const texts = backup?.texts ?? {}
+  if (TEXT_KEYS.some((k) => saved.texts?.[k] && typeof texts[k] !== 'string'))
+    lost.push('Weekly Review answers')
+  return lost
 }
 
 /** Replaces this browser's lists with a backup. Throws a readable Error if the file isn't one. */

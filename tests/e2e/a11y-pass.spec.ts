@@ -11,6 +11,7 @@ const ROUTES = [
   '/dashboard/tasks',
   '/dashboard/jobs',
   '/dashboard/projects',
+  '/dashboard/goals',
   '/dashboard/prompts',
   '/dashboard/budget',
   '/dashboard/habits',

@@ -3,8 +3,11 @@ import {
   clearDemoData,
   cleanRow,
   demoKey,
+  exportDemoData,
   importDemoData,
+  listsLostByRestore,
   readDemoList,
+  startBlankWorkspace,
   writeDemoList,
 } from './demoStore'
 
@@ -144,6 +147,24 @@ describe('cleanRow and restore', () => {
     )
     expect(readDemoList('tasks', [])).toMatchObject([{ id: 'n', title: 'New' }])
     expect(localStorage.getItem(demoKey('jobs'))).toBeNull()
+  })
+
+  it('TC-GOAL-009: goals survive backup, blank and restore; an older backup is reported', () => {
+    const goal = { id: 'g', title: 'Goal', taskIds: ['t'], projectIds: [] }
+    writeDemoList('goals', [goal])
+    const backup = JSON.stringify(exportDemoData())
+    expect(listsLostByRestore(backup)).toEqual([])
+    startBlankWorkspace()
+    expect(readDemoList('goals', [])).toEqual([])
+    importDemoData(backup)
+    expect(readDemoList('goals', [])).toMatchObject([goal])
+
+    const older = JSON.stringify({ app: 'lifeos', version: 1, data: { tasks: [] } })
+    expect(listsLostByRestore(older)).toEqual(['Goals'])
+    localStorage.setItem('lifeos:weekly-worked', 'Shipped it')
+    expect(listsLostByRestore(older)).toEqual(['Goals', 'Weekly Review answers'])
+    expect(listsLostByRestore('not json')).toEqual([])
+    expect(listsLostByRestore('null')).toEqual([])
   })
 
   it('TC-DP-U10: daily notes need a date id and text fields', () => {

@@ -107,19 +107,17 @@ export function useLocalCollection<T extends { id: string }>(name: string, seed:
   const update = useCallback(
     /**
      * `changes` may be a function of the latest stored row (so Undo never works from a stale
-     * copy); returning null leaves the row untouched.
+     * copy); returning null leaves the row untouched. Returns whether the row was changed.
      */
-    (id: string, changes: Changes<T> | ((row: T) => Changes<T> | null)) => {
+    (id: string, changes: Changes<T> | ((row: T) => Changes<T> | null)): boolean => {
       const now = new Date().toISOString()
-      setRows((prev) =>
-        prev.map((r) => {
-          if (r.id !== id) return r
-          const c = typeof changes === 'function' ? changes(r) : changes
-          return c ? { ...r, ...c, updatedAt: now } : r
-        })
-      )
+      const row = (s.rows as T[]).find((r) => r.id === id)
+      const c = row && typeof changes === 'function' ? changes(row) : changes
+      if (!row || !c) return false
+      setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...c, updatedAt: now } : r)))
+      return true
     },
-    [setRows]
+    [s, setRows]
   )
 
   /** Removes a row and returns a function that puts it back where it was (for Undo). */

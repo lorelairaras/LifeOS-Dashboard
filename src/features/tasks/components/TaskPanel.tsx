@@ -1,7 +1,7 @@
 import SidePanel from '@/components/SidePanel'
 import { useToast } from '@/hooks/useToast'
 import { useFrozenRow } from '@/hooks/useFrozenRow'
-import { revertIfUnchanged } from '@/lib/editUndo'
+import { revertIfUnchanged, UNDO_REFUSED } from '@/lib/editUndo'
 import type { Task } from '@/types'
 import { useTasks, type TaskInput } from '../hooks/useTasks'
 import TaskForm from './TaskForm'
@@ -23,8 +23,9 @@ export default function TaskPanel({ id, onClose }: { id: string | null; onClose:
       action: {
         label: 'Undo',
         onClick: () => {
-          updateTask(before.id, revertIfUnchanged(before, data))
-          refresh() // show the restored values if this record is still open
+          if (updateTask(before.id, revertIfUnchanged(before, data)))
+            refresh(before.id) // show the restored values if this record is still open
+          else toast({ message: UNDO_REFUSED })
         },
       },
     })

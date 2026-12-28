@@ -1,7 +1,7 @@
 import SidePanel from '@/components/SidePanel'
 import { useToast } from '@/hooks/useToast'
 import { useFrozenRow } from '@/hooks/useFrozenRow'
-import { revertIfUnchanged } from '@/lib/editUndo'
+import { revertIfUnchanged, UNDO_REFUSED } from '@/lib/editUndo'
 import type { JobApplication } from '@/types'
 import { useJobs, type JobInput } from '../hooks/useJobs'
 import JobForm from './JobForm'
@@ -23,8 +23,9 @@ export default function JobPanel({ id, onClose }: { id: string | null; onClose: 
       action: {
         label: 'Undo',
         onClick: () => {
-          updateJob(before.id, revertIfUnchanged(before, data))
-          refresh() // show the restored values if this record is still open
+          if (updateJob(before.id, revertIfUnchanged(before, data)))
+            refresh(before.id) // show the restored values if this record is still open
+          else toast({ message: UNDO_REFUSED })
         },
       },
     })

@@ -17,6 +17,7 @@ export const SPA_ROUTES = [
   'dashboard/jobs',
   'dashboard/budget',
   'dashboard/projects',
+  'dashboard/goals',
   'dashboard/settings',
   'dashboard/today',
   'dashboard/calendar',

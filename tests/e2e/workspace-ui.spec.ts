@@ -122,6 +122,7 @@ test.describe('Layout', () => {
         '/dashboard/tasks',
         '/dashboard/jobs',
         '/dashboard/projects',
+        '/dashboard/goals',
       ]) {
         await page.goto(path)
         // Measure only after the lazy page has rendered (an early read passes falsely).

@@ -9,6 +9,7 @@ import {
   Briefcase,
   Wallet,
   FolderKanban,
+  Target,
   Settings,
   Menu,
   X,
@@ -81,6 +82,7 @@ const navGroups: NavGroup[] = [
       { to: '/dashboard/tasks', label: 'Tasks', icon: CheckSquare, end: false },
       { to: '/dashboard/prompts', label: 'Prompts', icon: Sparkles, end: false },
       { to: '/dashboard/projects', label: 'Projects', icon: FolderKanban, end: false },
+      { to: '/dashboard/goals', label: 'Goals', icon: Target, end: false },
     ],
   },
   {

@@ -1,7 +1,7 @@
 import SidePanel from '@/components/SidePanel'
 import { useToast } from '@/hooks/useToast'
 import { useFrozenRow } from '@/hooks/useFrozenRow'
-import { revertIfUnchanged } from '@/lib/editUndo'
+import { revertIfUnchanged, UNDO_REFUSED } from '@/lib/editUndo'
 import type { Project } from '@/types'
 import { useProjects, type ProjectInput } from '../hooks/useProjects'
 import ProjectForm from './ProjectForm'
@@ -23,8 +23,9 @@ export default function ProjectPanel({ id, onClose }: { id: string | null; onClo
       action: {
         label: 'Undo',
         onClick: () => {
-          updateProject(before.id, revertIfUnchanged(before, data))
-          refresh() // show the restored values if this record is still open
+          if (updateProject(before.id, revertIfUnchanged(before, data)))
+            refresh(before.id) // show the restored values if this record is still open
+          else toast({ message: UNDO_REFUSED })
         },
       },
     })

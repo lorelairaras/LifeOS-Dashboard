@@ -18,6 +18,7 @@ import {
   CalendarCheck,
   Flame,
   Files,
+  Target,
 } from 'lucide-react'
 
 export interface PaletteItem {
@@ -70,6 +71,13 @@ const COMMANDS: PaletteItem[] = [
     sublabel: 'Document your work',
     icon: FolderKanban,
     path: '/dashboard/projects',
+  },
+  {
+    id: 'goals',
+    label: 'Goals',
+    sublabel: 'What you are working towards',
+    icon: Target,
+    path: '/dashboard/goals',
   },
   {
     id: 'budget',

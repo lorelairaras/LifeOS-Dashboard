@@ -92,6 +92,25 @@ export interface BudgetEntry {
   createdAt: string
 }
 
+// --- Goals (LIFE-GOALS-001) ---
+
+export type GoalPeriod = 'month' | 'quarter' | 'year'
+export type GoalStatus = 'active' | 'paused' | 'done'
+
+export interface Goal {
+  id: string
+  title: string
+  why: string
+  period: GoalPeriod
+  status: GoalStatus
+  /** YYYY-MM-DD, or null for no date. */
+  targetDate: string | null
+  taskIds: string[]
+  projectIds: string[]
+  createdAt: string
+  updatedAt: string
+}
+
 // --- Projects ---
 
 export type ProjectStatus = 'idea' | 'in_progress' | 'complete' | 'archived'
