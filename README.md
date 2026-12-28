@@ -4,7 +4,7 @@
 
 **Live demo:** https://lorelairaras.github.io/LifeOS-Dashboard/
 **Author:** Rory · **Contact:** lorelairaras@gmail.com · **GitHub:** [@lorelairaras](https://github.com/lorelairaras)
-**README version:** v2.1.0
+**README version:** v2.1.1
 
 ---
 
@@ -72,7 +72,7 @@ All tools are free.
 
 ## Run it locally
 
-You need Node.js 20.
+You need Node.js 22 or later (the site is built with 24).
 
 ```bash
 git clone https://github.com/lorelairaras/LifeOS-Dashboard.git
@@ -123,7 +123,7 @@ src/
 │                 budget, projects, habits, dashboard (route pages),
 │                 portfolio (landing), chatbot
 ├── hooks/        Shared hooks: local collections, toasts, theme, view mode
-├── lib/          Browser storage helpers, toast context, AI stubs
+├── lib/          Browser storage helpers, toast context
 ├── utils/        Pure helpers (dates, budget maths) with unit tests
 ├── data/         Sample content for the first visit
 ├── types/        Shared TypeScript types
@@ -135,7 +135,7 @@ docs/             Product, requirements, architecture, UI/UX, QA, deployment
 
 ## Documentation
 
-Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.1.0.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.2.0.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
+Product, requirements, architecture, UI/UX, QA and deployment docs live in [`docs/`](docs/). Start with the [document index](docs/document-index_v1.1.1.md); what is still to be built is in the [remaining work plan](docs/product/remaining-work-plan_v0.2.1.md). Documents are versioned by filename, and each one has a changelog at the bottom. Older versions, and documents replaced by later decisions (such as the Supabase and Vercel plans), are kept in [`docs/archive/`](docs/archive/).
 
 ## Contributing
 
@@ -151,6 +151,7 @@ No license has been chosen yet, and the repo has no `LICENSE` file. Until one is
 
 | Version | Date       | Change                                                                                                                                                                                        |
 | ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v2.1.1  | 2026-12-28 | Needs Node.js 22 or later. The browser AI code was removed.                                                                                                                                  |
 | v2.1.0  | 2026-12-28 | Features table lists Goals, Calendar, Food, Music, Watch & Read and Library. Links to document index v1.1.0 and remaining work plan v0.2.0.                                                   |
 | v2.0.2  | 2026-12-11 | Links point to document index v1.0.1 and remaining work plan v0.1.1.                                                                                                                          |
 | v2.0.1  | 2026-12-11 | Documentation section points to document index v1.0.0, the remaining work plan and the archive.                                                                                               |
