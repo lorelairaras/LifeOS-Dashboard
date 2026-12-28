@@ -1,7 +1,5 @@
 import SidePanel from '@/components/SidePanel'
-import { useToast } from '@/hooks/useToast'
-import { useFrozenRow } from '@/hooks/useFrozenRow'
-import { revertIfUnchanged, UNDO_REFUSED } from '@/lib/editUndo'
+import { usePanelEdit } from '@/hooks/usePanelEdit'
 import type { JobApplication } from '@/types'
 import { useJobs, type JobInput } from '../hooks/useJobs'
 import JobForm from './JobForm'
@@ -9,27 +7,8 @@ import JobForm from './JobForm'
 /** One job application in the side panel (LIFE-PANEL-001). Save keeps the panel open; Undo is guarded. */
 export default function JobPanel({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { jobs, updateJob } = useJobs()
-  const toast = useToast()
   const row = id ? jobs.find((r) => r.id === id) : undefined
-  // The form starts from a copy that holds still while the user types (see useFrozenRow).
-  const { frozen, formKey, refresh } = useFrozenRow(id, row)
-
-  const save = (data: JobInput) => {
-    if (!row) return
-    const before: JobApplication = row
-    updateJob(row.id, data)
-    toast({
-      message: 'Changes saved',
-      action: {
-        label: 'Undo',
-        onClick: () => {
-          if (updateJob(before.id, revertIfUnchanged(before, data)))
-            refresh(before.id) // show the restored values if this record is still open
-          else toast({ message: UNDO_REFUSED })
-        },
-      },
-    })
-  }
+  const { frozen, formKey, save } = usePanelEdit<JobApplication, JobInput>(id, row, updateJob)
 
   return (
     <SidePanel

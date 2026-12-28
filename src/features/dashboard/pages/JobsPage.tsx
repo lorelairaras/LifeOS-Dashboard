@@ -60,7 +60,6 @@ export default function JobsPage() {
   const views = useSavedViews('jobs', JOB_FILTERS)
   const { view, setView, filters } = views
   const [formOpen, setFormOpen] = useState(false)
-  const [editingJob, setEditingJob] = useState<JobApplication | null>(null)
   const [deletingJob, setDeletingJob] = useState<JobApplication | null>(null)
 
   const filtered = jobs.filter(
@@ -83,7 +82,6 @@ export default function JobsPage() {
   }
 
   const openCreate = () => {
-    setEditingJob(null)
     setFormOpen(true)
   }
   // Existing applications open in the side panel beside the list (LIFE-PANEL-001).
@@ -91,23 +89,19 @@ export default function JobsPage() {
   const openEdit = (job: JobApplication) => panel.open(job.id)
   const closeForm = () => {
     setFormOpen(false)
-    setEditingJob(null)
   }
   const submitForm = (data: JobInput) => {
-    if (editingJob) updateJob(editingJob.id, data)
-    else {
-      const row = addJob(data)
-      toast({
-        message: `Application added: ${row.company}`,
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            if (!undoAddJob(row))
-              toast({ message: `Kept "${row.company}" because it changed after you added it` })
-          },
+    const row = addJob(data)
+    toast({
+      message: `Application added: ${row.company}`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!undoAddJob(row))
+            toast({ message: `Kept "${row.company}" because it changed after you added it` })
         },
-      })
-    }
+      },
+    })
     closeForm()
   }
   const confirmDelete = () => {
@@ -372,12 +366,8 @@ export default function JobsPage() {
         )
       )}
 
-      <Modal
-        isOpen={formOpen}
-        onClose={closeForm}
-        title={editingJob ? 'Edit Application' : 'Log Application'}
-      >
-        <JobForm initialJob={editingJob ?? undefined} onSubmit={submitForm} onCancel={closeForm} />
+      <Modal isOpen={formOpen} onClose={closeForm} title="Log Application">
+        <JobForm onSubmit={submitForm} onCancel={closeForm} />
       </Modal>
 
       <JobPanel id={panel.openId} onClose={panel.close} />

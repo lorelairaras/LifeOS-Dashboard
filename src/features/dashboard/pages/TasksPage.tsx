@@ -96,7 +96,6 @@ export default function TasksPage() {
   const views = useSavedViews('tasks', TASK_FILTERS)
   const { view, setView, filters } = views
   const [formOpen, setFormOpen] = useState(false)
-  const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [newStatus, setNewStatus] = useState<TaskStatus | undefined>(undefined)
   const [deletingTask, setDeletingTask] = useState<Task | null>(null)
 
@@ -110,7 +109,6 @@ export default function TasksPage() {
   const today = localIsoDate()
 
   const openCreate = (status?: TaskStatus) => {
-    setEditingTask(null)
     setNewStatus(status)
     setFormOpen(true)
   }
@@ -121,7 +119,6 @@ export default function TasksPage() {
   const [params, setParams] = useSearchParams()
   useEffect(() => {
     if (params.get('new') === '1') {
-      setEditingTask(null)
       setNewStatus(undefined)
       setFormOpen(true)
       setParams(
@@ -137,24 +134,20 @@ export default function TasksPage() {
 
   const closeForm = () => {
     setFormOpen(false)
-    setEditingTask(null)
     setNewStatus(undefined)
   }
   const submitForm = (data: TaskInput) => {
-    if (editingTask) updateTask(editingTask.id, data)
-    else {
-      const row = addTask(data)
-      toast({
-        message: `Task added: ${row.title}`,
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            if (!undoAddTask(row))
-              toast({ message: `Kept "${row.title}" because it changed after you added it` })
-          },
+    const row = addTask(data)
+    toast({
+      message: `Task added: ${row.title}`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!undoAddTask(row))
+            toast({ message: `Kept "${row.title}" because it changed after you added it` })
         },
-      })
-    }
+      },
+    })
     closeForm()
   }
   const confirmDelete = () => {
@@ -418,13 +411,8 @@ export default function TasksPage() {
         )
       )}
 
-      <Modal isOpen={formOpen} onClose={closeForm} title={editingTask ? 'Edit Task' : 'New Task'}>
-        <TaskForm
-          initialTask={editingTask ?? undefined}
-          defaultStatus={newStatus}
-          onSubmit={submitForm}
-          onCancel={closeForm}
-        />
+      <Modal isOpen={formOpen} onClose={closeForm} title="New Task">
+        <TaskForm defaultStatus={newStatus} onSubmit={submitForm} onCancel={closeForm} />
       </Modal>
 
       <TaskPanel id={panel.openId} onClose={panel.close} />

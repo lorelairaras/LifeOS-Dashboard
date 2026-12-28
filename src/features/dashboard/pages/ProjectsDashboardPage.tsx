@@ -85,11 +85,9 @@ export default function ProjectsDashboardPage() {
   }
 
   const [formOpen, setFormOpen] = useState(false)
-  const [editingProject, setEditingProject] = useState<Project | null>(null)
   const [deletingProject, setDeletingProject] = useState<Project | null>(null)
 
   const handleOpenCreate = () => {
-    setEditingProject(null)
     setFormOpen(true)
   }
 
@@ -99,25 +97,20 @@ export default function ProjectsDashboardPage() {
 
   const handleFormClose = () => {
     setFormOpen(false)
-    setEditingProject(null)
   }
 
   const handleFormSubmit = (data: ProjectInput) => {
-    if (editingProject) {
-      updateProject(editingProject.id, data)
-    } else {
-      const row = addProject(data)
-      toast({
-        message: `Project added: ${row.name}`,
-        action: {
-          label: 'Undo',
-          onClick: () => {
-            if (!undoAddProject(row))
-              toast({ message: `Kept "${row.name}" because it changed after you added it` })
-          },
+    const row = addProject(data)
+    toast({
+      message: `Project added: ${row.name}`,
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          if (!undoAddProject(row))
+            toast({ message: `Kept "${row.name}" because it changed after you added it` })
         },
-      })
-    }
+      },
+    })
     handleFormClose()
   }
 
@@ -382,17 +375,8 @@ export default function ProjectsDashboardPage() {
         </>
       )}
 
-      <Modal
-        isOpen={formOpen}
-        onClose={handleFormClose}
-        title={editingProject ? 'Edit Project' : 'Add Project'}
-        maxWidth="max-w-xl"
-      >
-        <ProjectForm
-          initialProject={editingProject ?? undefined}
-          onSubmit={handleFormSubmit}
-          onCancel={handleFormClose}
-        />
+      <Modal isOpen={formOpen} onClose={handleFormClose} title="Add Project" maxWidth="max-w-xl">
+        <ProjectForm onSubmit={handleFormSubmit} onCancel={handleFormClose} />
       </Modal>
 
       <ProjectPanel id={panel.openId} onClose={panel.close} />

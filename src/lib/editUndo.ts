@@ -10,11 +10,16 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 /** Shown when an Undo is refused because the record has moved on. */
 export const UNDO_REFUSED = 'Not undone: it changed after you saved'
 
+/** An empty form field and a field that was never filled in mean the same thing. */
+const blank = (v: unknown) => v === undefined || v === null || v === ''
+
 /** Only the fields of `data` that differ from `base`, so a save never rewrites untouched fields. */
 export function changedFields<C extends object>(base: Partial<C>, data: C): Partial<C> {
   const changed: Partial<C> = {}
-  for (const k of Object.keys(data) as (keyof C)[])
+  for (const k of Object.keys(data) as (keyof C)[]) {
+    if (blank(base[k]) && blank(data[k])) continue
     if (!same(base[k], data[k])) changed[k] = data[k]
+  }
   return changed
 }
 
@@ -25,6 +30,34 @@ export function changedFields<C extends object>(base: Partial<C>, data: C): Part
 export function mergeList(base: string[], edited: string[], stored: string[]): string[] {
   const kept = stored.filter((x) => edited.includes(x) || !base.includes(x))
   return [...kept, ...edited.filter((x) => !base.includes(x) && !kept.includes(x))]
+}
+
+/**
+ * What a save should write, and whether the form is out of date afterwards.
+ * `base` is what the form started from, `data` what it holds now and `stored` the saved record,
+ * which may have changed since. Fields in `linkLists` hold ids: their order does not matter, and
+ * edits are merged. For any other field changed in both places, this save wins.
+ */
+export function planSave<C extends object>(
+  base: C,
+  data: C,
+  stored: C,
+  linkLists: readonly (keyof C)[] = []
+): { changed: Partial<C>; stale: boolean } {
+  const ids = (record: C, k: keyof C) => (record[k] ?? []) as string[]
+  // Only the form's own fields, with id lists in one order so they compare by content.
+  const comparable = (record: C): C => {
+    const out: Partial<C> = {}
+    for (const k of Object.keys(data) as (keyof C)[])
+      out[k] = linkLists.includes(k) ? ([...ids(record, k)].sort() as C[keyof C]) : record[k]
+    return out as C
+  }
+  const changed = changedFields<C>(comparable(base), comparable(data))
+  for (const k of linkLists)
+    if (k in changed)
+      changed[k] = mergeList(ids(base, k), ids(data, k), ids(stored, k)) as C[keyof C]
+  const after = comparable({ ...stored, ...changed })
+  return { changed, stale: Object.keys(changedFields<C>(comparable(data), after)).length > 0 }
 }
 
 export function revertIfUnchanged<T extends object, C extends Partial<T>>(before: T, saved: C) {

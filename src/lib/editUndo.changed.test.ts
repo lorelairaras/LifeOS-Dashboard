@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changedFields, mergeList, revertIfUnchanged } from './editUndo'
+import { changedFields, mergeList, planSave, revertIfUnchanged } from './editUndo'
 
 interface Fields {
   title: string
@@ -31,5 +31,53 @@ describe('changedFields', () => {
     const undo = revertIfUnchanged(before, { title: 'B' })
     expect(undo({ title: 'B', taskIds: ['1', '2'] })).toEqual({ title: 'A' })
     expect(undo({ title: 'C', taskIds: ['1'] })).toBeNull()
+  })
+
+  it('TC-EDIT-001: an unfilled field and an empty one count as the same', () => {
+    expect(changedFields<{ notes?: string }>({ notes: '' }, { notes: undefined })).toEqual({})
+    expect(changedFields<{ notes?: string }>({ notes: 'x' }, { notes: undefined })).toEqual({
+      notes: undefined,
+    })
+  })
+
+  it('TC-EDIT-002: a save keeps a field changed elsewhere and asks for a fresh form', () => {
+    interface T {
+      title: string
+      status: string
+      notes?: string
+    }
+    const base: T = { title: 'A', status: 'todo' }
+    // Ticked done elsewhere; only the title was edited here.
+    const plan = planSave<T>(
+      base,
+      { ...base, title: 'B', notes: undefined },
+      { ...base, status: 'done' }
+    )
+    expect(plan).toEqual({ changed: { title: 'B' }, stale: true })
+    // Nothing changed elsewhere: the form already shows the result.
+    expect(planSave<T>(base, { ...base, title: 'B' }, base)).toEqual({
+      changed: { title: 'B' },
+      stale: false,
+    })
+    // Changed in both places: this save wins.
+    expect(planSave<T>(base, { ...base, title: 'B' }, { ...base, title: 'C' })).toEqual({
+      changed: { title: 'B' },
+      stale: false,
+    })
+    // Not edited here, changed elsewhere: nothing to write, but the form is out of date.
+    expect(planSave<T>(base, base, { ...base, title: 'C' })).toEqual({ changed: {}, stale: true })
+  })
+
+  it('TC-EDIT-003: id lists ignore order, other lists do not', () => {
+    interface T {
+      ids: string[]
+      stack: string[]
+    }
+    const base: T = { ids: ['1', '2'], stack: ['a', 'b'] }
+    const data: T = { ids: ['2', '1'], stack: ['b', 'a'] }
+    expect(planSave<T>(base, data, base, ['ids'])).toEqual({
+      changed: { stack: ['b', 'a'] },
+      stale: false,
+    })
   })
 })
