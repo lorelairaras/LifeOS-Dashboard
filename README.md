@@ -76,8 +76,8 @@ docs/             Product, design, testing and deployment documents
 
 ## Documents
 
-- [All documents](docs/document-index_v1.1.2.md)
-- [What is still to be built](docs/product/remaining-work-plan_v0.2.1.md)
+- [All documents](docs/document-index_v1.1.3.md)
+- [What is still to be built](docs/product/remaining-work-plan_v0.2.2.md)
 - [Older documents](docs/archive/), including plans that were later replaced
 - [Changelog](CHANGELOG.md)
 
