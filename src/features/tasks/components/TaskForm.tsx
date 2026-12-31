@@ -1,5 +1,6 @@
 import { focusFirstInvalid } from '@/lib/formFocus'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useDraft } from '@/hooks/useDraft'
 import type { Task, TaskStatus, TaskPriority, TaskCategory } from '@/types'
 import type { TaskInput } from '@/features/tasks/hooks/useTasks'
 import FormField from '@/components/FormField'
@@ -48,6 +49,18 @@ const DEFAULT_FORM: FormState = {
   notes: '',
 }
 
+function toFormState(task: Task): FormState {
+  return {
+    title: task.title,
+    description: task.description ?? '',
+    status: task.status,
+    priority: task.priority,
+    category: task.category,
+    dueDate: task.dueDate ?? '',
+    notes: task.notes ?? '',
+  }
+}
+
 interface TaskFormProps {
   initialTask?: Task
   /** Status for a new task, e.g. when created from a board column. */
@@ -63,38 +76,10 @@ export default function TaskForm({
   onCancel,
 }: TaskFormProps) {
   const blankForm: FormState = { ...DEFAULT_FORM, status: defaultStatus ?? DEFAULT_FORM.status }
-  const [form, setForm] = useState<FormState>(
-    initialTask
-      ? {
-          title: initialTask.title,
-          description: initialTask.description ?? '',
-          status: initialTask.status,
-          priority: initialTask.priority,
-          category: initialTask.category,
-          dueDate: initialTask.dueDate ?? '',
-          notes: initialTask.notes ?? '',
-        }
-      : blankForm
+  const { form, setForm, submitted } = useDraft<FormState>(
+    initialTask ? toFormState(initialTask) : blankForm
   )
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
-
-  useEffect(() => {
-    setForm(
-      initialTask
-        ? {
-            title: initialTask.title,
-            description: initialTask.description ?? '',
-            status: initialTask.status,
-            priority: initialTask.priority,
-            category: initialTask.category,
-            dueDate: initialTask.dueDate ?? '',
-            notes: initialTask.notes ?? '',
-          }
-        : blankForm
-    )
-    setErrors({})
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- blankForm derives from defaultStatus
-  }, [initialTask, defaultStatus])
 
   const set = (field: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -108,6 +93,7 @@ export default function TaskForm({
       focusFirstInvalid(e.currentTarget)
       return
     }
+    submitted()
     onSubmit({
       title: form.title.trim(),
       description: form.description.trim() || undefined,

@@ -1,4 +1,5 @@
 import SidePanel from '@/components/SidePanel'
+import DeletedNotice from '@/components/DeletedNotice'
 import { usePanelEdit } from '@/hooks/usePanelEdit'
 import type { Project } from '@/types'
 import { useProjects, type ProjectInput } from '../hooks/useProjects'
@@ -8,17 +9,21 @@ import ProjectForm from './ProjectForm'
 export default function ProjectPanel({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { projects, updateProject } = useProjects()
   const row = id ? projects.find((r) => r.id === id) : undefined
-  const { frozen, formKey, save } = usePanelEdit<Project, ProjectInput>(id, row, updateProject)
+  const { frozen, deleted, save } = usePanelEdit<Project, ProjectInput>(id, row, updateProject)
+  const shown = row ?? frozen
 
   return (
     <SidePanel
       open={id !== null}
-      title={row ? row.name : 'Not found'}
+      title={shown ? shown.name : 'Not found'}
       onClose={onClose}
       recordKey={id ?? undefined}
     >
-      {row && frozen ? (
-        <ProjectForm key={formKey} initialProject={frozen} onSubmit={save} onCancel={onClose} />
+      {frozen ? (
+        <>
+          {deleted && <DeletedNotice />}
+          <ProjectForm key={frozen.id} initialProject={frozen} onSubmit={save} onCancel={onClose} />
+        </>
       ) : (
         <p className="text-sm text-sec">This item no longer exists.</p>
       )}

@@ -9,13 +9,17 @@ import BudgetForm from '@/features/budget/components/BudgetForm'
 import SummaryBar from '@/features/budget/components/SummaryBar'
 import PageHeader from '@/components/PageHeader'
 import EmptyState from '@/components/EmptyState'
+import DeletedNotice from '@/components/DeletedNotice'
 import Modal from '@/components/Modal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useSaveEdit } from '@/hooks/useSaveEdit'
 import { useToast } from '@/hooks/useToast'
 
 export default function BudgetPage() {
   const toast = useToast()
   const { entries, loading, error, addEntry, updateEntry, deleteEntry, undoAddEntry } = useBudget()
+
+  const saveEdit = useSaveEdit<BudgetEntry, BudgetInput>(updateEntry)
 
   const [typeFilter, setTypeFilter] = useState<EntryType | 'all'>('all')
   const [formOpen, setFormOpen] = useState(false)
@@ -43,7 +47,8 @@ export default function BudgetPage() {
 
   const handleFormSubmit = (data: BudgetInput) => {
     if (editingEntry) {
-      updateEntry(editingEntry.id, data)
+      // Kept open when the entry no longer exists, so the text is not lost.
+      if (!saveEdit(editingEntry, data, `Saved ${data.title}`)) return
     } else {
       const row = addEntry(data)
       toast({
@@ -143,6 +148,7 @@ export default function BudgetPage() {
         onClose={handleFormClose}
         title={editingEntry ? 'Edit Entry' : 'Add Entry'}
       >
+        {editingEntry && !entries.some((e) => e.id === editingEntry.id) && <DeletedNotice />}
         <BudgetForm
           initialEntry={editingEntry ?? undefined}
           onSubmit={handleFormSubmit}

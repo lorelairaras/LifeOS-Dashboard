@@ -36,6 +36,7 @@ import {
   listsLostByRestore,
   startBlankWorkspace,
 } from '@/lib/demoStore'
+import { forgetUnsaved } from '@/lib/storedList'
 import ConfirmDialog from '@/components/ConfirmDialog'
 
 // Swatches preview themes that may not be active, so they read hex values from the palette
@@ -307,6 +308,8 @@ function LocalDataSection() {
       if (action === 'restore' && backupText) importDemoData(backupText)
       if (action === 'blank') startBlankWorkspace()
       if (action === 'reset') clearDemoData()
+      // The user chose to replace everything, so nothing older may be stored on top.
+      forgetUnsaved()
       // Every module reads its saved data on load, so a reload shows the new data everywhere.
       window.location.reload()
     } catch (e) {
@@ -339,8 +342,8 @@ function LocalDataSection() {
         <span>
           <span className="block text-sm text-ink">Download a backup</span>
           <span className="block text-xs text-muted">
-            One .json file with everything you wrote in every module. Anyone who opens the file can read
-            it, so keep it somewhere private.
+            One .json file with everything you wrote in every module. Anyone who opens the file can
+            read it, so keep it somewhere private.
           </span>
         </span>
         <button type="button" onClick={download} className={btn}>

@@ -4,6 +4,8 @@
 // Nothing here leaves the browser.
 // ============================================================
 
+import { unsavedRows } from './storedList'
+
 const PREFIX = 'lifeos-demo-'
 const VERSION = 'v1'
 
@@ -207,16 +209,24 @@ export function cleanRow(name: string, raw: unknown): Row | null {
   return r
 }
 
-/** Saved rows for one module, or `fallback` when nothing (valid) is stored. Bad rows are dropped. */
-export function readDemoList<T extends { id: string }>(name: string, fallback: T[]): T[] {
+/** Turns stored text into rows for one module; null when it is not a list. Bad rows are dropped. */
+export function parseDemoList<T extends { id: string }>(name: string, raw: string): T[] | null {
   try {
-    const raw = localStorage.getItem(demoKey(name))
-    if (!raw) return fallback
     const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return fallback
+    if (!Array.isArray(parsed)) return null
     return parsed
       .map((r) => cleanRow(name, r))
       .filter((r): r is Row => r !== null) as unknown as T[]
+  } catch {
+    return null
+  }
+}
+
+/** Saved rows for one module, or `fallback` when nothing (valid) is stored. */
+export function readDemoList<T extends { id: string }>(name: string, fallback: T[]): T[] {
+  try {
+    const raw = localStorage.getItem(demoKey(name))
+    return (raw && parseDemoList<T>(name, raw)) || fallback
   } catch {
     return fallback
   }
@@ -284,11 +294,17 @@ export interface DemoBackup {
 
 /**
  * Snapshot of everything saved in this browser. A module the user never opened has no
- * saved list yet and is left out, so restoring keeps its example data.
+ * saved list yet and is left out, so restoring keeps its example data. Changes the browser has
+ * not stored yet are included, unless `storedOnly`.
  */
-export function exportDemoData(): DemoBackup {
+export function exportDemoData({ storedOnly = false } = {}): DemoBackup {
   const data: DemoBackup['data'] = {}
   for (const name of DEMO_LISTS) {
+    const unsaved = storedOnly ? undefined : unsavedRows(demoKey(name))
+    if (unsaved) {
+      data[name] = unsaved
+      continue
+    }
     try {
       const raw = localStorage.getItem(demoKey(name))
       const parsed: unknown = raw ? JSON.parse(raw) : null
@@ -384,7 +400,7 @@ export function importDemoData(json: string): number {
     }
   }
 
-  const previous = exportDemoData()
+  const previous = exportDemoData({ storedOnly: true })
   for (const name of DEMO_LISTS) {
     const rows = cleaned.get(name)
     // A list the backup leaves out goes back to the example data.

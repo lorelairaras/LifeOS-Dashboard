@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useDraft } from '@/hooks/useDraft'
 import { focusFirstInvalid } from '@/lib/formFocus'
 import { isRealDay } from '@/lib/demoStore'
 import type { Goal, GoalPeriod, GoalStatus } from '@/types'
@@ -80,13 +81,17 @@ interface GoalFormProps {
 export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormProps) {
   const { tasks } = useTasks()
   const { projects } = useProjects()
-  const [title, setTitle] = useState(initialGoal?.title ?? '')
-  const [why, setWhy] = useState(initialGoal?.why ?? '')
-  const [period, setPeriod] = useState<string>(initialGoal?.period ?? 'quarter')
-  const [status, setStatus] = useState<string>(initialGoal?.status ?? 'active')
-  const [targetDate, setTargetDate] = useState(initialGoal?.targetDate ?? '')
-  const [taskIds, setTaskIds] = useState<string[]>(initialGoal?.taskIds ?? [])
-  const [projectIds, setProjectIds] = useState<string[]>(initialGoal?.projectIds ?? [])
+  const { form, setForm, submitted } = useDraft({
+    title: initialGoal?.title ?? '',
+    why: initialGoal?.why ?? '',
+    period: (initialGoal?.period ?? 'quarter') as string,
+    status: (initialGoal?.status ?? 'active') as string,
+    targetDate: initialGoal?.targetDate ?? '',
+    taskIds: initialGoal?.taskIds ?? [],
+    projectIds: initialGoal?.projectIds ?? [],
+  })
+  const { title, why, period, status, targetDate, taskIds, projectIds } = form
+  const set = (changes: Partial<typeof form>) => setForm((prev) => ({ ...prev, ...changes }))
   const [titleError, setTitleError] = useState<string>()
   const [dateError, setDateError] = useState<string>()
   // The side panel and the Add dialog can be open together, so ids must differ.
@@ -122,6 +127,7 @@ export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormPr
       focusFirstInvalid(e.currentTarget)
       return
     }
+    submitted()
     onSubmit({
       title: title.trim(),
       why: why.trim(),
@@ -141,7 +147,7 @@ export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormPr
             id={`${uid}-title`}
             value={title}
             onChange={(e) => {
-              setTitle(e.target.value)
+              set({ title: e.target.value })
               setTitleError(undefined)
             }}
             placeholder="What do you want to be true?"
@@ -151,14 +157,14 @@ export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormPr
           />
         </FormField>
         <FormField label="Why it matters" htmlFor={`${uid}-why`}>
-          <Textarea id={`${uid}-why`} value={why} onChange={(e) => setWhy(e.target.value)} />
+          <Textarea id={`${uid}-why`} value={why} onChange={(e) => set({ why: e.target.value })} />
         </FormField>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField label="Period" htmlFor={`${uid}-period`}>
             <Select
               id={`${uid}-period`}
               value={period}
-              onChange={(e) => setPeriod(e.target.value)}
+              onChange={(e) => set({ period: e.target.value })}
               options={PERIOD_OPTIONS}
             />
           </FormField>
@@ -166,7 +172,7 @@ export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormPr
             <Select
               id={`${uid}-status`}
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => set({ status: e.target.value })}
               options={GOAL_STATUS_ORDER.map((s) => ({ value: s, label: GOAL_STATUS_LABEL[s] }))}
             />
           </FormField>
@@ -179,7 +185,7 @@ export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormPr
               value={targetDate}
               error={dateError}
               onChange={(e) => {
-                setTargetDate(e.target.value)
+                set({ targetDate: e.target.value })
                 setDateError(undefined)
               }}
             />
@@ -190,14 +196,14 @@ export default function GoalForm({ initialGoal, onSubmit, onCancel }: GoalFormPr
           empty="No open tasks to link yet."
           options={taskOptions}
           selected={taskIds}
-          onChange={setTaskIds}
+          onChange={(ids) => set({ taskIds: ids })}
         />
         <LinkPicker
           legend="Linked projects"
           empty="No projects to link yet."
           options={projectOptions}
           selected={projectIds}
-          onChange={setProjectIds}
+          onChange={(ids) => set({ projectIds: ids })}
         />
       </div>
       <div className="mt-5 flex justify-end gap-3">

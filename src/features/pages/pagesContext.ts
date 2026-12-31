@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react'
 import type { Page } from '@/types'
 
-export type PageChanges = Partial<Pick<Page, 'title' | 'icon' | 'content' | 'contentMd' | 'tags' | 'parentId'>>
+export type PageChanges = Partial<
+  Pick<Page, 'title' | 'icon' | 'content' | 'contentMd' | 'tags' | 'parentId'>
+>
 
 export interface PagesContextValue {
   pages: Page[]
@@ -15,7 +17,11 @@ export interface PagesContextValue {
     icon?: string | null
     content?: unknown[]
   }) => Page
-  updatePage: (id: string, changes: PageChanges) => Promise<void>
+  /**
+   * Saves the changes, or what a function makes of the newest page. Returns the page as it was
+   * stored just before, or undefined (and saves nothing) when it no longer exists.
+   */
+  updatePage: (id: string, changes: PageChanges | ((page: Page) => PageChanges)) => Page | undefined
   /** Deletes the page and all its sub-pages; resolves with what was removed (for Undo). */
   deletePage: (id: string) => Promise<Page[]>
   /** Puts pages removed by deletePage back. */

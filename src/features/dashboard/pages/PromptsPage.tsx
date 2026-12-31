@@ -9,8 +9,10 @@ import PromptDetail from '@/features/prompts/components/PromptDetail'
 import PromptFilters from '@/features/prompts/components/PromptFilters'
 import PageHeader from '@/components/PageHeader'
 import EmptyState from '@/components/EmptyState'
+import DeletedNotice from '@/components/DeletedNotice'
 import Modal from '@/components/Modal'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useSaveEdit } from '@/hooks/useSaveEdit'
 import { useToast } from '@/hooks/useToast'
 
 export default function PromptsPage() {
@@ -25,6 +27,8 @@ export default function PromptsPage() {
     undoAddPrompt,
     updateLastUsed,
   } = usePrompts()
+
+  const saveEdit = useSaveEdit<Prompt, PromptInput>(updatePrompt)
 
   const [categoryFilter, setCategoryFilter] = useState<PromptCategory | 'all'>('all')
   const [formOpen, setFormOpen] = useState(false)
@@ -52,7 +56,8 @@ export default function PromptsPage() {
 
   const handleFormSubmit = (data: PromptInput) => {
     if (editingPrompt) {
-      updatePrompt(editingPrompt.id, data)
+      // Kept open when the prompt no longer exists, so the text is not lost.
+      if (!saveEdit(editingPrompt, data, `Saved ${data.title}`)) return
     } else {
       const row = addPrompt(data)
       toast({
@@ -157,6 +162,7 @@ export default function PromptsPage() {
         title={editingPrompt ? 'Edit Prompt' : 'New Prompt'}
         maxWidth="max-w-xl"
       >
+        {editingPrompt && !prompts.some((p) => p.id === editingPrompt.id) && <DeletedNotice />}
         <PromptForm
           initialPrompt={editingPrompt ?? undefined}
           onSubmit={handleFormSubmit}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { holdWork } from '@/lib/storedList'
 import { X } from 'lucide-react'
 import { ToastContext, type ToastInput } from '@/lib/toastContext'
 
@@ -30,7 +31,12 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
   )
   const show = useCallback((toast: ToastInput) => {
     const id = nextId.current++
-    setToasts((prev) => [...prev, { ...toast, id }].slice(-MAX_TOASTS))
+    setToasts((prev) => {
+      const next = [...prev, { ...toast, id }]
+      // An important message holds the only way back to someone's work: only the user closes it.
+      let extra = next.filter((t) => !t.important).length - MAX_TOASTS
+      return next.filter((t) => t.important || extra-- <= 0)
+    })
   }, [])
 
   // Ctrl+Z / Cmd+Z runs the newest Undo while its toast is showing.
@@ -55,15 +61,24 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
     return () => window.removeEventListener('keydown', onKey)
   }, [toasts, dismiss])
 
+  // The newest message is last: keep it in view when the area scrolls.
+  const area = useRef<HTMLDivElement>(null)
+  const newest = toasts[toasts.length - 1]?.id
+  useEffect(() => {
+    if (area.current) area.current.scrollTop = area.current.scrollHeight
+  }, [newest])
+
   return (
     <ToastContext.Provider value={show}>
       {children}
       {/* Over a full-screen panel on phones, only the newest message shows, on one line, so it
-          stays within the panel header. */}
+          stays within the panel header. When many important messages are open, the area
+          scrolls, and starts at the newest. */}
       <div
+        ref={area}
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4 [html[data-panel-modal]_&]:bottom-auto [html[data-panel-modal]_&]:top-2 [html[data-panel-modal]_&]:items-start [html[data-panel-modal]_&]:pl-2 [html[data-panel-modal]_&]:pr-14 [html[data-panel-modal]_&>*:not(:last-child)]:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex max-h-[50vh] flex-col items-center overflow-y-auto gap-2 px-4 [html[data-panel-modal]_&]:bottom-auto [html[data-panel-modal]_&]:top-2 [html[data-panel-modal]_&]:items-start [html[data-panel-modal]_&]:pl-2 [html[data-panel-modal]_&]:pr-14 [html[data-panel-modal]_&>*:not(:last-child)]:hidden"
       >
         {toasts.map((t) => (
           <ToastItem key={t.id} toast={t} dismiss={dismiss} />
@@ -76,12 +91,13 @@ export default function ToastProvider({ children }: { children: React.ReactNode 
 function ToastItem({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => void }) {
   const [paused, setPaused] = useState(false)
   const onDismiss = () => dismiss(toast.id)
+  useEffect(() => (toast.onlyCopy ? holdWork() : undefined), [toast.onlyCopy])
   // Hides after its duration; hovering or focusing it pauses the countdown.
   useEffect(() => {
-    if (paused) return
+    if (paused || toast.important) return
     const timer = window.setTimeout(() => dismiss(toast.id), toast.duration ?? 6000)
     return () => window.clearTimeout(timer)
-  }, [paused, toast.id, toast.duration, dismiss])
+  }, [paused, toast.id, toast.important, toast.duration, dismiss])
 
   return (
     <div
@@ -91,7 +107,10 @@ function ToastItem({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => 
       onBlur={() => setPaused(false)}
       className="toast-in pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-panel bg-ink px-4 py-2.5 text-sm text-paper shadow-lg"
     >
-      <span className="min-w-0 flex-1 [html[data-panel-modal]_&]:truncate" title={toast.message}>
+      <span
+        className={`min-w-0 flex-1 ${toast.important ? '' : '[html[data-panel-modal]_&]:truncate'}`}
+        title={toast.message}
+      >
         {toast.message}
       </span>
       {toast.action && (

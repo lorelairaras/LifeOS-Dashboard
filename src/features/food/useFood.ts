@@ -160,25 +160,31 @@ export function useFood() {
   const logMeal = useCallback(
     (input: MealInput): (() => void) => {
       const added = addMealRow(input)
-      const linked = input.foodId ? entries.find((e) => e.id === input.foodId) : undefined
-      if (!linked) return () => removeMeal(added.id)
-      const before = countsOf(linked)
-      const after: Counts = {
-        status: 'tried',
-        timesHad: linked.timesHad + 1,
-        lastHad: !linked.lastHad || input.date > linked.lastHad ? input.date : linked.lastHad,
-      }
-      updateEntry(linked.id, after)
-      const others = mealRows.filter((m) => m.foodId === linked.id).map((m) => m.date)
+      const foodId = input.foodId
+      let before: Counts | undefined
+      let after: Counts | undefined
+      if (foodId)
+        updateEntry(foodId, (cur) => {
+          before = countsOf(cur)
+          after = {
+            status: 'tried',
+            timesHad: cur.timesHad + 1,
+            lastHad: !cur.lastHad || input.date > cur.lastHad ? input.date : cur.lastHad,
+          }
+          return after
+        })
+      if (!foodId || !before || !after) return () => removeMeal(added.id)
+      const [was, now] = [before, after]
+      const others = mealRows.filter((m) => m.foodId === foodId).map((m) => m.date)
       return () => {
         removeMeal(added.id)
-        updateEntry(linked.id, (cur) =>
-          same(countsOf(cur), after) ? before : withoutMeal(cur, input.date, others)
+        updateEntry(foodId, (cur) =>
+          same(countsOf(cur), now) ? was : withoutMeal(cur, input.date, others)
         )
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- helpers above are pure
-    [addMealRow, entries, mealRows, removeMeal, updateEntry]
+    [addMealRow, mealRows, removeMeal, updateEntry]
   )
 
   /** Removes a logged meal and takes it off its entry's counts. Undo puts both back. */
@@ -186,21 +192,25 @@ export function useFood() {
     (id: string): (() => void) => {
       const m = mealRows.find((r) => r.id === id)
       const undoRemove = removeMeal(id)
-      const linked = m?.foodId ? entries.find((e) => e.id === m.foodId) : undefined
-      if (!m || !linked) return undoRemove
-      const before = countsOf(linked)
-      const others = mealRows
-        .filter((r) => r.foodId === linked.id && r.id !== id)
-        .map((r) => r.date)
-      const after = withoutMeal(linked, m.date, others)
-      updateEntry(linked.id, after)
+      const foodId = m?.foodId
+      if (!m || !foodId) return undoRemove
+      const others = mealRows.filter((r) => r.foodId === foodId && r.id !== id).map((r) => r.date)
+      let before: Counts | undefined
+      let after: Counts | undefined
+      updateEntry(foodId, (cur) => {
+        before = countsOf(cur)
+        after = withoutMeal(cur, m.date, others)
+        return after
+      })
+      if (!before || !after) return undoRemove
+      const [was, now] = [before, after]
       return () => {
         undoRemove()
-        updateEntry(linked.id, (cur) => (same(countsOf(cur), after) ? before : null))
+        updateEntry(foodId, (cur) => (same(countsOf(cur), now) ? was : null))
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- helpers above are pure
-    [entries, mealRows, removeMeal, updateEntry]
+    [mealRows, removeMeal, updateEntry]
   )
 
   return {

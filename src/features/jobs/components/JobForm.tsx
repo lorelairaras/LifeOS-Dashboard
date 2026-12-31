@@ -1,5 +1,6 @@
 import { focusFirstInvalid } from '@/lib/formFocus'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useDraft } from '@/hooks/useDraft'
 import type { JobApplication, ApplicationStatus, JobType } from '@/types'
 import type { JobInput } from '../hooks/useJobs'
 import FormField from '@/components/FormField'
@@ -33,6 +34,20 @@ const DEFAULT_FORM: FormState = {
   followUpDate: '',
 }
 
+function toFormState(job: JobApplication): FormState {
+  return {
+    company: job.company,
+    role: job.role,
+    location: job.location ?? '',
+    jobType: job.jobType ?? '',
+    status: job.status,
+    jobUrl: job.jobUrl ?? '',
+    notes: job.notes ?? '',
+    dateApplied: job.dateApplied ?? '',
+    followUpDate: job.followUpDate ?? '',
+  }
+}
+
 interface JobFormProps {
   initialJob?: JobApplication
   onSubmit: (data: JobInput) => void
@@ -40,41 +55,10 @@ interface JobFormProps {
 }
 
 export default function JobForm({ initialJob, onSubmit, onCancel }: JobFormProps) {
-  const [form, setForm] = useState<FormState>(
-    initialJob
-      ? {
-          company: initialJob.company,
-          role: initialJob.role,
-          location: initialJob.location ?? '',
-          jobType: initialJob.jobType ?? '',
-          status: initialJob.status,
-          jobUrl: initialJob.jobUrl ?? '',
-          notes: initialJob.notes ?? '',
-          dateApplied: initialJob.dateApplied ?? '',
-          followUpDate: initialJob.followUpDate ?? '',
-        }
-      : DEFAULT_FORM
+  const { form, setForm, submitted } = useDraft<FormState>(
+    initialJob ? toFormState(initialJob) : DEFAULT_FORM
   )
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
-
-  useEffect(() => {
-    setForm(
-      initialJob
-        ? {
-            company: initialJob.company,
-            role: initialJob.role,
-            location: initialJob.location ?? '',
-            jobType: initialJob.jobType ?? '',
-            status: initialJob.status,
-            jobUrl: initialJob.jobUrl ?? '',
-            notes: initialJob.notes ?? '',
-            dateApplied: initialJob.dateApplied ?? '',
-            followUpDate: initialJob.followUpDate ?? '',
-          }
-        : DEFAULT_FORM
-    )
-    setErrors({})
-  }, [initialJob])
 
   const set = (field: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -91,6 +75,7 @@ export default function JobForm({ initialJob, onSubmit, onCancel }: JobFormProps
       focusFirstInvalid(e.currentTarget)
       return
     }
+    submitted()
     onSubmit({
       company: form.company.trim(),
       role: form.role.trim(),

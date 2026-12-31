@@ -1,5 +1,6 @@
 import { focusFirstInvalid } from '@/lib/formFocus'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { useDraft } from '@/hooks/useDraft'
 import type { Project, ProjectStatus, ProjectVisibility } from '@/types'
 import type { ProjectInput } from '../hooks/useProjects'
 import FormField from '@/components/FormField'
@@ -62,15 +63,10 @@ interface ProjectFormProps {
 }
 
 export default function ProjectForm({ initialProject, onSubmit, onCancel }: ProjectFormProps) {
-  const [form, setForm] = useState<FormState>(
+  const { form, setForm, submitted } = useDraft<FormState>(
     initialProject ? toFormState(initialProject) : DEFAULT_FORM
   )
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({})
-
-  useEffect(() => {
-    setForm(initialProject ? toFormState(initialProject) : DEFAULT_FORM)
-    setErrors({})
-  }, [initialProject])
 
   const set = (field: keyof FormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }))
@@ -93,6 +89,7 @@ export default function ProjectForm({ initialProject, onSubmit, onCancel }: Proj
       focusFirstInvalid(e.currentTarget)
       return
     }
+    submitted()
     onSubmit({
       name: form.name.trim(),
       status: form.status as ProjectStatus,

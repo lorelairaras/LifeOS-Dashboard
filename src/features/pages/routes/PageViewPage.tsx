@@ -7,11 +7,14 @@ import Button from '@/components/Button'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useToast } from '@/hooks/useToast'
 import IconPicker from '@/features/pages/components/IconPicker'
+import { UNDO_REFUSED } from '@/lib/editUndo'
+import { onClosing } from '@/lib/storedList'
+import DeletedNotice from '@/components/DeletedNotice'
 import ReferencePane from '@/features/pages/components/ReferencePane'
 import TemplatePicker from '@/features/pages/components/TemplatePicker'
 import { templateTitle, type PageTemplate } from '@/features/pages/templates'
 import type { PartialBlock } from '@blocknote/core'
-import { usePages } from '@/features/pages/pagesContext'
+import { usePages, type PageChanges } from '@/features/pages/pagesContext'
 import {
   ancestors,
   childrenOf,
@@ -33,7 +36,13 @@ export default function PageViewPage() {
   const navigate = useNavigate()
   const { pages, loading, error, createPage, updatePage, deletePage, restorePages } = usePages()
   const toast = useToast()
-  const page = pages.find((p) => p.id === pageId)
+  const found = pages.find((p) => p.id === pageId)
+  // A page deleted in another tab stays on screen, so words typed here are not lost with it.
+  const lastSeen = useRef<Page>()
+  if (found) lastSeen.current = found
+  const deletedHere = useRef<string | null>(null)
+  const kept = lastSeen.current?.id === pageId && deletedHere.current !== pageId
+  const page = found ?? (kept ? lastSeen.current : undefined)
   // Split view (LIFE-SPLIT-001): ?beside=<page id> shows another page for reading. Kept in the
   // address, so Back, a reload and "where I left off" keep it.
   const [params, setParams] = useSearchParams()
@@ -78,6 +87,8 @@ export default function PageViewPage() {
       <PageView
         key={page.id}
         page={page}
+        deleted={!found}
+        onRestore={(latest) => restorePages([latest])}
         pages={pages}
         error={error}
         besideOpen={besideOpen}
@@ -90,6 +101,7 @@ export default function PageViewPage() {
         }}
         onUpdate={updatePage}
         onDelete={async () => {
+          deletedHere.current = page.id
           const removed = await deletePage(page.id)
           navigate(page.parentId ? `/dashboard/pages/${page.parentId}` : '/dashboard/pages')
           toast({
@@ -97,6 +109,7 @@ export default function PageViewPage() {
             action: {
               label: 'Undo',
               onClick: () => {
+                deletedHere.current = null
                 restorePages(removed)
                 navigate(`/dashboard/pages/${page.id}`)
               },
@@ -126,6 +139,9 @@ interface PageViewProps {
   onDelete: () => Promise<void>
   besideOpen: boolean
   onOpenBeside: () => void
+  /** Deleted in another tab while it was open here. */
+  deleted: boolean
+  onRestore: (latest: Page) => void
 }
 
 function PageView({
@@ -137,6 +153,8 @@ function PageView({
   onDelete,
   besideOpen,
   onOpenBeside,
+  deleted,
+  onRestore,
 }: PageViewProps) {
   const trail = ancestors(pages, page.id)
   const children = childrenOf(pages, page.id)
@@ -145,34 +163,162 @@ function PageView({
   const [title, setTitle] = useState(page.title)
   const [tagDraft, setTagDraft] = useState('')
 
+  const flushEditor = useRef<(() => boolean) | null>(null)
+  const toast = useToast()
+
+  const flushRef = useRef(() => {})
+
+  const onRestoreRef = useRef(onRestore)
+  onRestoreRef.current = onRestore
+  const latestPage = useRef(page)
+  latestPage.current = page
+
+  // Saves, and says so when another tab changed the same thing since `from` (LIFE-SAVE-001).
+  const saveOver = useCallback(
+    (field: 'title' | 'content', changes: PageChanges, from: string): boolean => {
+      const before = onUpdate(page.id, changes)
+      if (!before) return false
+      // Saved while leaving the page: this view is not drawn again, so keep the newest copy here.
+      latestPage.current = { ...before, ...changes }
+      const other = JSON.stringify(before[field])
+      if (other === from || other === JSON.stringify(changes[field])) return true
+      const back: PageChanges =
+        field === 'title'
+          ? { title: before.title }
+          : { content: before.content, contentMd: before.contentMd }
+      toast({
+        message: `Your ${field === 'title' ? 'title' : 'text'} was saved. This page was also changed in another tab.`,
+        important: true,
+        action: {
+          label: 'Use the other version',
+          onClick: () => {
+            // Save anything typed since, so it is part of what Undo brings back.
+            flushRef.current()
+            const last = latestPage.current
+            const stored = onUpdate(page.id, back)
+            const mine = stored ?? last
+            // Deleted since then: bring the page back with the other version.
+            if (!stored) onRestoreRef.current({ ...last, ...back } as Page)
+            const again: PageChanges =
+              field === 'title'
+                ? { title: mine.title }
+                : { content: mine.content, contentMd: mine.contentMd }
+            toast({
+              message: 'Showing the other version',
+              action: {
+                label: 'Undo',
+                onClick: () => {
+                  flushRef.current()
+                  let undone = false
+                  onUpdate(page.id, (now) => {
+                    undone = JSON.stringify(now[field]) === other
+                    return undone ? again : {}
+                  })
+                  if (!undone) toast({ message: UNDO_REFUSED })
+                },
+              },
+            })
+          },
+        },
+      })
+      return true
+    },
+    [onUpdate, page.id, toast]
+  )
+
   // Title: local state for typing, saved shortly after the last key, and on leaving the page.
   const pendingTitle = useRef<string | null>(null)
-  useEffect(() => {
-    if (title === page.title) {
-      pendingTitle.current = null
+  const titleTimer = useRef<ReturnType<typeof setTimeout>>()
+  // The stored title this view last showed or saved.
+  const storedTitle = useRef(page.title)
+  const latestTitle = useRef(page.title)
+  latestTitle.current = page.title
+  const deletedRef = useRef(deleted)
+  deletedRef.current = deleted
+  const flushTitle = () => {
+    clearTimeout(titleTimer.current)
+    const typed = pendingTitle.current
+    if (typed === null || deletedRef.current) return
+    pendingTitle.current = null
+    const from = storedTitle.current
+    if (typed === from) {
+      // Typed and taken back again: show what is stored now.
+      storedTitle.current = latestTitle.current
+      setTitle(latestTitle.current)
       return
     }
-    pendingTitle.current = title
-    const t = setTimeout(() => {
-      pendingTitle.current = null
-      void onUpdate(page.id, { title })
-    }, 400)
-    return () => clearTimeout(t)
-  }, [title, page.id, page.title, onUpdate])
+    // Not found: the page was deleted a moment ago. Keep the title until it comes back.
+    if (saveOver('title', { title: typed }, JSON.stringify(from))) storedTitle.current = typed
+    else pendingTitle.current = typed
+  }
+  flushRef.current = () => {
+    flushTitle()
+    flushEditor.current?.()
+  }
+  /** What was typed here and is not saved, if anything. */
+  const unsavedWork = (): PageChanges | null => {
+    const editor = editorRef.current
+    const title = pendingTitle.current
+    const body = flushEditor.current?.() && editor
+    if (title === null && !body) return null
+    return {
+      ...(title === null ? {} : { title }),
+      ...(body ? { content: body.document, contentMd: null } : {}),
+    }
+  }
+  const typeTitle = (value: string) => {
+    setTitle(value)
+    pendingTitle.current = value
+    clearTimeout(titleTimer.current)
+    titleTimer.current = setTimeout(flushTitle, 400)
+  }
+  // Another tab renamed the page: show it, unless a title typed here still has to be saved.
+  useEffect(() => {
+    if (pendingTitle.current !== null || page.title === storedTitle.current) return
+    storedTitle.current = page.title
+    setTitle(page.title)
+  }, [page.title])
+  // A deleted page came back: save the title typed meanwhile.
+  useEffect(() => {
+    if (!deleted) flushTitle()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deleted])
   useEffect(
     () => {
-      const flushTitle = () => {
-        if (pendingTitle.current !== null) {
-          const t = pendingTitle.current
-          pendingTitle.current = null
-          void onUpdate(page.id, { title: t })
-        }
-      }
       // Closing the tab never unmounts React, so save there too.
-      window.addEventListener('beforeunload', flushTitle)
+      const onClose = (e: BeforeUnloadEvent) => {
+        if (deletedRef.current && unsavedWork()) e.preventDefault()
+      }
+      const stop = onClosing(flushTitle)
+      window.addEventListener('beforeunload', onClose)
       return () => {
-        window.removeEventListener('beforeunload', flushTitle)
+        stop()
+        window.removeEventListener('beforeunload', onClose)
         flushTitle()
+        // Also when this tab has not heard of the deletion yet: the saves above were refused.
+        const left = unsavedWork()
+        if (!left) return
+        // This view is gone, so nothing more can be typed here.
+        flushRef.current = () => {}
+        const last = latestPage.current
+        toast({
+          message: `“${pageTitle({ title: left.title ?? last.title })}” was deleted in another tab. What you typed since is not saved.`,
+          important: true,
+          onlyCopy: true,
+          action: {
+            label: 'Restore the page',
+            onClick: () => {
+              const { title, ...body } = left
+              // Already back, for example by Undo in the other tab: save the words over it.
+              const back =
+                (title === undefined ||
+                  saveOver('title', { title }, JSON.stringify(storedTitle.current))) &&
+                (body.content === undefined ||
+                  saveOver('content', body, JSON.stringify(last.content)))
+              if (!back) onRestoreRef.current({ ...last, ...left } as Page)
+            },
+          },
+        })
       }
     },
     // Unmount only (this view is keyed by page id).
@@ -188,8 +334,8 @@ function PageView({
   }, [title])
 
   const saveContent = useCallback(
-    (content: unknown[]) => void onUpdate(page.id, { content, contentMd: null }),
-    [onUpdate, page.id]
+    (content: unknown[], from: string) => saveOver('content', { content, contentMd: null }, from),
+    [saveOver]
   )
 
   const exportMarkdown = () => {
@@ -209,7 +355,8 @@ function PageView({
   const addTag = () => {
     const tag = tagDraft.trim().toLowerCase()
     setTagDraft('')
-    if (tag && !page.tags.includes(tag)) void onUpdate(page.id, { tags: [...page.tags, tag] })
+    if (tag && !page.tags.includes(tag))
+      onUpdate(page.id, (p) => ({ tags: [...p.tags.filter((t) => t !== tag), tag] }))
   }
 
   const subCount = descendantIds(pages, page.id).length
@@ -238,11 +385,14 @@ function PageView({
   const applyTemplate = (t: PageTemplate) => {
     const next = templateTitle(t)
     setTitle(next)
-    void onUpdate(page.id, {
+    clearTimeout(titleTimer.current)
+    pendingTitle.current = null
+    storedTitle.current = next
+    onUpdate(page.id, (p) => ({
       title: next,
-      icon: page.icon ?? t.icon,
-      tags: [...new Set([...page.tags, ...t.tags])],
-    })
+      icon: p.icon ?? t.icon,
+      tags: [...new Set([...p.tags, ...t.tags])],
+    }))
     const editor = editorRef.current
     // Replacing the blocks fires the editor's change event, which saves the content.
     if (editor) editor.replaceBlocks(editor.document, t.content() as PartialBlock[])
@@ -313,6 +463,7 @@ function PageView({
           <Button
             variant="ghost"
             size="sm"
+            disabled={deleted}
             onClick={() => setConfirmOpen(true)}
             aria-label="Delete page"
             className="hover:text-bad"
@@ -322,6 +473,26 @@ function PageView({
           </Button>
         </div>
       </div>
+
+      {deleted && (
+        <DeletedNotice>
+          This page was deleted in another tab, so it is no longer saved. Your text is still here.{' '}
+          <button
+            type="button"
+            className="font-semibold text-accent underline underline-offset-2"
+            onClick={() => {
+              const editor = editorRef.current
+              onRestore(
+                editor
+                  ? { ...page, title, content: editor.document, contentMd: null }
+                  : { ...page, title }
+              )
+            }}
+          >
+            Restore this page
+          </button>
+        </DeletedNotice>
+      )}
 
       {error && (
         <div
@@ -334,7 +505,9 @@ function PageView({
 
       {/* Icon, title, tags */}
       <header className="px-[var(--page-gutter)]">
-        <IconPicker icon={page.icon} onChange={(icon) => void onUpdate(page.id, { icon })} />
+        <fieldset disabled={deleted} className="contents">
+          <IconPicker icon={page.icon} onChange={(icon) => void onUpdate(page.id, { icon })} />
+        </fieldset>
 
         <label htmlFor="page-title-input" className="sr-only">
           Page title
@@ -344,7 +517,7 @@ function PageView({
           rows={1}
           value={title}
           placeholder="Untitled"
-          onChange={(e) => setTitle(e.target.value.replace(/\n/g, ''))}
+          onChange={(e) => typeTitle(e.target.value.replace(/\n/g, ''))}
           onKeyDown={(e) => {
             // Enter moves into the body, like Notion.
             if (e.key === 'Enter') {
@@ -355,7 +528,11 @@ function PageView({
           className="page-title block w-full resize-none overflow-hidden bg-transparent placeholder:text-muted/70 focus:outline-none [field-sizing:content]"
         />
 
-        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm">
+        <fieldset
+          disabled={deleted}
+          aria-label="Tags"
+          className="mt-3 flex flex-wrap items-center gap-1.5 text-sm"
+        >
           <span className="text-muted">Tags</span>
           {page.tags.map((tag) => (
             <span
@@ -366,7 +543,9 @@ function PageView({
               <button
                 type="button"
                 aria-label={`Remove tag ${tag}`}
-                onClick={() => void onUpdate(page.id, { tags: page.tags.filter((t) => t !== tag) })}
+                onClick={() =>
+                  void onUpdate(page.id, (p) => ({ tags: p.tags.filter((t) => t !== tag) }))
+                }
                 className="rounded hover:text-ink"
               >
                 <X size={11} aria-hidden="true" />
@@ -388,7 +567,7 @@ function PageView({
             className="w-24 rounded bg-transparent px-1 py-px text-xs text-ink placeholder:text-muted focus:bg-hover focus:outline-none"
           />
           <span className="ml-auto text-xs text-muted">Edited {formatEdited(page.updatedAt)}</span>
-        </div>
+        </fieldset>
       </header>
 
       {isBlank && (
@@ -422,6 +601,8 @@ function PageView({
           <PageEditor
             page={page}
             onSave={saveContent}
+            flushRef={flushEditor}
+            deleted={deleted}
             onReady={(ed) => (editorRef.current = ed)}
             onFirstEdit={() => setTouched(true)}
           />
@@ -457,6 +638,7 @@ function PageView({
         )}
         <button
           type="button"
+          disabled={deleted}
           onClick={onCreateChild}
           className="flex min-h-[36px] w-full items-center gap-2 rounded px-2 text-sm text-muted hover:bg-hover hover:text-ink"
         >
@@ -478,6 +660,8 @@ function PageView({
         onCancel={() => setConfirmOpen(false)}
         onConfirm={() => {
           setConfirmOpen(false)
+          // Save what was typed a moment ago, so Undo brings that back too.
+          flushRef.current()
           void onDelete()
         }}
       />

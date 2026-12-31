@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Plus, Pencil, Trash2, Sparkles } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
+import DeletedNotice from '@/components/DeletedNotice'
 import Modal from '@/components/Modal'
 import Button from '@/components/Button'
 import Select from '@/components/Select'
@@ -8,6 +9,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import Tabs from '@/components/Tabs'
 import { tabPanelProps } from '@/components/tabs.utils'
 import { RatingStars } from '@/components/RatingInput'
+import { useSaveEdit } from '@/hooks/useSaveEdit'
 import { useToast } from '@/hooks/useToast'
 import { useLocalCollection } from '@/hooks/useLocalCollection'
 import { localIsoDate } from '@/features/habits/utils/dates'
@@ -40,6 +42,7 @@ export default function ShelfPage({
     update,
     remove,
   } = useLocalCollection<ShelfItem>(config.name, config.seed)
+  const saveEdit = useSaveEdit<ShelfItem, ShelfInput>(update, { tidiedLists: ['tags'] })
   const today = localIsoDate()
   const tabsId = `shelf-${config.name}`
 
@@ -126,8 +129,7 @@ export default function ShelfPage({
 
   const save = (data: ShelfInput) => {
     if (editing && editing !== 'new') {
-      update(editing.id, data)
-      toast({ message: `Saved ${data.title}` })
+      if (!saveEdit(editing, data, `Saved ${data.title}`)) return
     } else {
       add(data)
       toast({ message: `Added ${data.title}` })
@@ -353,13 +355,16 @@ export default function ShelfPage({
         maxWidth="max-w-xl"
       >
         {editing !== null && (
-          <ShelfForm
-            config={config}
-            initial={editing === 'new' ? undefined : editing}
-            genres={genres}
-            onSubmit={save}
-            onCancel={() => setEditing(null)}
-          />
+          <>
+            {editing !== 'new' && !items.some((i) => i.id === editing.id) && <DeletedNotice />}
+            <ShelfForm
+              config={config}
+              initial={editing === 'new' ? undefined : editing}
+              genres={genres}
+              onSubmit={save}
+              onCancel={() => setEditing(null)}
+            />
+          </>
         )}
       </Modal>
 

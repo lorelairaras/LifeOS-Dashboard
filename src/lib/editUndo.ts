@@ -8,10 +8,16 @@
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Shown when an Undo is refused because the record has moved on. */
-export const UNDO_REFUSED = 'Not undone: it changed after you saved'
+export const UNDO_REFUSED = 'Not undone: it changed since then'
 
 /** An empty form field and a field that was never filled in mean the same thing. */
 const blank = (v: unknown) => v === undefined || v === null || v === ''
+
+/** A field name in plain words, for messages: `useCase` as "use case". */
+export const fieldWords = (field: PropertyKey) =>
+  String(field)
+    .replace(/([A-Z])/g, ' $1')
+    .toLowerCase()
 
 /** Only the fields of `data` that differ from `base`, so a save never rewrites untouched fields. */
 export function changedFields<C extends object>(base: Partial<C>, data: C): Partial<C> {
@@ -58,6 +64,36 @@ export function planSave<C extends object>(
       changed[k] = mergeList(ids(base, k), ids(data, k), ids(stored, k)) as C[keyof C]
   const after = comparable({ ...stored, ...changed })
   return { changed, stale: Object.keys(changedFields<C>(comparable(data), after)).length > 0 }
+}
+
+/**
+ * The fields a save replaced although they were also changed elsewhere since the form opened,
+ * to a different value. Merged id lists never conflict.
+ */
+export function conflictingFields<C extends object>(
+  base: C,
+  changed: Partial<C>,
+  stored: C,
+  linkLists: readonly (keyof C)[] = []
+): (keyof C)[] {
+  const elsewhere = changedFields<Partial<C>>(base, stored)
+  return (Object.keys(changed) as (keyof C)[]).filter(
+    (k) =>
+      k in elsewhere &&
+      !linkLists.includes(k) &&
+      !same(stored[k], changed[k]) &&
+      !(blank(stored[k]) && blank(changed[k]))
+  )
+}
+
+/**
+ * Moves a form onto a newer version of its record: fields still equal to `base` take the new
+ * value, fields typed since keep their text.
+ */
+export function rebaseDraft<F extends object>(base: F, typed: F, latest: F): F {
+  const out = { ...latest }
+  for (const k of Object.keys(typed) as (keyof F)[]) if (!same(typed[k], base[k])) out[k] = typed[k]
+  return out
 }
 
 export function revertIfUnchanged<T extends object, C extends Partial<T>>(before: T, saved: C) {

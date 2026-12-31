@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Plus, UtensilsCrossed, Pencil, Trash2, Sparkles } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
+import DeletedNotice from '@/components/DeletedNotice'
 import Modal from '@/components/Modal'
 import Button from '@/components/Button'
 import Select from '@/components/Select'
@@ -8,6 +9,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import Tabs from '@/components/Tabs'
 import { tabPanelProps } from '@/components/tabs.utils'
 import { RatingStars } from '@/components/RatingInput'
+import { useSaveEdit } from '@/hooks/useSaveEdit'
 import { useToast } from '@/hooks/useToast'
 import { localIsoDate, dayLetter } from '@/features/habits/utils/dates'
 import FoodForm from './components/FoodForm'
@@ -40,6 +42,7 @@ export default function FoodPage() {
   const [kind, setKind] = useState<KindFilter>('all')
   const [status, setStatus] = useState<StatusFilter>('all')
   const [sort, setSort] = useState<Sort>('rating')
+  const saveEdit = useSaveEdit<FoodEntry, FoodInput>(updateEntry, { tidiedLists: ['tags'] })
   const [editing, setEditing] = useState<FoodEntry | 'new' | null>(null)
   const [logging, setLogging] = useState<{ foodId?: string } | null>(null)
   const [deleting, setDeleting] = useState<FoodEntry | null>(null)
@@ -74,8 +77,7 @@ export default function FoodPage() {
 
   const saveEntry = (data: FoodInput) => {
     if (editing && editing !== 'new') {
-      updateEntry(editing.id, data)
-      toast({ message: `Saved ${data.name}` })
+      if (!saveEdit(editing, data, `Saved ${data.name}`)) return
     } else {
       addEntry(data)
       toast({
@@ -391,12 +393,15 @@ export default function FoodPage() {
         maxWidth="max-w-xl"
       >
         {editing !== null && (
-          <FoodForm
-            initial={editing === 'new' ? undefined : editing}
-            cuisines={cuisines}
-            onSubmit={saveEntry}
-            onCancel={() => setEditing(null)}
-          />
+          <>
+            {editing !== 'new' && !entries.some((e) => e.id === editing.id) && <DeletedNotice />}
+            <FoodForm
+              initial={editing === 'new' ? undefined : editing}
+              cuisines={cuisines}
+              onSubmit={saveEntry}
+              onCancel={() => setEditing(null)}
+            />
+          </>
         )}
       </Modal>
 

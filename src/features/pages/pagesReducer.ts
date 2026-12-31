@@ -18,7 +18,10 @@ export function pagesReducer(state: Page[], action: PageAction): Page[] {
     case 'ADD_MANY':
       return [...state, ...action.payload]
     case 'UPDATE':
-      return state.map((p) => (p.id === action.payload.id ? { ...p, ...action.payload.changes } : p))
+      if (!state.some((p) => p.id === action.payload.id)) return state
+      return state.map((p) =>
+        p.id === action.payload.id ? { ...p, ...action.payload.changes } : p
+      )
     case 'DELETE': {
       const gone = new Set([action.payload, ...descendantIds(state, action.payload)])
       return state.filter((p) => !gone.has(p.id))
@@ -51,11 +54,9 @@ export function toPage(raw: unknown): Page | null {
   }
 }
 
-/** Reads demo pages saved in this browser; null when none or unreadable. */
-export function readDemoPages(): Page[] | null {
+/** Turns stored text into pages; null when it is not a list. */
+export function parsePages(raw: string): Page[] | null {
   try {
-    const raw = localStorage.getItem(DEMO_PAGES_KEY)
-    if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     if (!Array.isArray(parsed)) return null
     const pages = parsed.map(toPage).filter((p): p is Page => p !== null)

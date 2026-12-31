@@ -7,7 +7,8 @@ import { useTasks } from '@/features/tasks/hooks/useTasks'
 import { useJobs } from '@/features/jobs/hooks/useJobs'
 import { useHabits } from '@/features/habits/hooks/useHabits'
 import { buildTodayPlan, relativeDayLabel } from '@/features/today/todayPlan'
-import { useDailyNote, useToday } from '@/features/today/useDailyNote'
+import { UNDO_REFUSED } from '@/lib/editUndo'
+import { useDailyNote, useToday, type NoteChanges } from '@/features/today/useDailyNote'
 import type { Task } from '@/types'
 
 const PRIORITY_TONE: Record<Task['priority'], string> = {
@@ -58,7 +59,29 @@ export default function TodayRitualPage() {
   const { jobs } = useJobs()
   const { habits, checks, toggleCheck, error: habitError } = useHabits()
   const [adding, setAdding] = useState(false)
-  const [note, updateNote] = useDailyNote(today)
+  const { update, error: noteError, ...note } = useDailyNote(today)
+  const updateNote = (changes: NoteChanges) => {
+    const { replaced: other, unseen } = update(changes)
+    if (!unseen) return
+    toast({
+      message: 'Your text was saved. It was also written in another tab.',
+      important: true,
+      action: {
+        label: 'Use the other version',
+        onClick: () => {
+          const { replaced: mine } = update(other)
+          const undo = () => {
+            const keys = Object.keys(other) as (keyof NoteChanges)[]
+            const { saved } = update((now) =>
+              keys.every((k) => now[k] === other[k]) ? mine : null
+            )
+            if (!saved) toast({ message: UNDO_REFUSED })
+          }
+          toast({ message: 'Showing the other version', action: { label: 'Undo', onClick: undo } })
+        },
+      },
+    })
+  }
   const [newTask, setNewTask] = useState('')
 
   const plan = useMemo(() => buildTodayPlan(tasks, jobs, today), [tasks, jobs, today])
@@ -105,7 +128,7 @@ export default function TodayRitualPage() {
     setAdding(false)
     if (saved) setNewTask('')
   }
-  const error = taskError ?? habitError
+  const error = taskError ?? habitError ?? noteError
 
   const dueCount = plan.overdue.length + plan.dueToday.length
 

@@ -1,4 +1,5 @@
 import SidePanel from '@/components/SidePanel'
+import DeletedNotice from '@/components/DeletedNotice'
 import { usePanelEdit } from '@/hooks/usePanelEdit'
 import type { Task } from '@/types'
 import { useTasks, type TaskInput } from '../hooks/useTasks'
@@ -8,17 +9,21 @@ import TaskForm from './TaskForm'
 export default function TaskPanel({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { tasks, updateTask } = useTasks()
   const row = id ? tasks.find((r) => r.id === id) : undefined
-  const { frozen, formKey, save } = usePanelEdit<Task, TaskInput>(id, row, updateTask)
+  const { frozen, deleted, save } = usePanelEdit<Task, TaskInput>(id, row, updateTask)
+  const shown = row ?? frozen
 
   return (
     <SidePanel
       open={id !== null}
-      title={row ? row.title : 'Not found'}
+      title={shown ? shown.title : 'Not found'}
       onClose={onClose}
       recordKey={id ?? undefined}
     >
-      {row && frozen ? (
-        <TaskForm key={formKey} initialTask={frozen} onSubmit={save} onCancel={onClose} />
+      {frozen ? (
+        <>
+          {deleted && <DeletedNotice />}
+          <TaskForm key={frozen.id} initialTask={frozen} onSubmit={save} onCancel={onClose} />
+        </>
       ) : (
         <p className="text-sm text-sec">This item no longer exists.</p>
       )}

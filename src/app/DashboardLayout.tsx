@@ -36,7 +36,6 @@ import { useTheme } from '@/hooks/useTheme'
 import { useHiddenModules } from '@/hooks/useHiddenModules'
 import CommandPalette, { type PaletteItem } from '@/components/CommandPalette'
 import { PagesProvider } from '@/features/pages/PagesProvider'
-import ToastProvider from '@/components/ToastProvider'
 import ShortcutsDialog from '@/app/ShortcutsDialog'
 import QuickCaptureDialog from '@/app/QuickCaptureDialog'
 import ConnectionNotices from '@/app/ConnectionNotices'
@@ -146,11 +145,9 @@ function readCollapsed(): Record<string, boolean> {
 
 export default function DashboardLayout() {
   return (
-    <ToastProvider>
-      <PagesProvider>
-        <DashboardShell />
-      </PagesProvider>
-    </ToastProvider>
+    <PagesProvider>
+      <DashboardShell />
+    </PagesProvider>
   )
 }
 

@@ -11,10 +11,12 @@ import {
   Check,
 } from 'lucide-react'
 import PageHeader from '@/components/PageHeader'
+import DeletedNotice from '@/components/DeletedNotice'
 import Modal from '@/components/Modal'
 import Button from '@/components/Button'
 import Select from '@/components/Select'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { useSaveEdit } from '@/hooks/useSaveEdit'
 import { useToast } from '@/hooks/useToast'
 import { useLocalCollection } from '@/hooks/useLocalCollection'
 import { newId } from '@/lib/storageCheck'
@@ -37,6 +39,7 @@ export default function LibraryPage() {
     remove,
   } = useLocalCollection<LinkItem>('links', LINK_SEED)
   const toast = useToast()
+  const saveEdit = useSaveEdit<LinkItem, LinkInput>(update, { tidiedLists: ['tags'] })
   const [query, setQuery] = useState('')
   const [collection, setCollection] = useState('all')
   const [favouritesOnly, setFavouritesOnly] = useState(false)
@@ -80,8 +83,7 @@ export default function LibraryPage() {
 
   const save = (data: LinkInput) => {
     if (pending?.kind === 'edit') {
-      update(pending.link.id, data)
-      toast({ message: `Saved ${data.title}` })
+      if (!saveEdit(pending.link, data, `Saved ${data.title}`)) return
     } else {
       add(data)
       toast({ message: `Added ${data.title}` })
@@ -318,13 +320,18 @@ export default function LibraryPage() {
         title={pending?.kind === 'edit' ? 'Edit link' : 'Add link'}
       >
         {(pending?.kind === 'new' || pending?.kind === 'edit') && (
-          <LinkForm
-            key={pending.kind === 'edit' ? pending.link.id : 'new'}
-            initial={pending.kind === 'edit' ? pending.link : undefined}
-            collections={collections}
-            onSubmit={save}
-            onCancel={() => setPending(null)}
-          />
+          <>
+            {pending.kind === 'edit' && !links.some((l) => l.id === pending.link.id) && (
+              <DeletedNotice />
+            )}
+            <LinkForm
+              key={pending.kind === 'edit' ? pending.link.id : 'new'}
+              initial={pending.kind === 'edit' ? pending.link : undefined}
+              collections={collections}
+              onSubmit={save}
+              onCancel={() => setPending(null)}
+            />
+          </>
         )}
       </Modal>
 

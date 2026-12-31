@@ -7,13 +7,23 @@ import '@blocknote/ariakit/style.css'
 import '../editorTheme.css'
 import { useTheme } from '@/hooks/useTheme'
 import type { Page } from '@/types'
+import { onClosing } from '@/lib/storedList'
+import { showBlocks } from './showBlocks'
 
 const SAVE_DELAY_MS = 500
 
 interface PageEditorProps {
   page: Page
-  /** Called (debounced) with the full block document after edits. */
-  onSave: (content: Block[]) => void
+  /**
+   * Called (debounced) with the full block document after edits, and with the stored content (as
+   * JSON) those edits started from. Returns false when the page no longer exists: the words then
+   * stay here, and are saved when the page comes back.
+   */
+  onSave: (content: Block[], from: string) => boolean
+  /** The page was deleted elsewhere: keep the words, save nothing. */
+  deleted?: boolean
+  /** Set to a function that saves unsaved typing at once. It returns whether any is left unsaved. */
+  flushRef?: React.MutableRefObject<(() => boolean) | null>
   /** Hands the editor to the parent, e.g. for Markdown export. */
   onReady?: (editor: BlockNoteEditor) => void
   /** Called on the first change the user makes (not on load or conversion). */
@@ -26,13 +36,16 @@ interface PageEditorProps {
 
 /**
  * The block editor for one page. Mount it with `key={page.id}`: it reads the page
- * only on mount, then owns the document until unmount (pending saves are flushed).
+ * on mount, then owns the document until unmount (pending saves are flushed). Text saved by
+ * another tab is taken in while nothing here is unsaved (LIFE-SAVE-001).
  */
 export default function PageEditor({
   page,
   onSave,
   onReady,
+  flushRef,
   onFirstEdit,
+  deleted = false,
   readOnly = false,
   onOpenPage,
 }: PageEditorProps) {
@@ -48,13 +61,49 @@ export default function PageEditor({
   const onSaveRef = useRef(onSave)
   onSaveRef.current = onSave
 
-  const flush = () => {
-    if (timer.current) {
-      clearTimeout(timer.current)
-      timer.current = null
-      onSaveRef.current(editor.document)
+  /** Typed here and not saved yet. */
+  const dirty = useRef(false)
+  const deletedRef = useRef(deleted)
+  deletedRef.current = deleted
+  const pageRef = useRef(page)
+  pageRef.current = page
+  // The stored content this editor last showed or saved, and the document as it was then.
+  const stored = useRef(JSON.stringify(page.content))
+  const shown = useRef('')
+
+  const showLatest = () => {
+    const { content } = pageRef.current
+    const latest = JSON.stringify(content)
+    if (latest === stored.current || !Array.isArray(content)) return
+    stored.current = latest
+    converting.current = true
+    try {
+      showBlocks(editor, content.length ? (content as PartialBlock[]) : [{ type: 'paragraph' }])
+    } finally {
+      converting.current = false
     }
+    shown.current = JSON.stringify(editor.document)
   }
+
+  const flush = (): boolean => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+    if (!dirty.current || deletedRef.current) return dirty.current
+    const content = editor.document
+    const text = JSON.stringify(content)
+    // Typed and taken back again: nothing to save, so another tab's text is not replaced.
+    if (text === shown.current) {
+      dirty.current = false
+      showLatest()
+      return false
+    }
+    if (!onSaveRef.current(content, stored.current)) return true
+    dirty.current = false
+    stored.current = text
+    shown.current = text
+    return false
+  }
+  if (flushRef) flushRef.current = flush
 
   // Pages migrated from plain-text notes: show their text as blocks. This is not an edit,
   // so it is not saved; content_md stays the source until the user really changes something.
@@ -72,16 +121,29 @@ export default function PageEditor({
         }
       }
     }
+    shown.current = JSON.stringify(editor.document)
     onReady?.(editor)
     // Mount-only: the editor owns the document after this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor])
 
+  // Another tab saved this page: show it, unless something typed here still has to be saved.
+  useEffect(() => {
+    if (!dirty.current) showLatest()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page.content])
+
+  // A deleted page came back: save what was typed meanwhile.
+  useEffect(() => {
+    if (!deleted) flush()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deleted])
+
   // Save any pending edit when leaving the page or closing the tab.
   useEffect(() => {
-    window.addEventListener('beforeunload', flush)
+    const stop = onClosing(flush)
     return () => {
-      window.removeEventListener('beforeunload', flush)
+      stop()
       flush()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -127,11 +189,9 @@ export default function PageEditor({
             edited.current = true
             onFirstEdit?.()
           }
+          dirty.current = true
           if (timer.current) clearTimeout(timer.current)
-          timer.current = setTimeout(() => {
-            timer.current = null
-            onSaveRef.current(editor.document)
-          }, SAVE_DELAY_MS)
+          timer.current = setTimeout(flush, SAVE_DELAY_MS)
         }}
       />
     </div>

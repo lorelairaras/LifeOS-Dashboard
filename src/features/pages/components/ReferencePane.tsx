@@ -99,7 +99,7 @@ export default function ReferencePane({
             <PageEditor
               key={reference.id}
               page={reference}
-              onSave={() => undefined}
+              onSave={() => false}
               readOnly
               onOpenPage={(id) => id !== currentId && onChoose(id)}
             />
