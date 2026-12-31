@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   Settings,
   Sun,
   Moon,
   Download,
   Upload,
+  LockKeyhole,
   Eraser,
   RotateCcw,
   Sparkles,
@@ -37,7 +39,15 @@ import {
   startBlankWorkspace,
 } from '@/lib/demoStore'
 import { forgetUnsaved } from '@/lib/storedList'
+import {
+  canProtect,
+  isProtectedBackup,
+  protectBackup,
+  unlockBackup,
+  UNSUPPORTED,
+} from '@/lib/protectedBackup'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import BackupPasswordDialog from '../components/BackupPasswordDialog'
 
 // Swatches preview themes that may not be active, so they read hex values from the palette
 // (CSS variables only hold the active theme's colours).
@@ -281,6 +291,7 @@ function LocalDataSection() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<PendingAction>(null)
   const [backupText, setBackupText] = useState<string | null>(null)
+  const [asking, setAsking] = useState<'protect' | 'open' | null>(null)
   const [message, setMessage] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null)
 
   const lost = pending === 'restore' && backupText ? listsLostByRestore(backupText) : []
@@ -288,17 +299,55 @@ function LocalDataSection() {
     ? ` This file is missing: ${lost.join(', ')}. What you have there now will be lost.`
     : ''
 
-  const download = () => {
-    const backup = exportDemoData()
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
-    )
+  // Counts the actions started, so a file that is read late cannot replace a newer one.
+  const started = useRef(0)
+  const begin = (action: Exclude<PendingAction, 'restore'>) => {
+    started.current++
+    setPending(action)
+  }
+  const askForNewPassword = () => {
+    started.current++
+    if (canProtect()) setAsking('protect')
+    else setMessage({ tone: 'bad', text: UNSUPPORTED })
+  }
+
+  const saveFile = (text: string, name: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `lifeos-backup-${backup.exportedAt.slice(0, 10)}.json`
+    a.download = name
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  const download = () => {
+    const backup = exportDemoData()
+    saveFile(
+      JSON.stringify(backup, null, 2),
+      `lifeos-backup-${backup.exportedAt.slice(0, 10)}.json`
+    )
     setMessage({ tone: 'ok', text: 'Backup downloaded.' })
+  }
+
+  const withPassword = async (password: string, stillOpen: () => boolean) => {
+    if (asking === 'protect') {
+      const backup = exportDemoData()
+      const text = await protectBackup(JSON.stringify(backup), password)
+      if (!stillOpen()) return
+      saveFile(text, `lifeos-backup-${backup.exportedAt.slice(0, 10)}-protected.json`)
+      setAsking(null)
+      setMessage({
+        tone: 'ok',
+        text: 'Protected backup downloaded. Keep the password somewhere safe.',
+      })
+      return
+    }
+    const text = await unlockBackup(backupText ?? '', password)
+    if (!stillOpen()) return
+    // Close this dialog first, so focus is back on the page when the next one opens.
+    flushSync(() => setAsking(null))
+    setBackupText(text)
+    setPending('restore')
   }
 
   const confirmPending = () => {
@@ -353,6 +402,18 @@ function LocalDataSection() {
 
       <div className={row}>
         <span>
+          <span className="block text-sm text-ink">Backup with a password</span>
+          <span className="block text-xs text-muted">
+            The same file, locked. Best for a cloud folder or a USB drive.
+          </span>
+        </span>
+        <button type="button" onClick={askForNewPassword} className={btn}>
+          <LockKeyhole size={14} aria-hidden="true" /> Set a password
+        </button>
+      </div>
+
+      <div className={row}>
+        <span>
           <span className="block text-sm text-ink">Restore from a backup</span>
           <span className="block text-xs text-muted">
             Replaces what this browser holds with the file you choose.
@@ -373,8 +434,13 @@ function LocalDataSection() {
             const file = e.target.files?.[0]
             e.target.value = ''
             if (!file) return
-            setBackupText(await file.text())
-            setPending('restore')
+            const mine = ++started.current
+            const text = await file.text()
+            if (mine !== started.current) return
+            setMessage(null)
+            setBackupText(text)
+            if (isProtectedBackup(text)) setAsking('open')
+            else setPending('restore')
           }}
         />
       </div>
@@ -386,7 +452,7 @@ function LocalDataSection() {
             Removes the example data so you can use LifeOS for real.
           </span>
         </span>
-        <button type="button" onClick={() => setPending('blank')} className={btn}>
+        <button type="button" onClick={() => begin('blank')} className={btn}>
           <Eraser size={14} aria-hidden="true" /> Start blank
         </button>
       </div>
@@ -398,7 +464,7 @@ function LocalDataSection() {
             Brings back the demo pages, tasks and jobs.
           </span>
         </span>
-        <button type="button" onClick={() => setPending('reset')} className={btn}>
+        <button type="button" onClick={() => begin('reset')} className={btn}>
           <RotateCcw size={14} aria-hidden="true" /> Reset
         </button>
       </div>
@@ -409,6 +475,15 @@ function LocalDataSection() {
       <p role="alert" className="text-sm text-bad">
         {message?.tone === 'bad' ? message.text : ''}
       </p>
+
+      {asking && (
+        <BackupPasswordDialog
+          key={asking}
+          mode={asking}
+          onClose={() => setAsking(null)}
+          onSubmit={withPassword}
+        />
+      )}
 
       <ConfirmDialog
         isOpen={pending !== null}
