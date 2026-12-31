@@ -28,7 +28,7 @@ The AI Assistant screen is only a placeholder. It does not work yet.
 
 Everything you write is saved in your own browser. There is no server, database or account.
 
-> **Keep a backup.** Clearing your browser's site data deletes your LifeOS data. Settings can download a backup, restore it, or clear everything.
+> **Keep a backup.** Clearing your browser's site data deletes your LifeOS data. Settings can download a backup, lock it with a password, restore it, or clear everything.
 
 The first visit opens with made-up sample content that you can edit or clear.
 
@@ -76,8 +76,8 @@ docs/             Product, design, testing and deployment documents
 
 ## Documents
 
-- [All documents](docs/document-index_v1.1.4.md)
-- [What is still to be built](docs/product/remaining-work-plan_v0.2.2.md)
+- [All documents](docs/document-index_v1.1.5.md)
+- [What is still to be built](docs/product/remaining-work-plan_v0.2.3.md)
 - [Older documents](docs/archive/), including plans that were later replaced
 - [Changelog](CHANGELOG.md)
 

@@ -4,6 +4,7 @@ Changes to the README, newest first.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v3.0.3 | 2027-01-01 | Backups can be locked with a password. Links point to document index v1.1.5 and remaining work plan v0.2.3. |
 | v3.0.2 | 2027-01-01 | Link points to document index v1.1.4. |
 | v3.0.1 | 2026-12-31 | Links point to document index v1.1.3 and remaining work plan v0.2.2. |
 | v3.0.0 | 2026-12-31 | README rewritten around what the project is, how it looks and how to run it. The change history moved to this file. |
