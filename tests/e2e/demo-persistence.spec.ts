@@ -1,4 +1,11 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+/** Agrees to a change of all data, and waits until the page has opened again with the new data. */
+async function confirmAndReload(page: Page, name: string) {
+  const loaded = page.waitForEvent('load')
+  await page.getByRole('alertdialog').getByRole('button', { name, exact: true }).click()
+  await loaded
+}
 
 // ============================================================
 // TC-DP — Demo mode keeps edits in this browser (all modules), and can be reset.
@@ -37,7 +44,7 @@ test.describe('Demo persistence', () => {
     await expect(page.getByRole('main').getByRole('link', { name: 'Books to read this year' })).toHaveCount(0)
     await page.getByRole('link', { name: 'Back up your data' }).click()
     await page.getByRole('button', { name: 'Reset', exact: true }).click()
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Reset', exact: true }).click()
+    await confirmAndReload(page, 'Reset')
     await page.goto('/dashboard/pages')
     await expect(page.getByRole('main').getByRole('link', { name: 'Books to read this year' })).toBeVisible()
   })
@@ -58,13 +65,15 @@ test.describe('Your data (Settings)', () => {
     const backupPath = await download.path()
 
     await page.getByRole('button', { name: 'Start blank' }).click()
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Start blank' }).click()
+    await confirmAndReload(page, 'Start blank')
     await page.goto('/dashboard/pages')
+    // The page must be drawn first. An empty page has no links either.
+    await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByRole('main').getByRole('link', { name: 'Getting started' })).toHaveCount(0)
 
     await page.goto('/dashboard/settings')
     await page.getByTestId('backup-file').setInputFiles(backupPath)
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Restore' }).click()
+    await confirmAndReload(page, 'Restore')
     await page.goto('/dashboard/pages')
     await expect(page.getByRole('main').getByRole('link', { name: 'Getting started' })).toBeVisible()
   })

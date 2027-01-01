@@ -78,14 +78,19 @@ test.describe('Password for the backup (LIFE-BACKUP-001)', () => {
     expect(kept).not.toContain(PASSWORD)
 
     await page.getByRole('button', { name: 'Start blank' }).click()
+    // The page opens again with the new data. A file chosen before that would be lost.
+    const emptied = page.waitForEvent('load')
     await page.getByRole('alertdialog').getByRole('button', { name: 'Start blank' }).click()
+    await emptied
     await expect.poll(() => tasks(page)).toBe('[]')
 
     await page.getByTestId('backup-file').setInputFiles(file)
     const ask = page.getByRole('dialog', { name: 'Open the protected backup' })
     await ask.getByLabel('Password', { exact: true }).fill(PASSWORD)
     await ask.getByLabel('Password', { exact: true }).press('Enter')
+    const restored = page.waitForEvent('load')
     await page.getByRole('alertdialog').getByRole('button', { name: 'Restore' }).click()
+    await restored
     await expect.poll(() => tasks(page)).toContain('made-up permit')
   })
 
