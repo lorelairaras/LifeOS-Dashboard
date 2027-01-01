@@ -27,7 +27,7 @@ test.describe('Layout density', () => {
 
     await group.getByRole('radio', { name: /Comfortable/ }).click()
     await expect(page.locator('html')).not.toHaveAttribute('data-density', /.+/)
-    expect(await rootSize(page)).toBe(base)
+    await expect.poll(() => rootSize(page)).toBe(base)
   })
 
   test('TC-DENSITY-E02: the public pages are not affected', async ({ page }) => {
@@ -36,12 +36,12 @@ test.describe('Layout density', () => {
     await page.evaluate(() => localStorage.setItem('lifeos-density', 'spacious'))
     await page.reload()
     await expect(page.locator('html')).not.toHaveAttribute('data-density', /.+/)
-    expect(await rootSize(page)).toBe(base)
+    await expect.poll(() => rootSize(page)).toBe(base)
     // A mistyped workspace address shows the public not-found page, without density.
     await page.goto('/dashboard/no-such-page')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await expect(page.locator('html')).not.toHaveAttribute('data-density', /.+/)
-    expect(await rootSize(page)).toBe(base)
+    await expect.poll(() => rootSize(page)).toBe(base)
   })
 
   test('TC-DENSITY-E03: Spacious on a narrow phone does not scroll sideways', async ({ page }) => {
@@ -71,8 +71,10 @@ test('TC-DENSITY-E04: the choice applies before the app starts (no jump in size)
   await page.goto('/dashboard')
   await page.evaluate(() => localStorage.setItem('lifeos-density', 'compact'))
   // Stop the app itself from loading: only the early script in index.html can set density.
-  await page.route('**/src/main.tsx*', (route) => route.abort())
+  // The first address is the development server's, the second that of the built site.
+  await page.route(/\/src\/main\.tsx|\/assets\/[^/]+\.js/, (route) => route.abort())
   await page.goto('/dashboard/tasks')
+  await expect(page.locator('#root')).toBeEmpty()
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
   await page.goto('/Dashboard/tasks') // addresses are not case-sensitive
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')

@@ -65,7 +65,9 @@ test.describe('Keyboard shortcuts', () => {
 test.describe('Board drag and drop', () => {
   test.skip(({ isMobile }) => isMobile, 'Drag and drop is a desktop pointer interaction; phones use the edit form')
 
-  test('TC-IX-004: dragging a task card to another column changes its status, with Undo', async ({ page }) => {
+  test('TC-IX-004: dragging a task card to another column changes its status, with Undo', async ({ page, browserName }) => {
+    // Playwright cannot drag in this engine on Windows. TC-A11Y-E04 moves a card there without dragging.
+    test.skip(browserName === 'webkit' && process.platform === 'win32', 'Not possible in this engine on Windows')
     await page.goto('/dashboard/tasks')
     await page.getByRole('tab', { name: 'Board' }).click()
     const board = page.getByTestId('task-board')

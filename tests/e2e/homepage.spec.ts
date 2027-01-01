@@ -47,9 +47,11 @@ test.describe('Portfolio homepage', () => {
     await expect(hero.getByRole('link', { name: /enter the dashboard/i })).toBeVisible()
   })
 
-  test('TC-PF-005: skip link is present and focusable', async ({ page }) => {
-    await page.keyboard.press('Tab')
+  test('TC-PF-005: skip link is present and focusable', async ({ page, browserName }) => {
     const skipLink = page.getByRole('link', { name: /skip to main content/i })
+    // By its own setting, Safari's Tab key passes over links, so there the link is focused directly.
+    if (browserName === 'webkit') await skipLink.focus()
+    else await page.keyboard.press('Tab')
     await expect(skipLink).toBeFocused()
   })
 
