@@ -5,8 +5,15 @@
  */
 export function focusFirstInvalid(form: EventTarget | null) {
   if (!(form instanceof HTMLFormElement)) return
-  // Wait one frame so the error state has rendered.
-  requestAnimationFrame(() => {
-    form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  })
+  // Wait until the error is on screen. Mostly one frame, but after a slow check Firefox needs more.
+  // It stops when the person has moved on to something else.
+  const from = document.activeElement
+  let frames = 30
+  const look = () => {
+    const field = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (field) field.focus()
+    else if (--frames > 0 && form.isConnected && document.activeElement === from)
+      requestAnimationFrame(look)
+  }
+  requestAnimationFrame(look)
 }

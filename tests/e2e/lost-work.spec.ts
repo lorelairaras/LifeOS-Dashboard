@@ -1205,3 +1205,49 @@ test('TC-SAVE-E40: words saved while leaving a page come back with Undo, even if
   await other.getByRole('button', { name: 'Undo' }).click()
   await expect.poll(() => contentOf(page)).toContain('Text of p1 THERE')
 })
+
+// Phones, above all iPhones, often close a tab without the event that asks "leave this page?".
+test.describe('Closing without a warning (BUG-SAVE-14)', () => {
+  const words = 'Typed a moment ago'
+
+  async function typeInPage(page: Page) {
+    // The ordinary delayed saves come much later here, so they cannot be what stored the words.
+    await page.addInitScript(() => {
+      const real = window.setTimeout
+      window.setTimeout = ((f: TimerHandler, ms?: number, ...rest: unknown[]) =>
+        real(f, ms === 400 || ms === 500 ? 60_000 : ms, ...rest)) as typeof window.setTimeout
+    })
+    await seed(page, { pages: [pageRow('one', 0)] })
+    await page.goto('/dashboard/pages/one')
+    const editor = page.locator('.bn-editor[contenteditable="true"]')
+    await expect(editor).toContainText('Text of one')
+    await editor.click()
+    await page.getByLabel('Page title').fill('New title')
+    await editor.click()
+    await page.keyboard.type(words)
+  }
+  const stored = (page: Page) => page.evaluate((k) => localStorage.getItem(k) ?? '', key('pages'))
+
+  test('TC-SAVE-E41: a browser that never sends "beforeunload" still keeps the last words', async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      window.addEventListener('beforeunload', (e) => e.stopImmediatePropagation())
+    )
+    await typeInPage(page)
+    await page.goto('/favicon.svg')
+    expect(await stored(page)).toContain(words)
+    expect(await stored(page)).toContain('New title')
+  })
+
+  test('TC-SAVE-E42: switching to another app saves the last words at once', async ({ page }) => {
+    await typeInPage(page)
+    const at = await page.evaluate((k) => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+      document.dispatchEvent(new Event('visibilitychange'))
+      return localStorage.getItem(k) ?? ''
+    }, key('pages'))
+    expect(at).toContain(words)
+    expect(at).toContain('New title')
+  })
+})
