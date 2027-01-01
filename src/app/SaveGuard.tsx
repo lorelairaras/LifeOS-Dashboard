@@ -23,10 +23,20 @@ export default function SaveGuard() {
       retryUnsaved()
       if (hasUnsaved()) e.preventDefault()
     }
+    // Phones often close a tab, or stop it in the background, without "beforeunload" (BUG-SAVE-14).
+    const keep = () => {
+      saveTyping()
+      retryUnsaved()
+    }
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') keep()
+    }
     const timer = window.setInterval(retryUnsaved, RETRY_MS)
     window.addEventListener('focus', retryUnsaved)
     window.addEventListener('storage', retryUnsaved)
     window.addEventListener('beforeunload', warn)
+    window.addEventListener('pagehide', keep)
+    document.addEventListener('visibilitychange', hidden)
     // Conflicts found together are offered in one message.
     let found: SaveConflict[] = []
     const stop = onSaveConflict((conflict) => {
@@ -64,6 +74,8 @@ export default function SaveGuard() {
       window.removeEventListener('focus', retryUnsaved)
       window.removeEventListener('storage', retryUnsaved)
       window.removeEventListener('beforeunload', warn)
+      window.removeEventListener('pagehide', keep)
+      document.removeEventListener('visibilitychange', hidden)
       stop()
     }
   }, [toast])

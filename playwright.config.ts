@@ -1,5 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
+// ALL_BROWSERS=1 tests Firefox and Safari's engine (LIFE-NFR-004) on the built site, which is what
+// people use and is much faster there. Run "npm run build" first. GitHub does this on every push.
+const others = !!process.env.ALL_BROWSERS
+// These need the development server: a page that crashes on purpose, and files by their own name.
+const DEVELOPMENT_ONLY = '**/ui-states.spec.ts'
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -25,19 +31,20 @@ export default defineConfig({
       name: 'mobile-chrome',
       use: { ...devices['Pixel 5'] },
     },
-    // On request only (ALL_BROWSERS=1): Firefox and Safari's engine, for browser-specific
-    // behaviour such as drag and drop (LIFE-A11Y-001). Kept out of the default run for speed.
-    ...(process.env.ALL_BROWSERS
+    ...(others
       ? [
-          { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-          { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+          {
+            name: 'firefox',
+            testIgnore: DEVELOPMENT_ONLY,
+            use: { ...devices['Desktop Firefox'] },
+          },
+          { name: 'webkit', testIgnore: DEVELOPMENT_ONLY, use: { ...devices['Desktop Safari'] } },
         ]
       : []),
   ],
 
-  // Spin up Vite dev server before running tests
   webServer: {
-    command: 'npm run dev',
+    command: others ? 'npm run preview -- --port 5173 --strictPort' : 'npm run dev',
     url: 'http://localhost:5173',
     reuseExistingServer: !process.env.CI,
     timeout: 30000,

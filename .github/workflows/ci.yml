@@ -58,3 +58,32 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  # The other main browsers, on the built site (LIFE-NFR-004).
+  browsers:
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 60
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: End-to-end tests (Firefox and Safari's engine)
+        run: npx playwright test --project=firefox --project=webkit --reporter=github,line,html --workers=2
+        env:
+          CI: 'true'
+          ALL_BROWSERS: '1'
+      - name: Keep the report when tests fail
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-browsers
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

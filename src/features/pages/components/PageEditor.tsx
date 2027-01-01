@@ -8,6 +8,7 @@ import '../editorTheme.css'
 import { useTheme } from '@/hooks/useTheme'
 import type { Page } from '@/types'
 import { onClosing } from '@/lib/storedList'
+import { nameMenus } from './nameMenus'
 import { showBlocks } from './showBlocks'
 
 const SAVE_DELAY_MS = 500
@@ -55,7 +56,11 @@ export default function PageEditor({
       ? (page.content as PartialBlock[])
       : undefined
 
-  const editor = useCreateBlockNote({ initialContent })
+  const editor = useCreateBlockNote({
+    initialContent,
+    domAttributes: { editor: { 'aria-label': 'Page text', 'aria-multiline': 'true' } },
+  })
+  useEffect(nameMenus, [])
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const onSaveRef = useRef(onSave)

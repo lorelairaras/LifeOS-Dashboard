@@ -77,22 +77,15 @@ test.describe('Accessibility pass (LIFE-A11Y-001)', () => {
 })
 
 test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', () => {
-  test('TC-A11Y-E02: dark theme has no axe violations on the main screens', async ({
+  test('TC-A11Y-E02: dark theme has no axe violations on any screen', async ({
     page,
     isMobile,
   }) => {
     test.skip(isMobile, 'One browser project is enough for a colour check.')
-    test.setTimeout(90_000)
+    test.setTimeout(180_000)
     await page.addInitScript(() => localStorage.setItem('lifeos-theme', 'dark'))
     const problems: string[] = []
-    for (const route of [
-      '/',
-      '/dashboard',
-      '/dashboard/tasks',
-      '/dashboard/prompts',
-      '/dashboard/budget',
-      '/dashboard/settings',
-    ]) {
+    for (const route of ROUTES) {
       await page.goto(route)
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
@@ -213,19 +206,20 @@ test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', 
       await page.goto('/dashboard/settings')
       const group = page.getByRole('radiogroup', { name: 'Motion' })
       const duration = () =>
-        page.evaluate(
-          () =>
+        page.evaluate(() =>
+          parseFloat(
             getComputedStyle(document.querySelector('[role="radio"]') as Element).transitionDuration
+          )
         )
       await expect(group.getByRole('radio', { name: /Match device/ })).toHaveAttribute(
         'aria-checked',
         'true'
       )
       // The device does not ask for reduced motion here (see test.use), so buttons animate.
-      expect(await duration()).not.toBe('1e-05s')
+      expect(await duration()).not.toBe(0.00001)
       await group.getByRole('radio', { name: /Reduce motion/ }).click()
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
-      expect(await duration()).toBe('1e-05s')
+      expect(await duration()).toBe(0.00001)
 
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
@@ -236,7 +230,7 @@ test.describe('Accessibility pass: themes, menus and settings (LIFE-A11Y-001)', 
 
       await group.getByRole('radio', { name: /Match device/ }).click()
       await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'reduced')
-      expect(await duration()).not.toBe('1e-05s')
+      expect(await duration()).not.toBe(0.00001)
     })
   })
 })

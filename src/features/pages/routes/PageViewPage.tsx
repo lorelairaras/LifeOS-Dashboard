@@ -564,7 +564,7 @@ function PageView({
             onBlur={addTag}
             aria-label="Add a tag"
             placeholder="Add tag"
-            className="w-24 rounded bg-transparent px-1 py-px text-xs text-ink placeholder:text-muted focus:bg-hover focus:outline-none"
+            className="min-h-[24px] w-24 rounded bg-transparent px-1 py-px text-xs text-ink placeholder:text-muted focus:bg-hover focus:outline-none"
           />
           <span className="ml-auto text-xs text-muted">Edited {formatEdited(page.updatedAt)}</span>
         </fieldset>

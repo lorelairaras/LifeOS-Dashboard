@@ -1,4 +1,10 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+/** The browser reports a scroll a moment later. Leaving faster than that is not what a person does. */
+const stored = (page: Page, top: number) =>
+  expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem('lifeos-scroll') ?? ''))
+    .toContain(`:${Math.round(top)}`)
 
 // LIFE-RESUME-001: open where you left off, and keep scroll position per page. Synthetic data.
 test.describe('Return to your place', () => {
@@ -43,6 +49,7 @@ test.describe('Return to your place', () => {
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     const before = await page.evaluate(() => window.scrollY)
+    await stored(page, before)
 
     await page.goto('/dashboard/tasks') // leave the page
     await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
@@ -66,6 +73,7 @@ test.describe('Return to your place', () => {
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     const before = await page.evaluate(() => window.scrollY)
+    await stored(page, before)
     await page.getByRole('link', { name: 'Tasks', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Tasks' })).toBeVisible()
     // A link opens the new page at the top.
@@ -93,6 +101,7 @@ test.describe('Return to your place', () => {
     await row.scrollIntoViewIfNeeded()
     await page.evaluate(() => window.scrollBy({ top: 60, behavior: 'instant' }))
     const before = await page.evaluate(() => window.scrollY)
+    await stored(page, before)
     expect(before).toBeGreaterThan(0)
     const near = async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)
 
@@ -115,6 +124,7 @@ test.describe('Return to your place', () => {
     await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500)
     const before = await page.evaluate(() => window.scrollY)
+    await stored(page, before)
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect

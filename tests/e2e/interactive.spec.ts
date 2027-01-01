@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator } from '@playwright/test'
 
 // ============================================================
 // TC-IX — Interactivity: Undo toasts, keyboard shortcuts, board drag and drop.
@@ -62,10 +62,18 @@ test.describe('Keyboard shortcuts', () => {
   })
 })
 
+async function middleOf(place: Locator): Promise<[number, number]> {
+  const box = await place.boundingBox()
+  if (!box) throw new Error('column not visible')
+  return [box.x + box.width / 2 + 10, box.y + box.height / 2 + 10]
+}
+
 test.describe('Board drag and drop', () => {
   test.skip(({ isMobile }) => isMobile, 'Drag and drop is a desktop pointer interaction; phones use the edit form')
 
-  test('TC-IX-004: dragging a task card to another column changes its status, with Undo', async ({ page }) => {
+  test('TC-IX-004: dragging a task card to another column changes its status, with Undo', async ({ page, browserName }) => {
+    // Playwright cannot drag in this engine on Windows. TC-A11Y-E04 moves a card there without dragging.
+    test.skip(browserName === 'webkit' && process.platform === 'win32', 'Not possible in this engine on Windows')
     await page.goto('/dashboard/tasks')
     await page.getByRole('tab', { name: 'Board' }).click()
     const board = page.getByTestId('task-board')
@@ -82,6 +90,9 @@ test.describe('Board drag and drop', () => {
     await page.mouse.down()
     await page.mouse.move(box.x + 30, box.y + 30, { steps: 3 })
     await target.hover()
+    // Safari's engine first says that the card entered the column, and only at the next movement that it
+    // may be dropped there. A hand always moves a little more, and so does this test.
+    await page.mouse.move(...(await middleOf(target)), { steps: 3 })
     await page.mouse.up()
     await expect(target.getByText(TASK)).toBeVisible()
     await expect(page.getByRole('status').getByText('Moved to In progress')).toBeVisible()
