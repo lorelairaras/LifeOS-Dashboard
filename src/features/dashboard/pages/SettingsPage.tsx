@@ -38,6 +38,7 @@ import {
   listsLostByRestore,
   startBlankWorkspace,
 } from '@/lib/demoStore'
+import { localIsoDate } from '@/features/habits/utils/dates'
 import { forgetUnsaved } from '@/lib/storedList'
 import {
   canProtect,
@@ -311,6 +312,10 @@ function LocalDataSection() {
     else setMessage({ tone: 'bad', text: UNSUPPORTED })
   }
 
+  /** The name holds the owner's own day. `exportedAt` is in universal time. */
+  const backupName = (exportedAt: string, end = '') =>
+    `lifeos-backup-${localIsoDate(0, new Date(exportedAt))}${end}.json`
+
   const saveFile = (text: string, name: string) => {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
     const a = document.createElement('a')
@@ -322,10 +327,7 @@ function LocalDataSection() {
 
   const download = () => {
     const backup = exportDemoData()
-    saveFile(
-      JSON.stringify(backup, null, 2),
-      `lifeos-backup-${backup.exportedAt.slice(0, 10)}.json`
-    )
+    saveFile(JSON.stringify(backup, null, 2), backupName(backup.exportedAt))
     setMessage({ tone: 'ok', text: 'Backup downloaded.' })
   }
 
@@ -334,7 +336,7 @@ function LocalDataSection() {
       const backup = exportDemoData()
       const text = await protectBackup(JSON.stringify(backup), password)
       if (!stillOpen()) return
-      saveFile(text, `lifeos-backup-${backup.exportedAt.slice(0, 10)}-protected.json`)
+      saveFile(text, backupName(backup.exportedAt, '-protected'))
       setAsking(null)
       setMessage({
         tone: 'ok',
