@@ -46,3 +46,6 @@ vite.config.ts.timestamp-*
 
 # Editor/FUSE temp files
 .fuse_hidden*
+
+# Pictures made by scripts/screenshot-tour.cjs. They can show personal details, so they stay on this computer.
+/scripts/screenshots/
