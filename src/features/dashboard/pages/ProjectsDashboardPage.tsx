@@ -21,6 +21,7 @@ import SearchFilter from '@/components/SearchFilter'
 import { useSavedViews } from '@/hooks/useSavedViews'
 import { matchesSearch, type FilterSpec } from '@/lib/savedViews'
 import { useToast } from '@/hooks/useToast'
+import { isWebLink } from '@/utils/webLink'
 
 const STATUS_ORDER: ProjectStatus[] = ['idea', 'in_progress', 'complete', 'archived']
 
@@ -127,7 +128,7 @@ export default function ProjectsDashboardPage() {
 
   const actions = (project: Project) => (
     <>
-      {project.githubUrl && project.githubUrl !== '#' && (
+      {isWebLink(project.githubUrl) && (
         <a
           href={project.githubUrl}
           target="_blank"
@@ -138,7 +139,7 @@ export default function ProjectsDashboardPage() {
           <Github size={14} aria-hidden="true" />
         </a>
       )}
-      {project.liveDemoUrl && project.liveDemoUrl !== '#' && (
+      {isWebLink(project.liveDemoUrl) && (
         <a
           href={project.liveDemoUrl}
           target="_blank"

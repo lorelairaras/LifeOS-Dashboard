@@ -9,6 +9,7 @@ import Textarea from '@/components/Textarea'
 import Select from '@/components/Select'
 import Button from '@/components/Button'
 import { STATUS_SELECT_OPTIONS, JOB_TYPE_SELECT_OPTIONS } from '../data/jobCategories'
+import { isWebLink, WEB_LINK_ERROR } from '@/utils/webLink'
 
 type FormState = {
   company: string
@@ -41,7 +42,8 @@ function toFormState(job: JobApplication): FormState {
     location: job.location ?? '',
     jobType: job.jobType ?? '',
     status: job.status,
-    jobUrl: job.jobUrl ?? '',
+    // The sample jobs hold "#", which means that there is no address.
+    jobUrl: job.jobUrl === '#' ? '' : (job.jobUrl ?? ''),
     notes: job.notes ?? '',
     dateApplied: job.dateApplied ?? '',
     followUpDate: job.followUpDate ?? '',
@@ -70,6 +72,10 @@ export default function JobForm({ initialJob, onSubmit, onCancel }: JobFormProps
     const newErrors: Partial<Record<keyof FormState, string>> = {}
     if (!form.company.trim()) newErrors.company = 'Company is required.'
     if (!form.role.trim()) newErrors.role = 'Role is required.'
+    const address = form.jobUrl.trim()
+    // An odd address from before does not stop other changes. It is never shown as a link.
+    const changed = address !== (initialJob?.jobUrl ?? '')
+    if (address && changed && !isWebLink(address)) newErrors.jobUrl = WEB_LINK_ERROR
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
       focusFirstInvalid(e.currentTarget)
@@ -144,13 +150,14 @@ export default function JobForm({ initialJob, onSubmit, onCancel }: JobFormProps
               placeholder="City, Country"
             />
           </FormField>
-          <FormField label="Job URL" htmlFor="job-url">
+          <FormField label="Job URL" htmlFor="job-url" error={errors.jobUrl}>
             <Input
               id="job-url"
               type="url"
               value={form.jobUrl}
               onChange={(e) => set('jobUrl', e.target.value)}
               placeholder="https://..."
+              error={errors.jobUrl}
             />
           </FormField>
         </div>

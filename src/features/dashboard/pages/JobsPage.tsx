@@ -25,6 +25,7 @@ import { useSavedViews } from '@/hooks/useSavedViews'
 import { matchesSearch, type FilterSpec } from '@/lib/savedViews'
 import { isOverdue, formatDate } from '@/utils/dateUtils'
 import { useToast } from '@/hooks/useToast'
+import { isWebLink } from '@/utils/webLink'
 
 const STATUS_ORDER = Object.keys(STATUS_LABELS) as ApplicationStatus[]
 const STATUS_OPTIONS: Array<{ value: ApplicationStatus | 'all'; label: string }> = [
@@ -114,7 +115,7 @@ export default function JobsPage() {
 
   const actions = (job: JobApplication) => (
     <>
-      {job.jobUrl && (
+      {isWebLink(job.jobUrl) && (
         <a
           href={job.jobUrl}
           target="_blank"
