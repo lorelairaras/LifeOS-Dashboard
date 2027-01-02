@@ -65,6 +65,36 @@ test.describe('Goals (LIFE-GOALS-001)', () => {
     ).toHaveAttribute('aria-valuenow', '50')
   })
 
+  test('TC-GOAL-E13: progress follows a linked project', async ({ page }) => {
+    await page.goto('/dashboard/projects')
+    await page.getByRole('button', { name: 'Add Project' }).first().click()
+    const project = page.getByRole('dialog', { name: 'Add Project' })
+    await project.getByLabel('Project Name').fill('Made-up garden')
+    await project.getByRole('button', { name: 'Add Project' }).click()
+    await expect(project).toBeHidden()
+
+    await page.goto('/dashboard/goals')
+    await page.getByRole('button', { name: 'Add Goal' }).first().click()
+    const goal = page.getByRole('dialog', { name: 'Add Goal' })
+    await titleField(goal).fill('Grow food')
+    await goal.getByLabel('Made-up garden').check()
+    await goal.getByRole('button', { name: 'Add Goal' }).click()
+    await expect(page.getByText('0 of 1 done')).toBeVisible()
+
+    await page.goto('/dashboard/projects')
+    await page.getByText('Made-up garden').first().click()
+    // The list has a filter called Status as well, so wait for the panel.
+    await expect(page.getByRole('button', { name: 'Save Changes' })).toBeVisible()
+    await page.getByLabel('Status', { exact: true }).last().selectOption('complete')
+    await page.getByRole('button', { name: 'Save Changes' }).click()
+    await page.goto('/dashboard/goals')
+    await expect(page.getByText('1 of 1 done')).toBeVisible()
+    await expect(page.getByRole('progressbar', { name: 'Progress on Grow food' })).toHaveAttribute(
+      'aria-valuenow',
+      '100'
+    )
+  })
+
   test('TC-GOAL-E03: edit in the side panel, then undo', async ({ page }) => {
     await addGoal(page, 'Old name')
     await page.getByRole('button', { name: 'Edit Old name' }).click()

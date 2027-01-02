@@ -4,6 +4,7 @@ Changes to the README, newest first.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| v3.0.8 | 2027-01-02 | Link points to document index v1.1.10. |
 | v3.0.7 | 2027-01-02 | Link points to document index v1.1.9. |
 | v3.0.6 | 2027-01-01 | Link points to document index v1.1.8. |
 | v3.0.5 | 2027-01-01 | Link points to document index v1.1.7. |

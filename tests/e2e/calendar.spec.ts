@@ -151,3 +151,43 @@ test.describe('Calendar quick-add Undo', () => {
     await expect(day.getByRole('checkbox', { name: 'Done: Ticked task' })).toBeChecked()
   })
 })
+
+test('TC-WK-E07: a job follow-up and a meal written in their own pages show by day, week and month', async ({
+  page,
+}) => {
+  // Five pages, one after the other.
+  test.setTimeout(60_000)
+  // Only what this test writes: the example data has follow-ups and meals of its own.
+  await page.addInitScript(() => {
+    for (const list of ['jobs', 'meals'])
+      if (!localStorage.getItem(`lifeos-demo-${list}-v1`))
+        localStorage.setItem(`lifeos-demo-${list}-v1`, '[]')
+  })
+  await page.goto('/dashboard/jobs')
+  const today = await page.evaluate(() => new Date().toLocaleDateString('sv'))
+  await page.getByRole('button', { name: 'Add Application' }).first().click()
+  const job = page.getByRole('dialog', { name: 'Log Application' })
+  await job.getByLabel('Company').fill('Made-up Bakery')
+  await job.getByLabel('Role').fill('Baker')
+  await job.getByLabel('Follow-up Date').fill(today)
+  await job.getByLabel('Role').press('Enter')
+  await expect(job).toBeHidden()
+
+  await page.goto('/dashboard/food')
+  await page.getByRole('button', { name: 'Log a meal' }).first().click()
+  const meal = page.getByRole('dialog', { name: 'Log a meal' })
+  await meal.getByLabel('What you ate').fill('Made-up soup')
+  await meal.getByRole('button', { name: 'Log meal' }).click()
+  await expect(meal).toBeHidden()
+
+  for (const view of ['day', 'week']) {
+    await page.goto(`/dashboard/calendar?view=${view}`)
+    const day = todayColumn(page)
+    await expect(day.getByRole('list', { name: 'Job follow-ups' })).toContainText('Made-up Bakery')
+    await expect(day.getByRole('list', { name: 'Meals' })).toContainText('Made-up soup')
+    await expect(page.getByTestId('calendar-summary')).toContainText('1 follow-up')
+    await expect(page.getByTestId('calendar-summary')).toContainText('1 meal logged')
+  }
+  await page.goto('/dashboard/calendar?view=month')
+  await expect(page.getByRole('button', { name: /, today: .*1 follow-up.*1 meal/ })).toHaveCount(1)
+})
