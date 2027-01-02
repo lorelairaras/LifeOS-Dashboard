@@ -8,6 +8,7 @@ import Input from '@/components/Input'
 import Textarea from '@/components/Textarea'
 import Select from '@/components/Select'
 import Button from '@/components/Button'
+import { isWebLink, WEB_LINK_ERROR } from '@/utils/webLink'
 
 const STATUS_OPTIONS = [
   { value: 'idea', label: 'Idea' },
@@ -51,8 +52,9 @@ function toFormState(project: Project): FormState {
     problemSolved: project.problemSolved ?? '',
     techStack: project.techStack.join(', '),
     keyFeatures: project.keyFeatures ?? '',
-    githubUrl: project.githubUrl ?? '',
-    liveDemoUrl: project.liveDemoUrl ?? '',
+    // The sample projects hold "#", which means that there is no address.
+    githubUrl: project.githubUrl === '#' ? '' : (project.githubUrl ?? ''),
+    liveDemoUrl: project.liveDemoUrl === '#' ? '' : (project.liveDemoUrl ?? ''),
   }
 }
 
@@ -79,11 +81,12 @@ export default function ProjectForm({ initialProject, onSubmit, onCancel }: Proj
     if (!form.name.trim()) newErrors.name = 'Project name is required.'
     // Only allow http(s) URLs — prevents javascript: links being stored
     // and later rendered as hrefs (stored-XSS vector once projects go public)
-    const isSafeUrl = (v: string) => !v || /^https?:\/\//i.test(v)
-    if (!isSafeUrl(form.githubUrl.trim()))
-      newErrors.githubUrl = 'URL must start with http:// or https://'
-    if (!isSafeUrl(form.liveDemoUrl.trim()))
-      newErrors.liveDemoUrl = 'URL must start with http:// or https://'
+    // An odd address from before does not stop other changes. It is never shown as a link.
+    const isSafeUrl = (v: string, before = '') => !v || v === before || isWebLink(v)
+    if (!isSafeUrl(form.githubUrl.trim(), initialProject?.githubUrl))
+      newErrors.githubUrl = WEB_LINK_ERROR
+    if (!isSafeUrl(form.liveDemoUrl.trim(), initialProject?.liveDemoUrl))
+      newErrors.liveDemoUrl = WEB_LINK_ERROR
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors)
       focusFirstInvalid(e.currentTarget)
